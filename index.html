@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Clarity Video Chat — High Quality Calls</title>
+<style>
+:root{
+  --bg:#f6f7f5; --surface:#ffffff; --surface2:#eef1ee; --ink:#17201a; --muted:#5b6b60; --line:#d9e0da;
+  --accent:#0f766e; --accent2:#115e59; --accent-ink:#fff; --warn-bg:#fff7e6; --warn-line:#e7c87a; --warn-ink:#6b4e00;
+  --video-bg:#0b0f0d; --good:#15803d; --mid:#b45309; --bad:#b91c1c; --radius:16px; --radius-sm:10px;
+  --shadow:0 10px 30px rgba(20,40,30,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101512; --surface:#1a211c; --surface2:#232c26; --ink:#e8efe9; --muted:#a8b8ac; --line:#334038;
+  --accent:#2dd4bf; --accent2:#5eead4; --accent-ink:#06201c; --warn-bg:#2d2410; --warn-line:#8a6d2b; --warn-ink:#fde68a;
+  --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.55}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+.top{padding:28px 0 8px}
+.top h1{font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px;font-weight:800}
+.top p.lead{font-size:18px;color:var(--muted);max-width:720px;margin:0}
+.pillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-top:16px}
+.card h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.card h3{margin:18px 0 8px;font-size:16px}
+.card p{margin:8px 0;color:var(--muted)}
+.card p strong,.card li strong{color:var(--ink)}
+.tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);vertical-align:2px;margin-left:8px}
+.tag.soft{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;padding:12px 16px;border-radius:12px;cursor:pointer;text-decoration:none;min-height:48px}
+.btn:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.secondary:hover{background:var(--surface2)}
+.btn.small{padding:9px 12px;min-height:40px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.roombox{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:14px;background:var(--surface2);word-break:break-all}
+.roombox .url{font-weight:700;font-size:15px;color:var(--ink)}
+.roombox .name{font-size:13px;color:var(--muted)}
+.status{font-size:14px;margin-top:10px;min-height:22px}
+.status.ok{color:var(--good)} .status.err{color:var(--bad)}
+.note{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+.note p{color:var(--warn-ink);margin:4px 0}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:700px){.videos{grid-template-columns:1fr}}
+.vwrap{background:var(--video-bg);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9}
+.vwrap video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.vlabel{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:760px){.controls{grid-template-columns:1fr}}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+select,input[type=text],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+textarea{min-height:88px;resize:vertical;font-size:12px;word-break:break-all}
+input[type=range]{width:100%}
+.rangeval{font-weight:800}
+.statsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:760px){.statsgrid{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .k{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-size:20px;font-weight:800;margin-top:2px}
+canvas#graph{width:100%;height:90px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.score{font-size:42px;font-weight:900;line-height:1}
+ol,ul{padding-left:20px;color:var(--muted)} li{margin:6px 0}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:var(--surface)}
+summary{font-weight:800;cursor:pointer;color:var(--ink)}
+footer{color:var(--muted);font-size:13px;margin-top:28px;text-align:center}
+.hidden{display:none}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Clarity Video Chat</h1>
+    <p class="lead">Two ways to call. Send family a one-tap room link for easy group calls, or use direct peer-to-peer for the sharpest possible 1-to-1 quality — up to 4K, no server recompressing your video.</p>
+    <div class="pillrow">
+      <span class="pill">Easy room link for Snapchat</span><span class="pill">4K / 60 P2P mode</span><span class="pill">AV1 → VP9 → H.264</span><span class="pill">No account needed</span>
+    </div>
+  </header>
+
+  <!-- PRIMARY: EASY ROOM -->
+  <section class="card" id="room">
+    <h2>1 · Easiest way — create your room <span class="tag">Best for friends &amp; family</span></h2>
+    <p>This is the link to send on Snapchat. Tap <strong>Create my room</strong>, copy the link, and paste it to friends or family. They tap it and join right in their browser — no account, no app install, no codes to swap.</p>
+    <div class="btnrow">
+      <button class="btn" id="createRoomBtn" type="button">Create my room</button>
+      <button class="btn secondary" id="newRoomBtn" type="button">Make a different room</button>
+    </div>
+    <div class="roombox hidden" id="roomBox">
+      <div class="name" id="roomName"></div>
+      <div class="url" id="roomUrl"></div>
+      <div class="btnrow">
+        <a class="btn" id="joinRoomLink" href="#" target="_blank" rel="noopener">Join this room now →</a>
+        <button class="btn secondary" id="copyRoomBtn" type="button">Copy room link</button>
+      </div>
+      <div class="status" id="copyStatus" role="status"></div>
+    </div>
+    <p><strong>Honest quality note:</strong> this easy route runs on a Jitsi Meet server, so it tops out around 720p–1080p depending on connection. It is the most reliable way to get everyone in — including 3+ people. For the absolute sharpest 1-to-1 call, use the direct P2P mode in section 2 below on the same two devices.</p>
+    <div class="note"><p><strong>Opened the link inside Snapchat and the camera failed?</strong> That is normal — Snapchat's built-in browser often blocks cameras. Tap the <strong>•••</strong> or share menu in Snapchat and choose <strong>Open in Browser</strong>, or copy the link and paste it into Chrome (Android) or Safari (iPhone). Then allow camera and microphone.</p></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Put it on your home screen</h2>
+      <p>No install button is needed — your browser already has this built in:</p>
+      <ul>
+        <li><strong>Android (Chrome):</strong> open this page, tap the <strong>⋮ menu</strong> → <strong>Add to Home screen</strong>.</li>
+        <li><strong>iPhone (Safari):</strong> open this page, tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</li>
+      </ul>
+      <p>After that, Clarity sits on your home screen like an app. Calls still need internet — this only adds the shortcut.</p>
+    </section>
+    <section class="card">
+      <h2>What gives the best quality?</h2>
+      <ul>
+        <li><strong>Use Wi-Fi or a wired connection</strong> and stay close to the router.</li>
+        <li><strong>1080p is the realistic everyday best.</strong> 4K needs a 4K camera and about 25 Mbps upload on both sides.</li>
+        <li><strong>Good light beats more pixels.</strong> Face a window or lamp.</li>
+        <li>The weaker camera, browser, or connection of the two people sets the ceiling for both.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- P2P -->
+  <section class="card" id="p2p">
+    <h2>2 · Sharpest way — direct 1-to-1 call <span class="tag soft">Max quality · P2P</span></h2>
+    <p>Your video goes <strong>straight browser-to-browser</strong> with WebRTC — nothing in the middle transcodes or caps it. Because there is no signaling server in this clean version, you and the other person swap a short invite / reply code once to connect. Prefer zero fuss? Use the room link above instead.</p>
+
+    <div class="videos">
+      <div class="vwrap"><span class="vlabel">You</span><video id="localVideo" autoplay playsinline muted></video></div>
+      <div class="vwrap"><span class="vlabel">Them / Preview</span><video id="remoteVideo" autoplay playsinline></video></div>
+    </div>
+
+    <div class="controls">
+      <div><label for="preset">Camera preset</label>
+        <select id="preset">
+          <option value="4k60">4K · 3840×2160 · 60 fps</option>
+          <option value="4k30">4K · 3840×2160 · 30 fps</option>
+          <option value="1080p60" selected>1080p · 1920×1080 · 60 fps</option>
+          <option value="1080p30">1080p · 1920×1080 · 30 fps</option>
+          <option value="720p30">720p · 1280×720 · 30 fps</option>
+        </select></div>
+      <div><label for="cameraSel">Camera</label><select id="cameraSel"><option value="">Default camera</option></select></div>
+      <div><label for="micSel">Microphone</label><select id="micSel"><option value="">Default microphone</option></select></div>
+      <div><label for="speakerSel">Speaker (where supported)</label><select id="speakerSel"><option value="">Default speaker</option></select></div>
+      <div><label for="bitrate">Send ceiling: <span class="rangeval" id="bitrateVal">20 Mbps</span></label>
+        <input type="range" id="bitrate" min="1" max="40" step="1" value="20"></div>
+      <div><label for="codecNote">Codec preference</label><input type="text" id="codecNote" value="AV1 → VP9 → VP8 → H.264 (auto)" readonly></div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn" id="startCamBtn" type="button">Start camera</button>
+      <button class="btn secondary" id="loopbackBtn" type="button">Loopback test</button>
+      <button class="btn secondary" id="shareBtn" type="button">Share screen (up to 4K)</button>
+      <button class="btn secondary" id="snapBtn" type="button">Take snapshot</button>
+      <button class="btn secondary" id="pipBtn" type="button">Picture-in-picture</button>
+      <button class="btn secondary" id="hangBtn" type="button">End / reset</button>
+    </div>
+    <div class="status" id="callStatus" role="status">Camera is off. Start your camera, then create an invite below.</div>
+
+    <h3>Connect with invite / reply codes</h3>
+    <ol>
+      <li><strong>Caller:</strong> start camera → tap <strong>Create invite</strong> → copy the invite code and send it to the other person (text, Snapchat, email — anywhere).</li>
+      <li><strong>Other person:</strong> opens this same page, starts their camera, pastes the invite into the second box → taps <strong>Create reply</strong> → copies the reply code back.</li>
+      <li><strong>Caller:</strong> pastes the reply code → taps <strong>Connect</strong>. You should now see each other directly, peer-to-peer.</li>
+    </ol>
+    <div class="btnrow"><button class="btn" id="createOfferBtn" type="button">Create invite</button><button class="btn secondary" id="copyOfferBtn" type="button">Copy invite</button></div>
+    <label for="offerOut" style="margin-top:12px">Your invite code (send this)</label>
+    <textarea id="offerOut" readonly placeholder="Your invite code will appear here…"></textarea>
+    <label for="inCode" style="margin-top:12px">Paste a code you received (invite from caller, or reply from the other person)</label>
+    <textarea id="inCode" placeholder="Paste invite or reply code here…"></textarea>
+    <div class="btnrow">
+      <button class="btn" id="createAnswerBtn" type="button">Create reply (from pasted invite)</button>
+      <button class="btn" id="connectBtn" type="button">Connect (from pasted reply)</button>
+    </div>
+    <label for="answerOut" style="margin-top:12px">Your reply code (send this back)</label>
+    <textarea id="answerOut" readonly placeholder="Your reply code will appear here…"></textarea>
+  </section>
+
+  <!-- STATS -->
+  <section class="card" id="stats">
+    <h2>Live stats — proof, not promises</h2>
+    <p>These numbers come from the live WebRTC connection itself (<span class="kbd">getStats</span>). If quality drops, this tells you whether it is resolution, bitrate, packet loss, or the network.</p>
+    <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+      <div><div class="score" id="scoreVal">—</div><div style="color:var(--muted);font-size:13px;font-weight:700">QUALITY SCORE / 100</div></div>
+      <p style="flex:1;min-width:220px">Score blends resolution, frame rate, bitrate, packet loss, and jitter. 85+ is excellent, 60–84 is good, below 60 means something is capping you — usually upload speed, Wi-Fi, or the other person's device.</p>
+    </div>
+    <div class="statsgrid">
+      <div class="stat"><div class="k">Resolution</div><div class="v" id="stRes">—</div></div>
+      <div class="stat"><div class="k">Frame rate</div><div class="v" id="stFps">—</div></div>
+      <div class="stat"><div class="k">Codec</div><div class="v" id="stCodec" style="font-size:16px">—</div></div>
+      <div class="stat"><div class="k">Bitrate</div><div class="v" id="stBitrate">—</div></div>
+      <div class="stat"><div class="k">Round-trip time</div><div class="v" id="stRtt">—</div></div>
+      <div class="stat"><div class="k">Jitter</div><div class="v" id="stJitter">—</div></div>
+      <div class="stat"><div class="k">Packet loss</div><div class="v" id="stLoss">—</div></div>
+      <div class="stat"><div class="k">Limitation</div><div class="v" id="stLimit" style="font-size:16px">—</div></div>
+    </div>
+    <canvas id="graph" width="900" height="90" aria-label="Bitrate history graph"></canvas>
+  </section>
+
+  <!-- OPEN SOURCE -->
+  <section class="card" id="opensource">
+    <h2>Open source behind this — and the upgrade path</h2>
+    <p>Clarity's P2P mode uses only the WebRTC built into every modern browser — no libraries loaded, nothing between you and the other person. If you later want your own hosted server for group calls, these are the open-source projects to build on:</p>
+    <ul>
+      <li><strong><a href="https://github.com/livekit/livekit" target="_blank" rel="noopener">LiveKit</a></strong> (Apache-2.0) — Go SFU that forwards streams untouched; best default for hosted group calls, with simulcast / SVC for VP9 and AV1.</li>
+      <li><strong><a href="https://github.com/versatica/mediasoup" target="_blank" rel="noopener">mediasoup</a></strong> — SFU for when you want raw control and low CPU per participant.</li>
+      <li><strong><a href="https://github.com/pion/webrtc" target="_blank" rel="noopener">Pion WebRTC</a></strong> — the Go WebRTC implementation LiveKit is built on.</li>
+      <li><strong><a href="https://github.com/jitsi/jitsi-meet" target="_blank" rel="noopener">Jitsi Meet</a></strong> — the open-source project behind the easy room link in section 1 (meet.jit.si); you can also self-host it.</li>
+      <li><strong><a href="https://github.com/coturn/coturn" target="_blank" rel="noopener">coturn</a></strong> — TURN server for strict firewalls that block direct P2P.</li>
+      <li><strong><a href="https://github.com/peers/peerjs" target="_blank" rel="noopener">PeerJS</a></strong> — lightweight signaling helper if you later add one-link P2P rooms on your own server.</li>
+    </ul>
+    <p><strong>Rule that protects quality:</strong> pick a forwarding SFU (LiveKit / mediasoup / Jitsi Videobridge), never a transcoding MCU — forwarding keeps the original encode, transcoding recompresses and softens it. Strict firewalls may still need coturn; that is the one case where direct P2P can fail.</p>
+    <details>
+      <summary>Troubleshooting</summary>
+      <ul>
+        <li><strong>Camera blocked:</strong> allow camera + microphone in the browser's site settings, and make sure no other app is using the camera.</li>
+        <li><strong>Black remote video:</strong> the other person must start their camera before creating a reply.</li>
+        <li><strong>Codes not connecting:</strong> copy the <em>whole</em> code — they are long on purpose because they carry the full connection setup. If it fails, both people tap End / reset and start fresh.</li>
+        <li><strong>Low score in Stats:</strong> check the Limitation field — “bandwidth” means upload/Wi-Fi, “cpu” means the device is struggling (drop from 4K to 1080p).</li>
+        <li><strong>Group of 3+:</strong> use the Jitsi room link in section 1 — P2P mode here is for 1-to-1.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer>Clarity Video Chat · Easy room links run on Jitsi Meet (meet.jit.si). Direct mode is browser-to-browser WebRTC — your media never passes through this page's hosting.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+
+/* ---------- Easy Jitsi room ---------- */
+var words=["family","friends","home","porch","river","sunny","maple","cedar","meadow","harbor","garden","valley"];
+var currentRoom="";
+function makeRoom(){
+  var w=words[Math.floor(Math.random()*words.length)];
+  var n=Math.random().toString(36).slice(2,6);
+  currentRoom="clarity-"+w+"-"+n;
+  var url="https://meet.jit.si/"+currentRoom;
+  $("roomName").textContent="Room name: "+currentRoom;
+  $("roomUrl").textContent=url;
+  $("joinRoomLink").href=url;
+  $("roomBox").classList.remove("hidden");
+  $("copyStatus").textContent="";
+  return url;
+}
+$("createRoomBtn").addEventListener("click",function(){ makeRoom(); setStatus($("copyStatus"),"Room ready — copy the link and send it on Snapchat.","ok"); });
+$("newRoomBtn").addEventListener("click",function(){ makeRoom(); setStatus($("copyStatus"),"New room created.","ok"); });
+$("copyRoomBtn").addEventListener("click",function(){
+  if(!currentRoom){ makeRoom(); }
+  var url="https://meet.jit.si/"+currentRoom;
+  copyText(url,$("copyStatus"));
+});
+function setStatus(el,msg,cls){ el.textContent=msg; el.className="status"+(cls?" "+cls:""); }
+function copyText(text,statusEl){
+  function done(){ setStatus(statusEl,"Copied — now paste it into Snapchat (or any chat) and send.","ok"); }
+  function fail(){ setStatus(statusEl,"Copy did not work automatically — press and hold / long-press the link above to copy it manually.","err"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ legacy(); });
+  } else { legacy(); }
+  function legacy(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ if(document.execCommand("copy")) done(); else fail(); }catch(e){ fail(); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------- WebRTC P2P ---------- */
+var localStream=null, pc=null, loopPCs=null, statsTimer=null, lastBytes=0, lastTs=0, history=[];
+var PRESETS={
+  "4k60":{w:3840,h:2160,fps:60},"4k30":{w:3840,h:2160,fps:30},
+  "1080p60":{w:1920,h:1080,fps:60},"1080p30":{w:1920,h:1080,fps:30},
+  "720p30":{w:1280,h:720,fps:30}
+};
+var iceServers=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
+
+function callStatus(msg,cls){ setStatus($("callStatus"),msg,cls); }
+
+async function listDevices(){
+  try{
+    var devs=await navigator.mediaDevices.enumerateDevices();
+    fill("cameraSel",devs,"videoinput","Camera"); fill("micSel",devs,"audioinput","Microphone"); fill("speakerSel",devs,"audiooutput","Speaker");
+  }catch(e){}
+  function fill(id,devs,kind,label){
+    var sel=$(id), cur=sel.value; sel.innerHTML="";
+    var opt=document.createElement("option"); opt.value=""; opt.textContent="Default "+label.toLowerCase(); sel.appendChild(opt);
+    var i=0; devs.forEach(function(d){ if(d.kind===kind){ i++; var o=document.createElement("option"); o.value=d.deviceId; o.textContent=d.label||(label+" "+i); sel.appendChild(o);} });
+    sel.value=cur;
+  }
+}
+if(navigator.mediaDevices && navigator.mediaDevices.addEventListener){ navigator.mediaDevices.addEventListener("devicechange",listDevices); }
+
+$("bitrate").addEventListener("input",function(){ $("bitrateVal").textContent=$("bitrate").value+" Mbps"; applyBitrate(); });
+
+async function startCamera(){
+  var p=PRESETS[$("preset").value]||PRESETS["1080p60"];
+  var video={width:{ideal:p.w},height:{ideal:p.h},frameRate:{ideal:p.fps}};
+  if($("cameraSel").value) video.deviceId={exact:$("cameraSel").value};
+  var audio={echoCancellation:true,noiseSuppression:true};
+  if($("micSel").value) audio.deviceId={exact:$("micSel").value};
+  try{
+    if(localStream){ localStream.getTracks().forEach(function(t){t.stop();}); }
+    localStream=await navigator.mediaDevices.getUserMedia({video:video,audio:audio});
+    localStream.getVideoTracks().forEach(function(t){ try{t.contentHint="detail";}catch(e){} });
+    $("localVideo").srcObject=localStream;
+    await listDevices();
+    callStatus("Camera on — "+(localStream.getVideoTracks()[0]?localStream.getVideoTracks()[0].getSettings().width+"×"+localStream.getVideoTracks()[0].getSettings().height:"")+". Now create an invite, or paste an invite and create a reply.","ok");
+    if(pc){ replaceSenders(); }
+  }catch(e){
+    callStatus("Camera blocked or unavailable ("+e.name+"). Allow camera/microphone for this page, close other apps using the camera, and if you opened this inside Snapchat, open it in Chrome/Safari instead.","err");
+  }
+}
+$("startCamBtn").addEventListener("click",startCamera);
+$("preset").addEventListener("change",function(){ if(localStream) startCamera(); });
+$("cameraSel").addEventListener("change",function(){ if(localStream) startCamera(); });
+$("micSel").addEventListener("change",function(){ if(localStream) startCamera(); });
+$("speakerSel").addEventListener("change",function(){
+  var v=$("remoteVideo"); var id=$("speakerSel").value;
+  if(v.setSinkId && id){ v.setSinkId(id).catch(function(){}); }
+});
+
+function tuneOpus(sdp){
+  return sdp.replace("useinbandfec=1","useinbandfec=1; stereo=1; maxaveragebitrate=510000; sprop-maxcapturerate=48000");
+}
+function preferCodecs(pc){
+  try{
+    var caps=RTCRtpSender.getCapabilities("video"); if(!caps) return;
+    var order=["video/AV1","video/VP9","video/VP8","video/H264"];
+    var sorted=caps.codecs.slice().sort(function(a,b){
+      var ia=order.indexOf(a.mimeType), ib=order.indexOf(b.mimeType);
+      if(ia===-1) ia=99; if(ib===-1) ib=99; return ia-ib;
+    });
+    pc.getTransceivers().forEach(function(tr){
+      if(tr.sender && tr.sender.track && tr.sender.track.kind==="video" && tr.setCodecPreferences){ try{tr.setCodecPreferences(sorted);}catch(e){} }
+    });
+  }catch(e){}
+}
+async function applyBitrate(){
+  if(!pc) return;
+  var mbps=parseInt($("bitrate").value,10)||20;
+  pc.getSenders().forEach(async function(s){
+    if(s.track && s.track.kind==="video"){
+      var params=s.getParameters(); if(!params.encodings) params.encodings=[{}];
+      params.encodings[0].maxBitrate=mbps*1000000;
+      params.encodings[0].scaleResolutionDownBy=1;
+      params.degradationPreference="maintain-resolution";
+      try{ await s.setParameters(params); }catch(e){}
+    }
+  });
+}
+function newPC(){
+  var conn=new RTCPeerConnection({iceServers:iceServers,iceCandidatePoolSize:4});
+  conn.ontrack=function(ev){ if(ev.streams && ev.streams[0]){ $("remoteVideo").srcObject=ev.streams[0]; } };
+  conn.onconnectionstatechange=function(){
+    if(conn.connectionState==="connected"){ callStatus("Connected — direct peer-to-peer. Check the Stats section for your real resolution and codec.","ok"); startStats(conn); }
+    if(conn.connectionState==="failed"){ callStatus("Connection failed — a strict firewall may be blocking direct P2P. Use the Jitsi room link in section 1 instead, which works through servers.","err"); }
+    if(conn.connectionState==="disconnected"){ callStatus("Connection dropped. Tap End / reset and reconnect, or use the room link.","err"); }
+  };
+  if(localStream){ localStream.getTracks().forEach(function(t){ conn.addTrack(t,localStream); }); }
+  return conn;
+}
+function replaceSenders(){
+  if(!pc || !localStream) return;
+  pc.getSenders().forEach(function(s){
+    var t=localStream.getTracks().find(function(x){return x.kind===(s.track?s.track.kind:"");});
+    if(s && t){ s.replaceTrack(t).catch(function(){}); }
+  });
+}
+function waitIce(conn){
+  return new Promise(function(res){
+    if(conn.iceGatheringState==="complete") return res();
+    var to=setTimeout(res,3500);
+    conn.addEventListener("icegatheringstatechange",function(){ if(conn.iceGatheringState==="complete"){ clearTimeout(to); res(); } });
+  });
+}
+function encode(obj){ return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+function decode(str){ return JSON.parse(decodeURIComponent(escape(atob(str.trim())))); }
+
+$("createOfferBtn").addEventListener("click",async function(){
+  if(!localStream){ callStatus("Start your camera first, then create the invite.","err"); return; }
+  try{
+    if(pc) pc.close();
+    pc=newPC(); preferCodecs(pc);
+    var offer=await pc.createOffer(); offer.sdp=tuneOpus(offer.sdp);
+    await pc.setLocalDescription(offer); await waitIce(pc);
+    $("offerOut").value=encode(pc.localDescription);
+    await applyBitrate();
+    callStatus("Invite created — copy it and send it to the other person. When they send a reply code back, paste it below and tap Connect.","ok");
+  }catch(e){ callStatus("Could not create invite: "+e.message,"err"); }
+});
+$("copyOfferBtn").addEventListener("click",function(){
+  if(!$("offerOut").value){ callStatus("Create an invite first.","err"); return; }
+  copyText($("offerOut").value,$("callStatus"));
+});
+$("createAnswerBtn").addEventListener("click",async function(){
+  if(!localStream){ callStatus("Start your camera first, then create the reply.","err"); return; }
+  var code=$("inCode").value.trim(); if(!code){ callStatus("Paste the invite code you received first.","err"); return; }
+  try{
+    if(pc) pc.close();
+    pc=newPC(); preferCodecs(pc);
+    var remote=decode(code);
+    await pc.setRemoteDescription(remote);
+    var ans=await pc.createAnswer(); ans.sdp=tuneOpus(ans.sdp);
+    await pc.setLocalDescription(ans); await waitIce(pc);
+    $("answerOut").value=encode(pc.localDescription);
+    await applyBitrate();
+    callStatus("Reply created — copy it and send it back to the caller. Keep this page open; you will connect when they finish.","ok");
+  }catch(e){ callStatus("That code did not work ("+e.message+"). Make sure you pasted the whole invite code.","err"); }
+});
+$("connectBtn").addEventListener("click",async function(){
+  if(!pc){ callStatus("Create your invite first, then paste the reply and tap Connect.","err"); return; }
+  var code=$("inCode").value.trim(); if(!code){ callStatus("Paste the reply code first.","err"); return; }
+  try{
+    await pc.setRemoteDescription(decode(code));
+    callStatus("Connecting…","ok");
+  }catch(e){ callStatus("That reply code did not work ("+e.message+"). Make sure you pasted the whole reply code.","err"); }
+});
+
+/* Screen share */
+$("shareBtn").addEventListener("click",async function(){
+  try{
+    var screen=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:false});
+    var track=screen.getVideoTracks()[0]; try{track.contentHint="detail";}catch(e){}
+    $("localVideo").srcObject=screen;
+    if(pc){ var sender=pc.getSenders().find(function(s){return s.track && s.track.kind==="video";}); if(sender) await sender.replaceTrack(track); await applyBitrate(); }
+    track.addEventListener("ended",function(){ $("localVideo").srcObject=localStream; if(pc && localStream){ var s2=pc.getSenders().find(function(s){return s.track && s.track.kind==="video";}); if(s2) s2.replaceTrack(localStream.getVideoTracks()[0]); } });
+    callStatus("Sharing your screen. Close the share to return to your camera.","ok");
+  }catch(e){ callStatus("Screen share cancelled or not supported on this device/browser.","err"); }
+});
+/* Snapshot */
+$("snapBtn").addEventListener("click",function(){
+  var v=$("remoteVideo").srcObject?$("remoteVideo"):$("localVideo");
+  if(!v.videoWidth){ callStatus("No video to snapshot yet — start the camera first.","err"); return; }
+  var c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0);
+  var a=document.createElement("a"); a.href=c.toDataURL("image/png"); a.download="clarity-snapshot.png"; a.click();
+  callStatus("Snapshot saved as a PNG download.","ok");
+});
+/* PiP */
+$("pipBtn").addEventListener("click",async function(){
+  var v=$("remoteVideo").srcObject?$("remoteVideo"):$("localVideo");
+  try{ if(document.pictureInPictureElement){ await document.exitPictureInPicture(); } else { await v.requestPictureInPicture(); } }
+  catch(e){ callStatus("Picture-in-picture is not available for this video in this browser.","err"); }
+});
+/* Loopback */
+$("loopbackBtn").addEventListener("click",async function(){
+  if(!localStream){ callStatus("Start your camera first, then run the Loopback test.","err"); return; }
+  endCall(false);
+  var pc1=new RTCPeerConnection({iceServers:iceServers});
+  var pc2=new RTCPeerConnection({iceServers:iceServers});
+  loopPCs=[pc1,pc2];
+  pc1.onicecandidate=function(e){ if(e.candidate) pc2.addIceCandidate(e.candidate).catch(function(){}); };
+  pc2.onicecandidate=function(e){ if(e.candidate) pc1.addIceCandidate(e.candidate).catch(function(){}); };
+  pc2.ontrack=function(ev){ $("remoteVideo").srcObject=ev.streams[0]; };
+  localStream.getTracks().forEach(function(t){ pc1.addTrack(t,localStream); });
+  preferCodecs(pc1);
+  var off=await pc1.createOffer(); off.sdp=tuneOpus(off.sdp);
+  await pc1.setLocalDescription(off); await pc2.setRemoteDescription(off);
+  var ans=await pc2.createAnswer(); await pc2.setLocalDescription(ans); await pc1.setRemoteDescription(ans);
+  pc=pc1; await applyBitrate(); startStats(pc1);
+  callStatus("Loopback running — your own camera is travelling over a real WebRTC connection in this tab. This is the quality your device can send.","ok");
+});
+function endCall(resetMsg){
+  if(statsTimer){ clearInterval(statsTimer); statsTimer=null; }
+  if(pc){ try{pc.close();}catch(e){} pc=null; }
+  if(loopPCs){ loopPCs.forEach(function(p){ try{p.close();}catch(e){} }); loopPCs=null; }
+  $("remoteVideo").srcObject=null;
+  if(resetMsg!==false) callStatus("Ended. Your camera preview stays on — start again any time, or use the room link in section 1.","ok");
+}
+$("hangBtn").addEventListener("click",function(){ endCall(true); history=[]; drawGraph(); resetStats(); });
+
+/* ---------- Stats ---------- */
+function resetStats(){ ["stRes","stFps","stCodec","stBitrate","stRtt","stJitter","stLoss","stLimit"].forEach(function(id){ $(id).textContent="—"; }); $("scoreVal").textContent="—"; }
+function drawGraph(){
+  var c=$("graph"), ctx=c.getContext("2d"); var W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H); if(history.length<2) return;
+  var max=Math.max.apply(null,history.concat([5]));
+  ctx.beginPath(); ctx.strokeStyle="#0f766e"; ctx.lineWidth=2;
+  history.forEach(function(v,i){ var x=(i/(39))*W; var y=H-6-(v/max)*(H-14); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+  ctx.stroke();
+  ctx.fillStyle="#5b6b60"; ctx.font="12px system-ui"; ctx.fillText("Send + receive bitrate (Mbps) — max "+max.toFixed(1),8,14);
+}
+function startStats(conn){
+  if(statsTimer) clearInterval(statsTimer); lastBytes=0; lastTs=0;
+  statsTimer=setInterval(async function(){
+    if(!conn || conn.connectionState==="closed") return;
+    try{
+      var report=await conn.getStats(); var codecs={};
+      report.forEach(function(s){ if(s.type==="codec") codecs[s.id]=s.mimeType; });
+      var inbound=null,outbound=null,pair=null;
+      report.forEach(function(s){
+        if(s.type==="inbound-rtp" && s.kind==="video") inbound=s;
+        if(s.type==="outbound-rtp" && s.kind==="video") outbound=s;
+        if(s.type==="candidate-pair" && s.state==="succeeded") pair=s;
+      });
+      var src=inbound||outbound; if(!src) return;
+      var w=src.frameWidth||($("remoteVideo").videoWidth||0), h=src.frameHeight||($("remoteVideo").videoHeight||0);
+      if(w&&h) $("stRes").textContent=w+"×"+h;
+      if(src.framesPerSecond!=null) $("stFps").textContent=Math.round(src.framesPerSecond)+" fps";
+      if(src.codecId && codecs[src.codecId]) $("stCodec").textContent=codecs[src.codecId].replace("video/","");
+      var now=performance.now(); var bytes=(inbound?inbound.bytesReceived||0:0)+(outbound?outbound.bytesSent||0:0);
+      if(lastTs){ var mbps=((bytes-lastBytes)*8)/((now-lastTs)/1000)/1000000; $("stBitrate").textContent=mbps.toFixed(2)+" Mbps"; history.push(mbps); if(history.length>40) history.shift(); drawGraph(); }
+      lastBytes=bytes; lastTs=now;
+      if(pair){ if(pair.currentRoundTripTime!=null) $("stRtt").textContent=Math.round(pair.currentRoundTripTime*1000)+" ms"; }
+      if(inbound){
+        if(inbound.jitter!=null) $("stJitter").textContent=Math.round(inbound.jitter*1000)+" ms";
+        var recv=inbound.packetsReceived||0, lost=inbound.packetsLost||0;
+        if(recv+lost>0) $("stLoss").textContent=(100*lost/(recv+lost)).toFixed(1)+"%";
+        if(inbound.qualityLimitationReason) $("stLimit").textContent=inbound.qualityLimitationReason;
+      }
+      /* Score */
+      var score=100;
+      if(w){ if(w>=3840) score-=0; else if(w>=1920) score-=5; else if(w>=1280) score-=18; else score-=35; }
+      if(inbound && inbound.packetsReceived){ var lr=lost/Math.max(1,recv+lost); score-=Math.min(30,lr*300); }
+      if(inbound && inbound.jitter) score-=Math.min(15,inbound.jitter*300);
+      if(pair && pair.currentRoundTripTime) score-=Math.min(15,Math.max(0,(pair.currentRoundTripTime-0.15))*40);
+      score=Math.max(0,Math.min(100,Math.round(score)));
+      $("scoreVal").textContent=score;
+    }catch(e){}
+  },1000);
+}
+listDevices();
+})();
+</script>
+</body>
+</html>
