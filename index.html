@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Clarity Video Chat — High Quality Calls</title>
+<title>Clarity Video Chat — Preact Edition</title>
 <style>
 :root{
   --bg:#f6f7f5; --surface:#ffffff; --surface2:#eef1ee; --ink:#17201a; --muted:#5b6b60; --line:#d9e0da;
   --accent:#0f766e; --accent2:#115e59; --accent-ink:#fff; --warn-bg:#fff7e6; --warn-line:#e7c87a; --warn-ink:#6b4e00;
-  --video-bg:#0b0f0d; --good:#15803d; --mid:#b45309; --bad:#b91c1c; --radius:16px; --radius-sm:10px;
-  --shadow:0 10px 30px rgba(20,40,30,.08);
+  --video-bg:#0b0f0d; --good:#15803d; --mid:#b45309; --bad:#b91c1c; --radius:16px;
+  --shadow:0 10px 30px rgba(20,40,30,.08); --bottom-padding:0px;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#101512; --surface:#1a211c; --surface2:#232c26; --ink:#e8efe9; --muted:#a8b8ac; --line:#334038;
@@ -20,8 +20,9 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.55}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 a{color:var(--accent)}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
 .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
 .top{padding:28px 0 8px}
 .top h1{font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px;font-weight:800}
@@ -41,7 +42,6 @@ a{color:var(--accent)}
 .btn:hover{background:var(--accent2);border-color:var(--accent2)}
 .btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
 .btn.secondary:hover{background:var(--surface2)}
-.btn.small{padding:9px 12px;min-height:40px;font-size:14px;border-radius:10px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .roombox{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:14px;background:var(--surface2);word-break:break-all}
@@ -54,14 +54,14 @@ a{color:var(--accent)}
 .videos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 @media(max-width:700px){.videos{grid-template-columns:1fr}}
 .vwrap{background:var(--video-bg);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9}
-.vwrap video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
-.vlabel{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px}
+.vwrap video,.vwrap canvas{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.vlabel{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;z-index:2}
 .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 @media(max-width:760px){.controls{grid-template-columns:1fr}}
 label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
-select,input[type=text],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+select,input[type=text],input[type=email],input[type=tel],input[type=search],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
 textarea{min-height:88px;resize:vertical;font-size:12px;word-break:break-all}
-input[type=range]{width:100%}
+input[type=range]{width:100%;min-height:2.25rem}
 .rangeval{font-weight:800}
 .statsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 @media(max-width:760px){.statsgrid{grid-template-columns:repeat(2,1fr)}}
@@ -72,164 +72,687 @@ canvas#graph{width:100%;height:90px;background:var(--surface2);border:1px solid 
 .score{font-size:42px;font-weight:900;line-height:1}
 ol,ul{padding-left:20px;color:var(--muted)} li{margin:6px 0}
 details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:var(--surface)}
-summary{font-weight:800;cursor:pointer;color:var(--ink)}
+summary{font-weight:800;cursor:pointer;color:var(--ink);min-height:2.25rem;display:flex;align-items:center}
 footer{color:var(--muted);font-size:13px;margin-top:28px;text-align:center}
 .hidden{display:none}
 .kbd{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-input[type=email],input[type=tel],input[type=search]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:700px){.formgrid{grid-template-columns:1fr}}
-.checkrow{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600}.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent)}
+.checkrow{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;cursor:pointer;padding:6px 0}.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent);flex:0 0 auto}
 .contact{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;background:var(--surface)}
 .contact-head{display:flex;gap:12px;align-items:center}.avatar{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:0 0 auto}
-.contact h3{margin:0;font-size:18px}.contact .meta{font-size:14px;color:var(--muted);word-break:break-word}.contact .meta a{word-break:break-all}
-.star{background:none;border:none;font-size:24px;cursor:pointer;margin-left:auto;color:var(--mid);padding:4px}.star[aria-pressed="false"]{color:var(--muted)}
+.contact h3{margin:0;font-size:18px}.contact .meta{font-size:14px;color:var(--muted);word-break:break-word}
+.star{background:none;border:none;font-size:24px;cursor:pointer;margin-left:auto;color:var(--mid);padding:8px;min-width:44px;min-height:44px}.star[aria-pressed="false"]{color:var(--muted)}
 .smallactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chipbtn{display:inline-flex;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;cursor:pointer}
+.chipbtn{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;cursor:pointer;min-height:2.25rem}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);margin-top:14px;background:var(--surface2)}
-#aiCanvas{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.boot{max-width:640px;margin:60px auto;padding:24px 20px;text-align:center;color:var(--muted)}
+.boot strong{color:var(--ink);font-size:18px;display:block;margin-bottom:8px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <h1>Clarity Video Chat</h1>
-    <p class="lead">Your contacts, your rooms, and the sharpest call your devices can do. Keep everyone you call in the contact list below — each person gets their own permanent video room — then use the easy room link for groups or direct peer-to-peer for up to 4K 1-to-1 quality, with no server recompressing your video.</p>
-    <div class="pillrow">
-      <span class="pill">Contact list with personal rooms</span><span class="pill">Easy room link for Snapchat</span><span class="pill">4K / 60 P2P mode</span><span class="pill">AV1 → VP9 → H.264</span><span class="pill">No account needed</span>
-    </div>
-  </header>
+<div id="root">
+  <div class="boot" id="bootMsg">
+    <strong>Loading Clarity…</strong>
+    <span>Loading the Preact interface. If this message stays here, the interface library could not load — check your connection and reload the page. Your contacts and calls need no account either way.</span>
+  </div>
+</div>
+<noscript><p style="text-align:center;padding:20px">Clarity needs JavaScript for video calling. Please enable JavaScript and reload.</p></noscript>
 
-  <!-- CONTACTS -->
-  <section class="card" id="contacts">
+<script src="https://cdn.jsdelivr.net/npm/preact@10/dist/preact.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/preact@10/hooks/dist/hooks.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3/dist/htm.umd.js"></script>
+<script>
+window.__clarityBootTimer = setTimeout(function(){
+  if(!window.__clarityMounted){
+    var b=document.getElementById("bootMsg");
+    if(b){ b.innerHTML="<strong>Clarity could not start</strong><span>The Preact interface library (loaded from the jsDelivr CDN) did not arrive, so the app cannot render. Check your connection and reload. Nothing was changed on your device.</span>"; }
+  }
+},6000);
+</script>
+<script>
+(function(){
+"use strict";
+if(typeof preact==="undefined" || typeof preactHooks==="undefined" || typeof htm==="undefined"){
+  var b=document.getElementById("bootMsg");
+  if(b){ b.innerHTML="<strong>Clarity could not start</strong><span>The Preact interface library (loaded from the jsDelivr CDN) did not arrive, so the app cannot render. Check your connection and reload. Nothing was changed on your device.</span>"; }
+  return;
+}
+var h=preact.h, render=preact.render;
+var useState=preactHooks.useState, useEffect=preactHooks.useEffect, useRef=preactHooks.useRef, useCallback=preactHooks.useCallback;
+var html=htm.bind(h);
+
+/* ---------- Shared helpers ---------- */
+function copyText(text, done, fail){
+  function legacy(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ if(document.execCommand("copy")) done(); else fail(); }catch(e){ fail(); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(legacy); }
+  else legacy();
+}
+function downloadJSON(obj, filename){
+  var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+}
+function slugify(s){ return (s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"friend"; }
+function makeRoomFor(name){ return "clarity-"+slugify(name)+"-"+Math.random().toString(36).slice(2,6); }
+function initials(name){ var p=(name||"").trim().split(/\s+/); return ((p[0]?p[0][0]:"")+(p.length>1?p[p.length-1][0]:"")).toUpperCase()||"?"; }
+function digits(phone){ return (phone||"").replace(/\D/g,""); }
+function cleanUser(u){ return (u||"").trim().replace(/^@/,""); }
+function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=function(){ rej(new Error("script load failed")); }; document.head.appendChild(s); }); }
+
+/* ================= CONTACTS ================= */
+var CONTACT_KEY="clarity-contacts-v1";
+
+function ContactCard(props){
+  var c=props.contact;
+  var roomUrl="https://meet.jit.si/"+c.room;
+  var lines=[];
+  if(c.phone) lines.push("Phone: "+c.phone);
+  if(c.email) lines.push("Email: "+c.email);
+  if(c.snapchat) lines.push("Snapchat: @"+c.snapchat);
+  if(c.instagram) lines.push("Instagram: @"+c.instagram);
+  if(c.notes) lines.push(c.notes);
+  function inviteText(){ copyText(roomUrl, function(){ props.onStatus("Copied "+c.name+"'s room link — paste it anywhere to send it.","ok"); }, function(){ props.onStatus("Copy did not work automatically — long-press the room link on their card to copy it.","err"); }); }
+  return html`
+  <div class="contact">
+    <div class="contact-head">
+      <div class="avatar">${initials(c.name)}</div>
+      <div>
+        <h3>${c.name}</h3>
+        <div class="meta">${c.favorite ? "★ Favourite" : "Contact"}</div>
+      </div>
+      <button class="star" type="button" aria-pressed=${c.favorite?"true":"false"} aria-label=${"Toggle favourite for "+c.name} onClick=${function(){ props.onToggleFav(c.id); }}>${c.favorite?"★":"☆"}</button>
+    </div>
+    <div class="meta" style="margin-top:10px">${lines.length ? lines.join("  ·  ") : "No phone, email or socials added yet — tap Edit to add them."}</div>
+    <div class="roombox" style="margin-top:10px">
+      <div class="name">Personal video room</div>
+      <div class="url">${roomUrl}</div>
+    </div>
+    <div class="smallactions">
+      <a class="chipbtn" href=${roomUrl} target="_blank" rel="noopener">▶ Video room</a>
+      <button class="chipbtn" type="button" onClick=${inviteText}>Copy room link</button>
+      ${c.phone ? html`<button class="chipbtn" type="button" onClick=${function(){ window.location.assign("sms:"+digits(c.phone)+"?&body="+encodeURIComponent("Video chat me here: "+roomUrl)); }}>Send invite (text)</button>` : null}
+      ${c.email ? html`<button class="chipbtn" type="button" onClick=${function(){ window.location.assign("mailto:"+c.email+"?subject="+encodeURIComponent("Video chat on Clarity")+"&body="+encodeURIComponent("Hi "+c.name+", video chat me here — tap this link and join in your browser:\n\n"+roomUrl+"\n\nIf your camera doesn't start inside Snapchat/email, open the link in Chrome or Safari.")); }}>Send invite (email)</button>` : null}
+      ${c.phone ? html`<a class="chipbtn" href=${"tel:"+c.phone}>Call</a>` : null}
+      ${c.phone ? html`<a class="chipbtn" href=${"https://wa.me/"+digits(c.phone)} target="_blank" rel="noopener">WhatsApp</a>` : null}
+      ${c.snapchat ? html`<a class="chipbtn" href=${"https://www.snapchat.com/add/"+encodeURIComponent(c.snapchat)} target="_blank" rel="noopener">Snapchat</a>` : null}
+      ${c.instagram ? html`<a class="chipbtn" href=${"https://www.instagram.com/"+encodeURIComponent(c.instagram)+"/"} target="_blank" rel="noopener">Instagram</a>` : null}
+      <button class="chipbtn" type="button" onClick=${function(){ props.onEdit(c.id); }}>Edit</button>
+      <button class="chipbtn" type="button" onClick=${function(){ props.onDelete(c.id); }}>Delete</button>
+    </div>
+  </div>`;
+}
+
+function ContactForm(props){
+  var f=props.form;
+  function set(k){ return function(e){ props.onChange(k, e.target.value); }; }
+  return html`
+  <form onSubmit=${props.onSubmit}>
+    <div class="formgrid">
+      <div><label for="cName">Name *</label><input type="text" id="cName" required placeholder="Full name" autocomplete="name" value=${f.name} onInput=${set("name")} /></div>
+      <div><label for="cPhone">Phone</label><input type="tel" id="cPhone" placeholder="e.g. 555-010-1234" autocomplete="tel" value=${f.phone} onInput=${set("phone")} /></div>
+      <div><label for="cEmail">Email</label><input type="email" id="cEmail" placeholder="name@example.com" autocomplete="email" value=${f.email} onInput=${set("email")} /></div>
+      <div><label for="cSnap">Snapchat username</label><input type="text" id="cSnap" placeholder="Without the @" value=${f.snapchat} onInput=${set("snapchat")} /></div>
+      <div><label for="cInsta">Instagram username</label><input type="text" id="cInsta" placeholder="Without the @" value=${f.instagram} onInput=${set("instagram")} /></div>
+      <div><label for="cNotes">Other social / notes</label><input type="text" id="cNotes" placeholder="TikTok, Discord, relationship, notes…" value=${f.notes} onInput=${set("notes")} /></div>
+    </div>
+    <label class="check" style="margin-top:12px"><input type="checkbox" checked=${f.favorite} onChange=${function(e){ props.onChange("favorite", e.target.checked); }} /> <span>★ Favourite — pin to the top</span></label>
+    <div class="btnrow">
+      <button class="btn" type="submit">${props.editingId ? "Save changes" : "Save contact"}</button>
+      ${props.editingId ? html`<button class="btn secondary" type="button" onClick=${props.onCancel}>Cancel edit</button>` : null}
+    </div>
+  </form>`;
+}
+
+function ContactsSection(){
+  var cs=useState(function(){ try{ var raw=localStorage.getItem(CONTACT_KEY); var arr=raw?JSON.parse(raw):[]; return Array.isArray(arr)?arr:[]; }catch(e){ return []; } });
+  var contacts=cs[0], setContacts=cs[1];
+  var qs=useState(""); var query=qs[0], setQuery=qs[1];
+  var es=useState(null); var editingId=es[0], setEditingId=es[1];
+  var emptyForm={name:"",phone:"",email:"",snapchat:"",instagram:"",notes:"",favorite:false};
+  var fs=useState(emptyForm); var form=fs[0], setForm=fs[1];
+  var ss=useState({msg:"",cls:""}); var status=ss[0], setStatusState=ss[1];
+  var fileRef=useRef(null);
+  var sectionRef=useRef(null);
+
+  function onStatus(msg,cls){ setStatusState({msg:msg,cls:cls||""}); }
+  function persist(next){ setContacts(next); try{ localStorage.setItem(CONTACT_KEY,JSON.stringify(next)); }catch(e){ onStatus("Could not save — browser storage is full or blocked.","err"); } }
+  function toggleFav(id){ persist(contacts.map(function(c){ return c.id===id ? Object.assign({},c,{favorite:!c.favorite}) : c; })); }
+  function del(id){
+    var c=contacts.find(function(x){return x.id===id;});
+    if(editingId===id) cancelEdit();
+    persist(contacts.filter(function(x){return x.id!==id;}));
+    if(c) onStatus("Deleted "+c.name+".","ok");
+  }
+  function startEdit(id){
+    var c=contacts.find(function(x){return x.id===id;}); if(!c) return;
+    setEditingId(id);
+    setForm({name:c.name||"",phone:c.phone||"",email:c.email||"",snapchat:c.snapchat||"",instagram:c.instagram||"",notes:c.notes||"",favorite:!!c.favorite});
+    if(sectionRef.current) window.scrollTo({top:sectionRef.current.offsetTop,behavior:"smooth"});
+  }
+  function cancelEdit(){ setEditingId(null); setForm(emptyForm); }
+  function changeField(k,v){ setForm(function(prev){ var n=Object.assign({},prev); n[k]=v; return n; }); }
+  function submit(ev){
+    ev.preventDefault();
+    var name=form.name.trim(); if(!name){ onStatus("Name is required.","err"); return; }
+    var data={name:name,phone:form.phone.trim(),email:form.email.trim(),snapchat:cleanUser(form.snapchat),instagram:cleanUser(form.instagram),notes:form.notes.trim(),favorite:!!form.favorite};
+    if(editingId){
+      persist(contacts.map(function(c){ return c.id===editingId ? Object.assign({},c,data) : c; }));
+      onStatus("Updated "+name+". Their personal room link stayed the same.","ok");
+    } else {
+      var nc=Object.assign({},data,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),room:makeRoomFor(name)});
+      persist(contacts.concat([nc]));
+      onStatus("Saved "+name+" — their personal video room is ready.","ok");
+    }
+    cancelEdit();
+  }
+  function exportContacts(){ downloadJSON(contacts,"clarity-contacts.json"); onStatus("Exported "+contacts.length+" contact(s).","ok"); }
+  function importFile(e){
+    var file=e.target.files[0]; if(!file) return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var arr=JSON.parse(r.result); if(!Array.isArray(arr)) throw new Error("not a list");
+        var next=contacts.slice(); var added=0, updated=0;
+        arr.forEach(function(item){
+          if(!item||!item.name) return;
+          var key=String(item.name).trim().toLowerCase();
+          var idx=-1; for(var i=0;i<next.length;i++){ if(next[i].name.trim().toLowerCase()===key){ idx=i; break; } }
+          var clean={name:String(item.name).trim(),phone:item.phone||"",email:item.email||"",snapchat:cleanUser(item.snapchat||""),instagram:cleanUser(item.instagram||""),notes:item.notes||"",favorite:!!item.favorite};
+          if(idx>-1){ var ex=Object.assign({},next[idx],clean); if(!ex.room) ex.room=makeRoomFor(ex.name); next[idx]=ex; updated++; }
+          else { clean.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+added; clean.room=item.room||makeRoomFor(clean.name); next.push(clean); added++; }
+        });
+        persist(next);
+        onStatus("Import done — "+added+" added, "+updated+" updated.","ok");
+      }catch(err){ onStatus("That file didn't import — it needs to be a Clarity contacts JSON export.","err"); }
+      e.target.value="";
+    };
+    r.readAsText(file);
+  }
+
+  var q=query.toLowerCase().trim();
+  var list=contacts.slice().sort(function(a,b){ if(!!b.favorite!==!!a.favorite) return a.favorite?-1:1; return a.name.localeCompare(b.name); });
+  if(q) list=list.filter(function(c){ return [c.name,c.phone,c.email,c.snapchat,c.instagram,c.notes].join(" ").toLowerCase().indexOf(q)>-1; });
+
+  return html`
+  <section class="card" id="contacts" ref=${sectionRef}>
     <h2>Contacts <span class="tag">Your people</span></h2>
     <p><strong>Your contacts live on this device only — never uploaded.</strong> They are stored in this browser's local storage on this phone/computer. Clearing browser data deletes them, so export a backup below.</p>
     <label for="contactSearch">Search contacts</label>
-    <input type="search" id="contactSearch" placeholder="Search by name, phone, email, or social…">
-    <div id="contactsList" aria-live="polite"></div>
-    <div class="empty" id="contactsEmpty">
-      <p style="font-size:17px;color:var(--ink);font-weight:800;margin:0 0 6px">No contacts yet</p>
-      <p style="margin:0">Add your first person below — family, a friend, anyone you call. They'll get a permanent video room you can send them any time.</p>
+    <input type="search" id="contactSearch" placeholder="Search by name, phone, email, or social…" value=${query} onInput=${function(e){ setQuery(e.target.value); }} />
+    <div aria-live="polite">
+      ${contacts.length===0 ? html`
+      <div class="empty">
+        <p style="font-size:17px;color:var(--ink);font-weight:800;margin:0 0 6px">No contacts yet</p>
+        <p style="margin:0">Add your first person below — family, a friend, anyone you call. They'll get a permanent video room you can send them any time.</p>
+      </div>` : null}
+      ${contacts.length>0 && list.length===0 ? html`<div class="empty">No contacts match that search.</div>` : null}
+      ${list.map(function(c){ return html`<${ContactCard} key=${c.id} contact=${c} onToggleFav=${toggleFav} onEdit=${startEdit} onDelete=${del} onStatus=${onStatus} />`; })}
     </div>
-
-    <h3 id="contactFormTitle">Add a contact</h3>
-    <form id="contactForm">
-      <div class="formgrid">
-        <div><label for="cName">Name *</label><input type="text" id="cName" required placeholder="Full name" autocomplete="name"></div>
-        <div><label for="cPhone">Phone</label><input type="tel" id="cPhone" placeholder="e.g. 555-010-1234" autocomplete="tel"></div>
-        <div><label for="cEmail">Email</label><input type="email" id="cEmail" placeholder="name@example.com" autocomplete="email"></div>
-        <div><label for="cSnap">Snapchat username</label><input type="text" id="cSnap" placeholder="Without the @"></div>
-        <div><label for="cInsta">Instagram username</label><input type="text" id="cInsta" placeholder="Without the @"></div>
-        <div><label for="cNotes">Other social / notes</label><input type="text" id="cNotes" placeholder="TikTok, Discord, relationship, notes…"></div>
-      </div>
-      <label class="check" style="margin-top:12px"><input type="checkbox" id="cFav"> <span>★ Favourite — pin to the top</span></label>
-      <div class="btnrow">
-        <button class="btn" type="submit" id="contactSaveBtn">Save contact</button>
-        <button class="btn secondary hidden" type="button" id="contactCancelBtn">Cancel edit</button>
-      </div>
-      <div class="status" id="contactStatus" role="status"></div>
-    </form>
-
+    <h3>${editingId ? "Edit contact" : "Add a contact"}</h3>
+    <${ContactForm} form=${form} editingId=${editingId} onChange=${changeField} onSubmit=${submit} onCancel=${cancelEdit} />
+    <div class=${"status "+status.cls} role="status">${status.msg}</div>
     <h3>Backup</h3>
     <p>Export saves all contacts as a JSON file. Import merges a backup back in, matching by name — a name that already exists is updated, new names are added.</p>
     <div class="btnrow">
-      <button class="btn secondary" id="exportContactsBtn" type="button">Export contacts (JSON)</button>
-      <button class="btn secondary" id="importContactsBtn" type="button">Import contacts (JSON)</button>
-      <input type="file" id="importContactsFile" accept="application/json,.json" class="hidden">
+      <button class="btn secondary" type="button" onClick=${exportContacts}>Export contacts (JSON)</button>
+      <button class="btn secondary" type="button" onClick=${function(){ if(fileRef.current) fileRef.current.click(); }}>Import contacts (JSON)</button>
+      <input type="file" ref=${fileRef} accept="application/json,.json" class="hidden" onChange=${importFile} />
     </div>
-  </section>
+  </section>`;
+}
 
-  <!-- PRIMARY: EASY ROOM -->
+/* ================= EASY ROOM ================= */
+var ROOM_WORDS=["family","friends","home","porch","river","sunny","maple","cedar","meadow","harbor","garden","valley"];
+function RoomSection(){
+  var rs=useState(""); var room=rs[0], setRoom=rs[1];
+  var ss=useState({msg:"",cls:""}); var status=ss[0], setStatusState=ss[1];
+  function makeRoom(msg){
+    var w=ROOM_WORDS[Math.floor(Math.random()*ROOM_WORDS.length)];
+    var n=Math.random().toString(36).slice(2,6);
+    setRoom("clarity-"+w+"-"+n);
+    setStatusState({msg:msg,cls:"ok"});
+  }
+  var url=room ? "https://meet.jit.si/"+room : "";
+  return html`
   <section class="card" id="room">
     <h2>1 · Easiest way — create your room <span class="tag">Best for friends &amp; family</span></h2>
     <p>This is the link to send on Snapchat. Tap <strong>Create my room</strong>, copy the link, and paste it to friends or family. They tap it and join right in their browser — no account, no app install, no codes to swap.</p>
     <div class="btnrow">
-      <button class="btn" id="createRoomBtn" type="button">Create my room</button>
-      <button class="btn secondary" id="newRoomBtn" type="button">Make a different room</button>
+      <button class="btn" type="button" onClick=${function(){ makeRoom("Room ready — copy the link and send it on Snapchat."); }}>Create my room</button>
+      <button class="btn secondary" type="button" onClick=${function(){ makeRoom("New room created."); }}>Make a different room</button>
     </div>
-    <div class="roombox hidden" id="roomBox">
-      <div class="name" id="roomName"></div>
-      <div class="url" id="roomUrl"></div>
+    ${room ? html`
+    <div class="roombox">
+      <div class="name">Room name: ${room}</div>
+      <div class="url">${url}</div>
       <div class="btnrow">
-        <a class="btn" id="joinRoomLink" href="#" target="_blank" rel="noopener">Join this room now →</a>
-        <button class="btn secondary" id="copyRoomBtn" type="button">Copy room link</button>
+        <a class="btn" href=${url} target="_blank" rel="noopener">Join this room now →</a>
+        <button class="btn secondary" type="button" onClick=${function(){ copyText(url, function(){ setStatusState({msg:"Copied — now paste it into Snapchat (or any chat) and send.",cls:"ok"}); }, function(){ setStatusState({msg:"Copy did not work automatically — press and hold / long-press the link above to copy it manually.",cls:"err"}); }); }}>Copy room link</button>
       </div>
-      <div class="status" id="copyStatus" role="status"></div>
-    </div>
+    </div>` : null}
+    <div class=${"status "+status.cls} role="status">${status.msg}</div>
     <p><strong>Honest quality note:</strong> this easy route runs on a Jitsi Meet server, so it tops out around 720p–1080p depending on connection. It is the most reliable way to get everyone in — including 3+ people. For the absolute sharpest 1-to-1 call, use the direct P2P mode in section 2 below on the same two devices.</p>
     <div class="note"><p><strong>Opened the link inside Snapchat and the camera failed?</strong> That is normal — Snapchat's built-in browser often blocks cameras. Tap the <strong>•••</strong> or share menu in Snapchat and choose <strong>Open in Browser</strong>, or copy the link and paste it into Chrome (Android) or Safari (iPhone). Then allow camera and microphone.</p></div>
-  </section>
+  </section>`;
+}
 
-  <div class="grid2">
-    <section class="card">
-      <h2>Put it on your home screen</h2>
-      <p>No install button is needed — your browser already has this built in:</p>
-      <ul>
-        <li><strong>Android (Chrome):</strong> open this page, tap the <strong>⋮ menu</strong> → <strong>Add to Home screen</strong>.</li>
-        <li><strong>iPhone (Safari):</strong> open this page, tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</li>
-      </ul>
-      <p>After that, Clarity sits on your home screen like an app. Calls still need internet — this only adds the shortcut.</p>
-    </section>
-    <section class="card">
-      <h2>What gives the best quality?</h2>
-      <ul>
-        <li><strong>Use Wi-Fi or a wired connection</strong> and stay close to the router.</li>
-        <li><strong>1080p is the realistic everyday best.</strong> 4K needs a 4K camera and about 25 Mbps upload on both sides.</li>
-        <li><strong>Good light beats more pixels.</strong> Face a window or lamp.</li>
-        <li>The weaker camera, browser, or connection of the two people sets the ceiling for both.</li>
-      </ul>
-    </section>
-  </div>
+/* ================= P2P CALL PANEL ================= */
+var PRESETS={
+  "4k60":{w:3840,h:2160,fps:60},"4k30":{w:3840,h:2160,fps:30},
+  "1080p60":{w:1920,h:1080,fps:60},"1080p30":{w:1920,h:1080,fps:30},
+  "720p30":{w:1280,h:720,fps:30}
+};
+var ICE_SERVERS=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
 
-  <!-- P2P -->
+function CallPanel(props){
+  var ss=useState({msg:"Camera is off. Start your camera, then create an invite below.",cls:""}); var status=ss[0], setStatusState=ss[1];
+  var ps=useState("1080p60"); var preset=ps[0], setPreset=ps[1];
+  var bs=useState(20); var bitrate=bs[0], setBitrate=bs[1];
+  var ds=useState({cams:[],mics:[],speakers:[]}); var devices=ds[0], setDevices=ds[1];
+  var selS=useState({cam:"",mic:"",spk:""}); var sel=selS[0], setSel=selS[1];
+  var aoS=useState({echo:true,noise:true,gain:true}); var ao=aoS[0], setAo=aoS[1];
+  var os=useState(""); var offerOut=os[0], setOfferOut=os[1];
+  var as=useState(""); var answerOut=as[0], setAnswerOut=as[1];
+  var aiS=useState(false); var aiOn=aiS[0], setAiOn=aiS[1];
+  var aiMsgS=useState({msg:"",cls:""}); var aiStatus=aiMsgS[0], setAiStatus=aiMsgS[1];
+
+  var localVideoRef=useRef(null), remoteVideoRef=useRef(null), aiCanvasRef=useRef(null), inCodeRef=useRef(null);
+  var localStreamRef=useRef(null), pcRef=useRef(null), loopRef=useRef(null), statsTimerRef=useRef(null);
+  var lastBytesRef=useRef(0), lastTsRef=useRef(0), historyRef=useRef([]);
+  var aiRef=useRef({active:false,segmenter:null,canvasStream:null,timer:null,errors:0,model:""});
+  var stateRef=useRef({});
+  stateRef.current={preset:preset,bitrate:bitrate,sel:sel,ao:ao};
+
+  function callStatus(msg,cls){ setStatusState({msg:msg,cls:cls||""}); }
+  function aiMsg(msg,cls){ setAiStatus({msg:msg,cls:cls||""}); }
+
+  var listDevices=useCallback(async function(){
+    try{
+      var devs=await navigator.mediaDevices.enumerateDevices();
+      function pick(kind){ return devs.filter(function(d){return d.kind===kind;}).map(function(d,i){ return {id:d.deviceId,label:d.label||("")}; }).map(function(d,i){ return {id:d.id,label:d.label||("Device "+(i+1))}; }); }
+      setDevices({cams:pick("videoinput"),mics:pick("audioinput"),speakers:pick("audiooutput")});
+    }catch(e){}
+  },[]);
+
+  useEffect(function(){
+    listDevices();
+    function onChange(){ listDevices(); }
+    if(navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange",onChange);
+    return function(){
+      if(statsTimerRef.current) clearInterval(statsTimerRef.current);
+      if(aiRef.current.timer) clearInterval(aiRef.current.timer);
+      if(pcRef.current){ try{pcRef.current.close();}catch(e){} }
+      if(localStreamRef.current){ localStreamRef.current.getTracks().forEach(function(t){t.stop();}); }
+    };
+  },[]);
+
+  function tuneOpus(sdp){ return sdp.replace("useinbandfec=1","useinbandfec=1; stereo=1; maxaveragebitrate=510000; sprop-maxcapturerate=48000"); }
+  function preferCodecs(conn){
+    try{
+      var caps=RTCRtpSender.getCapabilities("video"); if(!caps) return;
+      var order=["video/AV1","video/VP9","video/VP8","video/H264"];
+      var sorted=caps.codecs.slice().sort(function(a,b){ var ia=order.indexOf(a.mimeType), ib=order.indexOf(b.mimeType); if(ia===-1)ia=99; if(ib===-1)ib=99; return ia-ib; });
+      conn.getTransceivers().forEach(function(tr){ if(tr.sender && tr.sender.track && tr.sender.track.kind==="video" && tr.setCodecPreferences){ try{tr.setCodecPreferences(sorted);}catch(e){} } });
+    }catch(e){}
+  }
+  async function applyBitrate(conn){
+    var target=conn||pcRef.current; if(!target) return;
+    var mbps=parseInt(stateRef.current.bitrate,10)||20;
+    var senders=target.getSenders();
+    for(var i=0;i<senders.length;i++){
+      var s=senders[i];
+      if(s.track && s.track.kind==="video"){
+        var params=s.getParameters(); if(!params.encodings) params.encodings=[{}];
+        params.encodings[0].maxBitrate=mbps*1000000;
+        params.encodings[0].scaleResolutionDownBy=1;
+        params.degradationPreference="maintain-resolution";
+        try{ await s.setParameters(params); }catch(e){}
+      }
+    }
+  }
+  function startStats(conn){
+    if(statsTimerRef.current) clearInterval(statsTimerRef.current);
+    lastBytesRef.current=0; lastTsRef.current=0;
+    statsTimerRef.current=setInterval(async function(){
+      if(!conn || conn.connectionState==="closed") return;
+      try{
+        var report=await conn.getStats(); var codecs={};
+        report.forEach(function(s){ if(s.type==="codec") codecs[s.id]=s.mimeType; });
+        var inbound=null,outbound=null,pair=null;
+        report.forEach(function(s){
+          if(s.type==="inbound-rtp" && s.kind==="video") inbound=s;
+          if(s.type==="outbound-rtp" && s.kind==="video") outbound=s;
+          if(s.type==="candidate-pair" && s.state==="succeeded") pair=s;
+        });
+        var src=inbound||outbound; if(!src) return;
+        var rv=remoteVideoRef.current;
+        var w=src.frameWidth||(rv?rv.videoWidth||0:0), hgt=src.frameHeight||(rv?rv.videoHeight||0:0);
+        var now=performance.now();
+        var bytes=(inbound?inbound.bytesReceived||0:0)+(outbound?outbound.bytesSent||0:0);
+        var mbps=null;
+        if(lastTsRef.current){ mbps=((bytes-lastBytesRef.current)*8)/((now-lastTsRef.current)/1000)/1000000; historyRef.current.push(mbps); if(historyRef.current.length>40) historyRef.current.shift(); }
+        lastBytesRef.current=bytes; lastTsRef.current=now;
+        var recv=inbound?inbound.packetsReceived||0:0, lost=inbound?inbound.packetsLost||0:0;
+        var score=100;
+        if(w){ if(w>=3840) score-=0; else if(w>=1920) score-=5; else if(w>=1280) score-=18; else score-=35; }
+        if(inbound && inbound.packetsReceived){ var lr=lost/Math.max(1,recv+lost); score-=Math.min(30,lr*300); }
+        if(inbound && inbound.jitter) score-=Math.min(15,inbound.jitter*300);
+        if(pair && pair.currentRoundTripTime) score-=Math.min(15,Math.max(0,(pair.currentRoundTripTime-0.15))*40);
+        score=Math.max(0,Math.min(100,Math.round(score)));
+        var sample={
+          timestamp:new Date().toISOString(),
+          resolution:(w&&hgt)?(w+"x"+hgt):null,
+          fps:(src.framesPerSecond!=null?Math.round(src.framesPerSecond):null),
+          codec:(src.codecId&&codecs[src.codecId]?codecs[src.codecId]:null),
+          bitrateMbps:(mbps!=null?+mbps.toFixed(3):null),
+          jitterMs:(inbound&&inbound.jitter!=null?Math.round(inbound.jitter*1000):null),
+          packetLossPct:(inbound&&(recv+lost)>0?+(100*lost/(recv+lost)).toFixed(2):null),
+          rttMs:(pair&&pair.currentRoundTripTime!=null?Math.round(pair.currentRoundTripTime*1000):null),
+          limitation:(inbound?inbound.qualityLimitationReason||null:null),
+          score:score
+        };
+        props.onStats(sample, historyRef.current.slice());
+      }catch(e){}
+    },1000);
+  }
+  function newPC(){
+    var conn=new RTCPeerConnection({iceServers:ICE_SERVERS,iceCandidatePoolSize:4});
+    conn.ontrack=function(ev){ if(ev.streams && ev.streams[0] && remoteVideoRef.current){ remoteVideoRef.current.srcObject=ev.streams[0]; } };
+    conn.onconnectionstatechange=function(){
+      if(conn.connectionState==="connected"){ callStatus("Connected — direct peer-to-peer. Check the Stats section for your real resolution and codec.","ok"); startStats(conn); }
+      if(conn.connectionState==="failed"){ callStatus("Connection failed — a strict firewall may be blocking direct P2P. Use the Jitsi room link in section 1 instead, which works through servers.","err"); }
+      if(conn.connectionState==="disconnected"){ callStatus("Connection dropped. Tap End / reset and reconnect, or use the room link.","err"); }
+    };
+    var stream=localStreamRef.current;
+    if(stream){
+      var sentVideo=false;
+      stream.getTracks().forEach(function(t){
+        if(t.kind==="video" && aiRef.current.active && aiRef.current.canvasStream){
+          if(!sentVideo){ var vt=aiRef.current.canvasStream.getVideoTracks()[0]; if(vt){ conn.addTrack(vt,aiRef.current.canvasStream); sentVideo=true; } }
+        } else { conn.addTrack(t,stream); }
+      });
+    }
+    return conn;
+  }
+  function replaceSenders(){
+    var conn=pcRef.current, stream=localStreamRef.current;
+    if(!conn||!stream) return;
+    conn.getSenders().forEach(function(s){
+      if(!s.track) return;
+      var t=null; stream.getTracks().forEach(function(x){ if(x.kind===s.track.kind) t=x; });
+      if(t) s.replaceTrack(t).catch(function(){});
+    });
+  }
+  function waitIce(conn){
+    return new Promise(function(res){
+      if(conn.iceGatheringState==="complete") return res();
+      var to=setTimeout(res,3500);
+      conn.addEventListener("icegatheringstatechange",function(){ if(conn.iceGatheringState==="complete"){ clearTimeout(to); res(); } });
+    });
+  }
+  function encode(obj){ return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+  function decode(str){ return JSON.parse(decodeURIComponent(escape(atob(str.trim())))); }
+
+  async function startCamera(){
+    var st=stateRef.current;
+    var p=PRESETS[st.preset]||PRESETS["1080p60"];
+    var video={width:{ideal:p.w},height:{ideal:p.h},frameRate:{ideal:p.fps}};
+    if(st.sel.cam) video.deviceId={exact:st.sel.cam};
+    var audio={echoCancellation:st.ao.echo,noiseSuppression:st.ao.noise,autoGainControl:st.ao.gain};
+    if(st.sel.mic) audio.deviceId={exact:st.sel.mic};
+    try{
+      if(localStreamRef.current){ localStreamRef.current.getTracks().forEach(function(t){t.stop();}); }
+      var stream=await navigator.mediaDevices.getUserMedia({video:video,audio:audio});
+      localStreamRef.current=stream;
+      stream.getVideoTracks().forEach(function(t){ try{t.contentHint="detail";}catch(e){} });
+      if(localVideoRef.current) localVideoRef.current.srcObject=stream;
+      await listDevices();
+      var vt=stream.getVideoTracks()[0];
+      callStatus("Camera on — "+(vt?vt.getSettings().width+"×"+vt.getSettings().height:"")+". Now create an invite, or paste an invite and create a reply.","ok");
+      if(pcRef.current) replaceSenders();
+    }catch(e){
+      callStatus("Camera blocked or unavailable ("+e.name+"). Allow camera/microphone for this page, close other apps using the camera, and if you opened this inside Snapchat, open it in Chrome/Safari instead.","err");
+    }
+  }
+
+  function endCall(resetMsg){
+    if(statsTimerRef.current){ clearInterval(statsTimerRef.current); statsTimerRef.current=null; }
+    if(pcRef.current){ try{pcRef.current.close();}catch(e){} pcRef.current=null; }
+    if(loopRef.current){ loopRef.current.forEach(function(p){ try{p.close();}catch(e){} }); loopRef.current=null; }
+    if(remoteVideoRef.current) remoteVideoRef.current.srcObject=null;
+    if(resetMsg!==false) callStatus("Ended. Your camera preview stays on — start again any time, or use the room link in section 1.","ok");
+  }
+
+  async function createOffer(){
+    if(!localStreamRef.current){ callStatus("Start your camera first, then create the invite.","err"); return; }
+    try{
+      if(pcRef.current) pcRef.current.close();
+      var conn=newPC(); pcRef.current=conn; preferCodecs(conn);
+      var offer=await conn.createOffer(); offer.sdp=tuneOpus(offer.sdp);
+      await conn.setLocalDescription(offer); await waitIce(conn);
+      setOfferOut(encode(conn.localDescription));
+      await applyBitrate(conn);
+      callStatus("Invite created — copy it and send it to the other person. When they send a reply code back, paste it below and tap Connect.","ok");
+    }catch(e){ callStatus("Could not create invite: "+e.message,"err"); }
+  }
+  async function createAnswer(){
+    if(!localStreamRef.current){ callStatus("Start your camera first, then create the reply.","err"); return; }
+    var code=inCodeRef.current?inCodeRef.current.value.trim():"";
+    if(!code){ callStatus("Paste the invite code you received first.","err"); return; }
+    try{
+      if(pcRef.current) pcRef.current.close();
+      var conn=newPC(); pcRef.current=conn; preferCodecs(conn);
+      await conn.setRemoteDescription(decode(code));
+      var ans=await conn.createAnswer(); ans.sdp=tuneOpus(ans.sdp);
+      await conn.setLocalDescription(ans); await waitIce(conn);
+      setAnswerOut(encode(conn.localDescription));
+      await applyBitrate(conn);
+      callStatus("Reply created — copy it and send it back to the caller. Keep this page open; you will connect when they finish.","ok");
+    }catch(e){ callStatus("That code did not work ("+e.message+"). Make sure you pasted the whole invite code.","err"); }
+  }
+  async function connectReply(){
+    if(!pcRef.current){ callStatus("Create your invite first, then paste the reply and tap Connect.","err"); return; }
+    var code=inCodeRef.current?inCodeRef.current.value.trim():"";
+    if(!code){ callStatus("Paste the reply code first.","err"); return; }
+    try{ await pcRef.current.setRemoteDescription(decode(code)); callStatus("Connecting…","ok"); }
+    catch(e){ callStatus("That reply code did not work ("+e.message+"). Make sure you pasted the whole reply code.","err"); }
+  }
+  async function shareScreen(){
+    try{
+      var screen=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:false});
+      var track=screen.getVideoTracks()[0]; try{track.contentHint="detail";}catch(e){}
+      if(localVideoRef.current) localVideoRef.current.srcObject=screen;
+      var conn=pcRef.current;
+      if(conn){ var sender=null; conn.getSenders().forEach(function(s){ if(s.track&&s.track.kind==="video") sender=s; }); if(sender) await sender.replaceTrack(track); await applyBitrate(conn); }
+      track.addEventListener("ended",function(){
+        if(localVideoRef.current) localVideoRef.current.srcObject=localStreamRef.current;
+        var c2=pcRef.current;
+        if(c2 && localStreamRef.current){ var s2=null; c2.getSenders().forEach(function(s){ if(s.track&&s.track.kind==="video") s2=s; }); var vt=localStreamRef.current.getVideoTracks()[0]; if(s2&&vt) s2.replaceTrack(vt); }
+      });
+      callStatus("Sharing your screen. Close the share to return to your camera.","ok");
+    }catch(e){ callStatus("Screen share cancelled or not supported on this device/browser.","err"); }
+  }
+  function snapshot(){
+    var rv=remoteVideoRef.current, lv=localVideoRef.current;
+    var v=(rv&&rv.srcObject)?rv:lv;
+    if(!v||!v.videoWidth){ callStatus("No video to snapshot yet — start the camera first.","err"); return; }
+    var c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
+    c.getContext("2d").drawImage(v,0,0);
+    var a=document.createElement("a"); a.href=c.toDataURL("image/png"); a.download="clarity-snapshot.png"; a.click();
+    callStatus("Snapshot saved as a PNG download.","ok");
+  }
+  async function pip(){
+    var rv=remoteVideoRef.current, lv=localVideoRef.current;
+    var v=(rv&&rv.srcObject)?rv:lv;
+    try{ if(document.pictureInPictureElement){ await document.exitPictureInPicture(); } else { await v.requestPictureInPicture(); } }
+    catch(e){ callStatus("Picture-in-picture is not available for this video in this browser.","err"); }
+  }
+  async function loopback(){
+    if(!localStreamRef.current){ callStatus("Start your camera first, then run the Loopback test.","err"); return; }
+    endCall(false);
+    var pc1=new RTCPeerConnection({iceServers:ICE_SERVERS});
+    var pc2=new RTCPeerConnection({iceServers:ICE_SERVERS});
+    loopRef.current=[pc1,pc2];
+    pc1.onicecandidate=function(e){ if(e.candidate) pc2.addIceCandidate(e.candidate).catch(function(){}); };
+    pc2.onicecandidate=function(e){ if(e.candidate) pc1.addIceCandidate(e.candidate).catch(function(){}); };
+    pc2.ontrack=function(ev){ if(remoteVideoRef.current) remoteVideoRef.current.srcObject=ev.streams[0]; };
+    localStreamRef.current.getTracks().forEach(function(t){ pc1.addTrack(t,localStreamRef.current); });
+    preferCodecs(pc1);
+    var off=await pc1.createOffer(); off.sdp=tuneOpus(off.sdp);
+    await pc1.setLocalDescription(off); await pc2.setRemoteDescription(off);
+    var ans=await pc2.createAnswer(); await pc2.setLocalDescription(ans); await pc1.setRemoteDescription(ans);
+    pcRef.current=pc1; await applyBitrate(pc1); startStats(pc1);
+    callStatus("Loopback running — your own camera is travelling over a real WebRTC connection in this tab. This is the quality your device can send.","ok");
+  }
+
+  /* ---- AI background ---- */
+  function stopAI(keepMsg){
+    var ai=aiRef.current;
+    ai.active=false;
+    if(ai.timer){ clearInterval(ai.timer); ai.timer=null; }
+    var conn=pcRef.current, stream=localStreamRef.current;
+    if(conn&&stream){ var sender=null; conn.getSenders().forEach(function(s){ if(s.track&&s.track.kind==="video") sender=s; }); var vt=stream.getVideoTracks()[0]; if(sender&&vt) sender.replaceTrack(vt).catch(function(){}); }
+    if(ai.canvasStream){ ai.canvasStream.getTracks().forEach(function(t){t.stop();}); ai.canvasStream=null; }
+  }
+  async function startAI(){
+    if(!localStreamRef.current){ aiMsg("Start your camera first, then turn AI background blur on.","err"); setAiOn(false); return; }
+    aiMsg("Loading Transformers.js from CDN… first use also downloads the model (~40 MB) from Hugging Face.","");
+    var ai=aiRef.current;
+    try{
+      if(!(window.transformers||window.Transformers)) await loadScript("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js");
+      var HF=window.transformers||window.Transformers;
+      if(!HF||!HF.pipeline) throw new Error("Transformers.js global not available");
+      try{ if(HF.env) HF.env.allowLocalModels=false; }catch(e){}
+      var attempts=[["background-removal","briaai/RMBG-1.4"],["image-segmentation","briaai/RMBG-1.4"],["image-segmentation","Xenova/modnet"]];
+      var lastErr=null; ai.segmenter=null;
+      for(var i=0;i<attempts.length;i++){
+        try{ ai.segmenter=await HF.pipeline(attempts[i][0],attempts[i][1]); ai.model=attempts[i][1]+" ("+attempts[i][0]+")"; lastErr=null; break; }
+        catch(e){ lastErr=e; ai.segmenter=null; }
+      }
+      if(!ai.segmenter) throw lastErr||new Error("No model could load");
+    }catch(e){
+      aiMsg("AI background couldn't load ("+e.message+"). Your normal camera keeps working — check your connection and try again.","err");
+      setAiOn(false); ai.active=false; return;
+    }
+    ai.active=true; ai.errors=0;
+    var canvas=aiCanvasRef.current;
+    if(canvas&&canvas.captureStream){ ai.canvasStream=canvas.captureStream(15); }
+    aiMsg("AI background on — model: "+ai.model+". Running on-device at reduced rate.","ok");
+    var conn=pcRef.current;
+    if(conn&&ai.canvasStream){ var sender=null; conn.getSenders().forEach(function(s){ if(s.track&&s.track.kind==="video") sender=s; }); var ct=ai.canvasStream.getVideoTracks()[0]; if(sender&&ct) sender.replaceTrack(ct).catch(function(){}); }
+    var small=document.createElement("canvas"); var person=document.createElement("canvas"); var srcC=document.createElement("canvas");
+    async function tick(){
+      if(!aiRef.current.active) return;
+      try{
+        var v=localVideoRef.current, cv=aiCanvasRef.current;
+        if(!v||!cv||!v.videoWidth) return;
+        var W=256, H=Math.max(64,Math.round(W*v.videoHeight/v.videoWidth));
+        small.width=W; small.height=H;
+        small.getContext("2d").drawImage(v,0,0,W,H);
+        var out=await aiRef.current.segmenter(small.toDataURL("image/png"));
+        var item=Array.isArray(out)?out[0]:out;
+        var mask=item&&(item.mask||item.alpha_mask);
+        if(!mask||!mask.data) throw new Error("No mask in model output");
+        var outW=640,outH=360; cv.width=outW; cv.height=outH;
+        var ctx=cv.getContext("2d");
+        ctx.save(); try{ ctx.filter="blur(18px)"; }catch(e){} ctx.drawImage(v,0,0,outW,outH); ctx.restore();
+        person.width=mask.width; person.height=mask.height;
+        var pctx=person.getContext("2d");
+        var img=pctx.createImageData(mask.width,mask.height);
+        srcC.width=mask.width; srcC.height=mask.height;
+        var sctx=srcC.getContext("2d"); sctx.drawImage(v,0,0,mask.width,mask.height);
+        var srcData=sctx.getImageData(0,0,mask.width,mask.height).data;
+        var ch=mask.channels||1;
+        for(var px=0;px<mask.width*mask.height;px++){
+          img.data[px*4]=srcData[px*4]; img.data[px*4+1]=srcData[px*4+1]; img.data[px*4+2]=srcData[px*4+2];
+          img.data[px*4+3]=ch===1?mask.data[px]:mask.data[px*ch];
+        }
+        pctx.putImageData(img,0,0);
+        ctx.drawImage(person,0,0,outW,outH);
+      }catch(e){
+        aiRef.current.errors++;
+        if(aiRef.current.errors>5){ stopAI(); setAiOn(false); aiMsg("AI background stopped — processing failed on this device. Your normal camera keeps working.","err"); }
+      }
+    }
+    tick();
+    ai.timer=setInterval(tick,350);
+  }
+  function onAiToggle(e){
+    if(e.target.checked){ setAiOn(true); startAI(); }
+    else { setAiOn(false); stopAI(); aiMsg("AI background off — normal camera in use.","ok"); }
+  }
+  function onSpeaker(e){
+    var id=e.target.value;
+    setSel(function(p){ var n=Object.assign({},p); n.spk=id; return n; });
+    var v=remoteVideoRef.current;
+    if(v&&v.setSinkId&&id){ v.setSinkId(id).catch(function(){}); }
+  }
+
+  return html`
   <section class="card" id="p2p">
     <h2>2 · Sharpest way — direct 1-to-1 call <span class="tag soft">Max quality · P2P</span></h2>
     <p>Your video goes <strong>straight browser-to-browser</strong> with WebRTC — nothing in the middle transcodes or caps it. Because there is no signaling server in this clean version, you and the other person swap a short invite / reply code once to connect. Prefer zero fuss? Use the room link above instead.</p>
-
     <div class="videos">
-      <div class="vwrap"><span class="vlabel">You</span><video id="localVideo" autoplay playsinline muted></video></div>
-      <div class="vwrap"><span class="vlabel">Them / Preview</span><video id="remoteVideo" autoplay playsinline></video></div>
+      <div class="vwrap"><span class="vlabel">You</span><video ref=${localVideoRef} autoplay playsinline muted></video></div>
+      <div class="vwrap"><span class="vlabel">Them / Preview</span><video ref=${remoteVideoRef} autoplay playsinline></video></div>
     </div>
-
     <div class="controls">
       <div><label for="preset">Camera preset</label>
-        <select id="preset">
+        <select id="preset" value=${preset} onChange=${function(e){ setPreset(e.target.value); if(localStreamRef.current){ setTimeout(startCamera,0); } }}>
           <option value="4k60">4K · 3840×2160 · 60 fps</option>
           <option value="4k30">4K · 3840×2160 · 30 fps</option>
-          <option value="1080p60" selected>1080p · 1920×1080 · 60 fps</option>
+          <option value="1080p60">1080p · 1920×1080 · 60 fps</option>
           <option value="1080p30">1080p · 1920×1080 · 30 fps</option>
           <option value="720p30">720p · 1280×720 · 30 fps</option>
         </select></div>
-      <div><label for="cameraSel">Camera</label><select id="cameraSel"><option value="">Default camera</option></select></div>
-      <div><label for="micSel">Microphone</label><select id="micSel"><option value="">Default microphone</option></select></div>
-      <div><label for="speakerSel">Speaker (where supported)</label><select id="speakerSel"><option value="">Default speaker</option></select></div>
-      <div><label for="bitrate">Send ceiling: <span class="rangeval" id="bitrateVal">20 Mbps</span></label>
-        <input type="range" id="bitrate" min="1" max="40" step="1" value="20"></div>
-      <div><label for="codecNote">Codec preference</label><input type="text" id="codecNote" value="AV1 → VP9 → VP8 → H.264 (auto)" readonly></div>
+      <div><label for="cameraSel">Camera</label>
+        <select id="cameraSel" value=${sel.cam} onChange=${function(e){ var v=e.target.value; setSel(function(p){ var n=Object.assign({},p); n.cam=v; return n; }); stateRef.current.sel=Object.assign({},stateRef.current.sel,{cam:v}); if(localStreamRef.current) setTimeout(startCamera,0); }}>
+          <option value="">Default camera</option>
+          ${devices.cams.map(function(d,i){ return html`<option key=${d.id||i} value=${d.id}>${d.label||("Camera "+(i+1))}</option>`; })}
+        </select></div>
+      <div><label for="micSel">Microphone</label>
+        <select id="micSel" value=${sel.mic} onChange=${function(e){ var v=e.target.value; setSel(function(p){ var n=Object.assign({},p); n.mic=v; return n; }); stateRef.current.sel=Object.assign({},stateRef.current.sel,{mic:v}); if(localStreamRef.current) setTimeout(startCamera,0); }}>
+          <option value="">Default microphone</option>
+          ${devices.mics.map(function(d,i){ return html`<option key=${d.id||i} value=${d.id}>${d.label||("Microphone "+(i+1))}</option>`; })}
+        </select></div>
+      <div><label for="speakerSel">Speaker (where supported)</label>
+        <select id="speakerSel" value=${sel.spk} onChange=${onSpeaker}>
+          <option value="">Default speaker</option>
+          ${devices.speakers.map(function(d,i){ return html`<option key=${d.id||i} value=${d.id}>${d.label||("Speaker "+(i+1))}</option>`; })}
+        </select></div>
+      <div><label for="bitrate">Send ceiling: <span class="rangeval">${bitrate} Mbps</span></label>
+        <input type="range" id="bitrate" min="1" max="40" step="1" value=${bitrate} onInput=${function(e){ var v=parseInt(e.target.value,10); setBitrate(v); stateRef.current.bitrate=v; applyBitrate(); }} /></div>
+      <div><label for="codecNote">Codec preference</label><input type="text" id="codecNote" value="AV1 → VP9 → VP8 → H.264 (auto)" readonly /></div>
     </div>
 
     <h3>Audio processing</h3>
     <p>Applied to your microphone when you start the camera. Leave all three on for most calls; turn noise suppression off for music.</p>
     <div class="checkrow">
-      <label class="check"><input type="checkbox" id="optEcho" checked> <span>Echo cancellation</span></label>
-      <label class="check"><input type="checkbox" id="optNoise" checked> <span>Noise suppression</span></label>
-      <label class="check"><input type="checkbox" id="optGain" checked> <span>Auto gain control</span></label>
+      <label class="check"><input type="checkbox" checked=${ao.echo} onChange=${function(e){ setAo(function(p){ var n=Object.assign({},p); n.echo=e.target.checked; return n; }); }} /> <span>Echo cancellation</span></label>
+      <label class="check"><input type="checkbox" checked=${ao.noise} onChange=${function(e){ setAo(function(p){ var n=Object.assign({},p); n.noise=e.target.checked; return n; }); }} /> <span>Noise suppression</span></label>
+      <label class="check"><input type="checkbox" checked=${ao.gain} onChange=${function(e){ setAo(function(p){ var n=Object.assign({},p); n.gain=e.target.checked; return n; }); }} /> <span>Auto gain control</span></label>
     </div>
 
     <h3>AI background</h3>
-    <label class="check"><input type="checkbox" id="aiBgToggle"> <span>AI background blur (experimental)</span></label>
+    <label class="check"><input type="checkbox" checked=${aiOn} onChange=${onAiToggle} /> <span>AI background blur (experimental)</span></label>
     <p>First use downloads a model from Hugging Face (~40 MB), then it runs entirely on-device — nothing is uploaded. It can be heavy on older phones. If it can't load, your normal camera keeps working.</p>
-    <div class="status" id="aiBgStatus" role="status"></div>
-    <div class="vwrap hidden" id="aiPreviewWrap" style="margin-top:10px;max-width:520px"><span class="vlabel">AI preview — blurred background</span><canvas id="aiCanvas" width="640" height="360"></canvas></div>
+    <div class=${"status "+aiStatus.cls} role="status">${aiStatus.msg}</div>
+    ${aiOn ? html`<div class="vwrap" style="margin-top:10px;max-width:520px"><span class="vlabel">AI preview — blurred background</span><canvas ref=${aiCanvasRef} width="640" height="360"></canvas></div>` : html`<canvas ref=${aiCanvasRef} width="640" height="360" class="hidden"></canvas>`}
 
     <div class="btnrow">
-      <button class="btn" id="startCamBtn" type="button">Start camera</button>
-      <button class="btn secondary" id="loopbackBtn" type="button">Loopback test</button>
-      <button class="btn secondary" id="shareBtn" type="button">Share screen (up to 4K)</button>
-      <button class="btn secondary" id="snapBtn" type="button">Take snapshot</button>
-      <button class="btn secondary" id="pipBtn" type="button">Picture-in-picture</button>
-      <button class="btn secondary" id="hangBtn" type="button">End / reset</button>
+      <button class="btn" type="button" onClick=${startCamera}>Start camera</button>
+      <button class="btn secondary" type="button" onClick=${loopback}>Loopback test</button>
+      <button class="btn secondary" type="button" onClick=${shareScreen}>Share screen (up to 4K)</button>
+      <button class="btn secondary" type="button" onClick=${snapshot}>Take snapshot</button>
+      <button class="btn secondary" type="button" onClick=${pip}>Picture-in-picture</button>
+      <button class="btn secondary" type="button" onClick=${function(){ endCall(true); historyRef.current=[]; props.onStats(null,[]); }}>End / reset</button>
     </div>
-    <div class="status" id="callStatus" role="status">Camera is off. Start your camera, then create an invite below.</div>
+    <div class=${"status "+status.cls} role="status">${status.msg}</div>
 
     <h3>Connect with invite / reply codes</h3>
     <ol>
@@ -237,52 +760,85 @@ input[type=email],input[type=tel],input[type=search]{width:100%;padding:11px 12p
       <li><strong>Other person:</strong> opens this same page, starts their camera, pastes the invite into the second box → taps <strong>Create reply</strong> → copies the reply code back.</li>
       <li><strong>Caller:</strong> pastes the reply code → taps <strong>Connect</strong>. You should now see each other directly, peer-to-peer.</li>
     </ol>
-    <div class="btnrow"><button class="btn" id="createOfferBtn" type="button">Create invite</button><button class="btn secondary" id="copyOfferBtn" type="button">Copy invite</button></div>
-    <label for="offerOut" style="margin-top:12px">Your invite code (send this)</label>
-    <textarea id="offerOut" readonly placeholder="Your invite code will appear here…"></textarea>
-    <label for="inCode" style="margin-top:12px">Paste a code you received (invite from caller, or reply from the other person)</label>
-    <textarea id="inCode" placeholder="Paste invite or reply code here…"></textarea>
     <div class="btnrow">
-      <button class="btn" id="createAnswerBtn" type="button">Create reply (from pasted invite)</button>
-      <button class="btn" id="connectBtn" type="button">Connect (from pasted reply)</button>
+      <button class="btn" type="button" onClick=${createOffer}>Create invite</button>
+      <button class="btn secondary" type="button" onClick=${function(){ if(!offerOut){ callStatus("Create an invite first.","err"); return; } copyText(offerOut, function(){ callStatus("Copied — now paste it into Snapchat (or any chat) and send.","ok"); }, function(){ callStatus("Copy did not work automatically — select the invite code text and copy it manually.","err"); }); }}>Copy invite</button>
+    </div>
+    <label for="offerOut" style="margin-top:12px">Your invite code (send this)</label>
+    <textarea id="offerOut" readonly placeholder="Your invite code will appear here…" value=${offerOut}></textarea>
+    <label for="inCode" style="margin-top:12px">Paste a code you received (invite from caller, or reply from the other person)</label>
+    <textarea id="inCode" ref=${inCodeRef} placeholder="Paste invite or reply code here…"></textarea>
+    <div class="btnrow">
+      <button class="btn" type="button" onClick=${createAnswer}>Create reply (from pasted invite)</button>
+      <button class="btn" type="button" onClick=${connectReply}>Connect (from pasted reply)</button>
     </div>
     <label for="answerOut" style="margin-top:12px">Your reply code (send this back)</label>
-    <textarea id="answerOut" readonly placeholder="Your reply code will appear here…"></textarea>
-  </section>
+    <textarea id="answerOut" readonly placeholder="Your reply code will appear here…" value=${answerOut}></textarea>
+  </section>`;
+}
 
-  <!-- STATS -->
+/* ================= STATS ================= */
+function StatsPanel(props){
+  var s=props.stats;
+  var graphRef=useRef(null);
+  var es=useState({msg:"",cls:""}); var expStatus=es[0], setExpStatus=es[1];
+  useEffect(function(){
+    var c=graphRef.current; if(!c) return;
+    var ctx=c.getContext("2d"); if(!ctx) return;
+    var W=c.width,H=c.height;
+    ctx.clearRect(0,0,W,H);
+    var hist=props.history||[];
+    if(hist.length<2) return;
+    var max=Math.max.apply(null,hist.concat([5]));
+    ctx.beginPath(); ctx.strokeStyle="#0f766e"; ctx.lineWidth=2;
+    hist.forEach(function(v,i){ var x=(i/39)*W; var y=H-6-(v/max)*(H-14); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke();
+    ctx.fillStyle="#5b6b60"; ctx.font="12px system-ui";
+    ctx.fillText("Send + receive bitrate (Mbps) — max "+max.toFixed(1),8,14);
+  },[props.history]);
+  function fmt(v,suffix){ return (v===null||v===undefined||v==="") ? "—" : (v+suffix); }
+  var cur=s||{};
+  var res="—";
+  if(cur.resolution) res=cur.resolution.replace("x","×");
+  return html`
   <section class="card" id="stats">
     <h2>Live stats — proof, not promises</h2>
     <p>These numbers come from the live WebRTC connection itself (<span class="kbd">getStats</span>). If quality drops, this tells you whether it is resolution, bitrate, packet loss, or the network.</p>
     <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
-      <div><div class="score" id="scoreVal">—</div><div style="color:var(--muted);font-size:13px;font-weight:700">QUALITY SCORE / 100</div></div>
+      <div><div class="score">${cur.score!=null?cur.score:"—"}</div><div style="color:var(--muted);font-size:13px;font-weight:700">QUALITY SCORE / 100</div></div>
       <p style="flex:1;min-width:220px">Score blends resolution, frame rate, bitrate, packet loss, and jitter. 85+ is excellent, 60–84 is good, below 60 means something is capping you — usually upload speed, Wi-Fi, or the other person's device.</p>
     </div>
     <div class="statsgrid">
-      <div class="stat"><div class="k">Resolution</div><div class="v" id="stRes">—</div></div>
-      <div class="stat"><div class="k">Frame rate</div><div class="v" id="stFps">—</div></div>
-      <div class="stat"><div class="k">Codec</div><div class="v" id="stCodec" style="font-size:16px">—</div></div>
-      <div class="stat"><div class="k">Bitrate</div><div class="v" id="stBitrate">—</div></div>
-      <div class="stat"><div class="k">Round-trip time</div><div class="v" id="stRtt">—</div></div>
-      <div class="stat"><div class="k">Jitter</div><div class="v" id="stJitter">—</div></div>
-      <div class="stat"><div class="k">Packet loss</div><div class="v" id="stLoss">—</div></div>
-      <div class="stat"><div class="k">Limitation</div><div class="v" id="stLimit" style="font-size:16px">—</div></div>
+      <div class="stat"><div class="k">Resolution</div><div class="v">${res}</div></div>
+      <div class="stat"><div class="k">Frame rate</div><div class="v">${fmt(cur.fps," fps")}</div></div>
+      <div class="stat"><div class="k">Codec</div><div class="v" style="font-size:16px">${cur.codec?cur.codec.replace("video/",""):"—"}</div></div>
+      <div class="stat"><div class="k">Bitrate</div><div class="v">${cur.bitrateMbps!=null?cur.bitrateMbps.toFixed(2)+" Mbps":"—"}</div></div>
+      <div class="stat"><div class="k">Round-trip time</div><div class="v">${fmt(cur.rttMs," ms")}</div></div>
+      <div class="stat"><div class="k">Jitter</div><div class="v">${fmt(cur.jitterMs," ms")}</div></div>
+      <div class="stat"><div class="k">Packet loss</div><div class="v">${cur.packetLossPct!=null?cur.packetLossPct+"%":"—"}</div></div>
+      <div class="stat"><div class="k">Limitation</div><div class="v" style="font-size:16px">${cur.limitation||"—"}</div></div>
     </div>
-    <canvas id="graph" width="900" height="90" aria-label="Bitrate history graph"></canvas>
-    <div class="btnrow"><button class="btn secondary" id="exportStatsBtn" type="button">Download stats (JSON)</button></div>
-    <p style="font-size:13px">That JSON file is designed as the input for a Python stats analyzer (<span class="kbd">scripts/analyze_stats.py</span>, planned for the repo) that turns it into a plain-English quality report from a call.</p>
-    <div class="status" id="statsExportStatus" role="status"></div>
-  </section>
+    <canvas id="graph" ref=${graphRef} width="900" height="90" aria-label="Bitrate history graph"></canvas>
+    <div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){
+      downloadJSON({exportedAt:new Date().toISOString(),current:props.samples.length?props.samples[props.samples.length-1]:{},samples:props.samples},"clarity-stats.json");
+      setExpStatus({msg:props.samples.length?("Downloaded "+props.samples.length+" sample(s) — this is the format the repo's Python analyzer (scripts/analyze_stats.py) reads."):"Downloaded — no connected samples yet, so connect a call or run Loopback first for real data.",cls:"ok"});
+    }}>Download stats (JSON)</button></div>
+    <p style="font-size:13px">That JSON file is the input for the repo's Python stats analyzer (<span class="kbd">scripts/analyze_stats.py</span>), which turns it into a plain-English quality report from a call.</p>
+    <div class=${"status "+expStatus.cls} role="status">${expStatus.msg}</div>
+  </section>`;
+}
 
-  <!-- OPEN SOURCE -->
+/* ================= TECH ================= */
+function TechSection(){
+  return html`
   <section class="card" id="opensource">
     <h2>How Clarity is built — C++, Python, Node.js &amp; Hugging Face</h2>
     <p>Clarity is deliberately multi-language: each part uses the language that is actually best at that job, instead of forcing everything through one stack.</p>
     <ul>
       <li><strong>C++ — the video engine itself.</strong> The WebRTC in Chrome and Firefox is <strong>libwebrtc, written in C++</strong> — that's what encodes your AV1/VP9 video and Opus audio in this page today, with hardware acceleration where the device offers it.</li>
       <li><strong>C++ + Node.js — the self-host group-call path: <a href="https://github.com/versatica/mediasoup" target="_blank" rel="noopener">mediasoup</a>.</strong> Its media core is C++ (fast, low CPU per participant) with a Node.js API on top. It's a forwarding SFU, so it passes your original encode through untouched.</li>
-      <li><strong>Node.js — signaling (roadmap for the repo).</strong> A small Node.js WebSocket signaling server is planned for the GitHub repo (<span class="kbd">server/</span> folder) so P2P rooms can become one link — no invite/reply codes, and no public cloud in the middle. Signaling only introduces the two browsers; media still flows peer-to-peer. Until it lands, this page uses the invite/reply codes in section 2.</li>
-      <li><strong>Python — call-quality analysis (roadmap for the repo).</strong> A Python analyzer (<span class="kbd">scripts/analyze_stats.py</span>) is planned for the repo: it will read the Stats JSON you download above and report what capped a call (bandwidth, CPU, loss) in plain English. The export format on this page is already built for it.</li>
+      <li><strong>Node.js — signaling (in the GitHub repo).</strong> A small zero-dependency Node.js WebSocket signaling server lives in the repo's <span class="kbd">server/</span> folder, so P2P rooms can become one link — no invite/reply codes, and no public cloud in the middle. Signaling only introduces the two browsers; media still flows peer-to-peer. This hosted page uses the invite/reply codes in section 2, so it works with no server at all.</li>
+      <li><strong>Python — call-quality analysis (in the GitHub repo).</strong> The Python analyzer (<span class="kbd">scripts/analyze_stats.py</span>) reads the Stats JSON you download above and reports what capped a call (bandwidth, CPU, loss) in plain English. The export format on this page is built for it.</li>
       <li><strong>Python / Node.js — AI captions roadmap: <a href="https://github.com/livekit/livekit" target="_blank" rel="noopener">LiveKit</a> Agents.</strong> LiveKit's agent framework (Python and Node.js) is the planned route to live captions powered by Hugging Face <strong>Whisper</strong> speech-to-text — on the roadmap, not in this page yet.</li>
       <li><strong>Hugging Face — on-device AI background.</strong> The experimental blur above uses <strong>Transformers.js</strong> loading a segmentation model from Hugging Face Hub (tries <span class="kbd">briaai/RMBG-1.4</span>, falls back to <span class="kbd">Xenova/modnet</span>) and runs it in your browser — no video leaves the device.</li>
       <li><strong><a href="https://github.com/pion/webrtc" target="_blank" rel="noopener">Pion WebRTC</a></strong> (Go) — the implementation LiveKit is built on, an alternative server path.</li>
@@ -290,7 +846,8 @@ input[type=email],input[type=tel],input[type=search]{width:100%;padding:11px 12p
       <li><strong><a href="https://github.com/coturn/coturn" target="_blank" rel="noopener">coturn</a></strong> — TURN server for strict firewalls that block direct P2P.</li>
     </ul>
     <h3>Where the code lives</h3>
-    <p><strong>GitHub is the source of truth</strong> — <a href="https://github.com/jarethussamy/clarity-video-chat" target="_blank" rel="noopener">github.com/jarethussamy/clarity-video-chat</a> — and <strong>Netlify auto-deploys from GitHub</strong>, so every push goes live. The repo is <strong>mirrored-ready for GitLab</strong>: a GitLab CI config (<span class="kbd">.gitlab-ci.yml</span>) is planned alongside it so the same code can build and mirror on GitLab without changes.</p>
+    <p><strong>GitHub is the source of truth</strong> — <a href="https://github.com/jarethussamy/clarity-video-chat" target="_blank" rel="noopener">github.com/jarethussamy/clarity-video-chat</a> — and <strong>Netlify auto-deploys from GitHub</strong>, so every push goes live. The repo is <strong>mirror-ready for GitLab</strong>: a GitLab CI config (<span class="kbd">.gitlab-ci.yml</span>) sits alongside it so the same code can build and publish on GitLab Pages without changes.</p>
+    <p><strong>Preact edition:</strong> this page's interface is built with <strong>Preact</strong> components and hooks (~4 KB library) instead of hand-wired DOM code — same features, cleaner state handling, and a fraction of React's weight.</p>
     <p><strong>Rule that protects quality:</strong> pick a forwarding SFU (LiveKit / mediasoup / Jitsi Videobridge), never a transcoding MCU — forwarding keeps the original encode, transcoding recompresses and softens it. Strict firewalls may still need coturn; that is the one case where direct P2P can fail.</p>
     <details>
       <summary>Troubleshooting</summary>
@@ -302,446 +859,77 @@ input[type=email],input[type=tel],input[type=search]{width:100%;padding:11px 12p
         <li><strong>Group of 3+:</strong> use the Jitsi room link in section 1 — P2P mode here is for 1-to-1.</li>
       </ul>
     </details>
-  </section>
-
-  <footer>Clarity Video Chat · Contacts live only in this browser. Easy room links run on Jitsi Meet (meet.jit.si). Direct mode is browser-to-browser WebRTC — your media never passes through this page's hosting.</footer>
-</div>
-
-<script>
-(function(){
-"use strict";
-var $=function(id){return document.getElementById(id);};
-
-/* ---------- Easy Jitsi room ---------- */
-var words=["family","friends","home","porch","river","sunny","maple","cedar","meadow","harbor","garden","valley"];
-var currentRoom="";
-function makeRoom(){
-  var w=words[Math.floor(Math.random()*words.length)];
-  var n=Math.random().toString(36).slice(2,6);
-  currentRoom="clarity-"+w+"-"+n;
-  var url="https://meet.jit.si/"+currentRoom;
-  $("roomName").textContent="Room name: "+currentRoom;
-  $("roomUrl").textContent=url;
-  $("joinRoomLink").href=url;
-  $("roomBox").classList.remove("hidden");
-  $("copyStatus").textContent="";
-  return url;
-}
-$("createRoomBtn").addEventListener("click",function(){ makeRoom(); setStatus($("copyStatus"),"Room ready — copy the link and send it on Snapchat.","ok"); });
-$("newRoomBtn").addEventListener("click",function(){ makeRoom(); setStatus($("copyStatus"),"New room created.","ok"); });
-$("copyRoomBtn").addEventListener("click",function(){
-  if(!currentRoom){ makeRoom(); }
-  var url="https://meet.jit.si/"+currentRoom;
-  copyText(url,$("copyStatus"));
-});
-function setStatus(el,msg,cls){ el.textContent=msg; el.className="status"+(cls?" "+cls:""); }
-function copyText(text,statusEl){
-  function done(){ setStatus(statusEl,"Copied — now paste it into Snapchat (or any chat) and send.","ok"); }
-  function fail(){ setStatus(statusEl,"Copy did not work automatically — press and hold / long-press the link above to copy it manually.","err"); }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done).catch(function(){ legacy(); });
-  } else { legacy(); }
-  function legacy(){
-    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
-    document.body.appendChild(ta); ta.select();
-    try{ if(document.execCommand("copy")) done(); else fail(); }catch(e){ fail(); }
-    document.body.removeChild(ta);
-  }
+  </section>`;
 }
 
-/* ---------- WebRTC P2P ---------- */
-var localStream=null, pc=null, loopPCs=null, statsTimer=null, lastBytes=0, lastTs=0, history=[], statsSamples=[], lastSample={};
-var PRESETS={
-  "4k60":{w:3840,h:2160,fps:60},"4k30":{w:3840,h:2160,fps:30},
-  "1080p60":{w:1920,h:1080,fps:60},"1080p30":{w:1920,h:1080,fps:30},
-  "720p30":{w:1280,h:720,fps:30}
-};
-var iceServers=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
+/* ================= APP ================= */
+function App(){
+  var stS=useState(null); var stats=stS[0], setStats=stS[1];
+  var hs=useState([]); var history=hs[0], setHistory=hs[1];
+  var samplesRef=useRef([]);
+  var ss2=useState(0); var samplesCount=ss2[0], setSamplesCount=ss2[1];
 
-function callStatus(msg,cls){ setStatus($("callStatus"),msg,cls); }
+  var onStats=useCallback(function(sample, hist){
+    if(sample===null){ samplesRef.current=[]; setSamplesCount(0); setStats(null); setHistory([]); return; }
+    setStats(sample);
+    setHistory(hist||[]);
+    samplesRef.current.push(sample);
+    if(samplesRef.current.length>3600) samplesRef.current.shift();
+    setSamplesCount(samplesRef.current.length);
+  },[]);
 
-async function listDevices(){
-  try{
-    var devs=await navigator.mediaDevices.enumerateDevices();
-    fill("cameraSel",devs,"videoinput","Camera"); fill("micSel",devs,"audioinput","Microphone"); fill("speakerSel",devs,"audiooutput","Speaker");
-  }catch(e){}
-  function fill(id,devs,kind,label){
-    var sel=$(id), cur=sel.value; sel.innerHTML="";
-    var opt=document.createElement("option"); opt.value=""; opt.textContent="Default "+label.toLowerCase(); sel.appendChild(opt);
-    var i=0; devs.forEach(function(d){ if(d.kind===kind){ i++; var o=document.createElement("option"); o.value=d.deviceId; o.textContent=d.label||(label+" "+i); sel.appendChild(o);} });
-    sel.value=cur;
-  }
-}
-if(navigator.mediaDevices && navigator.mediaDevices.addEventListener){ navigator.mediaDevices.addEventListener("devicechange",listDevices); }
+  return html`
+  <div class="wrap">
+    <header class="top">
+      <h1>Clarity Video Chat</h1>
+      <p class="lead">Your contacts, your rooms, and the sharpest call your devices can do. Keep everyone you call in the contact list below — each person gets their own permanent video room — then use the easy room link for groups or direct peer-to-peer for up to 4K 1-to-1 quality, with no server recompressing your video.</p>
+      <div class="pillrow">
+        <span class="pill">Contact list with personal rooms</span>
+        <span class="pill">Easy room link for Snapchat</span>
+        <span class="pill">4K / 60 P2P mode</span>
+        <span class="pill">AV1 → VP9 → H.264</span>
+        <span class="pill">No account needed</span>
+        <span class="pill">Preact edition · lightweight UI</span>
+      </div>
+    </header>
 
-$("bitrate").addEventListener("input",function(){ $("bitrateVal").textContent=$("bitrate").value+" Mbps"; applyBitrate(); });
+    <${ContactsSection} />
+    <${RoomSection} />
 
-async function startCamera(){
-  var p=PRESETS[$("preset").value]||PRESETS["1080p60"];
-  var video={width:{ideal:p.w},height:{ideal:p.h},frameRate:{ideal:p.fps}};
-  if($("cameraSel").value) video.deviceId={exact:$("cameraSel").value};
-  var audio={echoCancellation:$("optEcho")?$("optEcho").checked:true,noiseSuppression:$("optNoise")?$("optNoise").checked:true,autoGainControl:$("optGain")?$("optGain").checked:true};
-  if($("micSel").value) audio.deviceId={exact:$("micSel").value};
-  try{
-    if(localStream){ localStream.getTracks().forEach(function(t){t.stop();}); }
-    localStream=await navigator.mediaDevices.getUserMedia({video:video,audio:audio});
-    localStream.getVideoTracks().forEach(function(t){ try{t.contentHint="detail";}catch(e){} });
-    $("localVideo").srcObject=localStream;
-    await listDevices();
-    callStatus("Camera on — "+(localStream.getVideoTracks()[0]?localStream.getVideoTracks()[0].getSettings().width+"×"+localStream.getVideoTracks()[0].getSettings().height:"")+". Now create an invite, or paste an invite and create a reply.","ok");
-    if(pc){ replaceSenders(); }
-  }catch(e){
-    callStatus("Camera blocked or unavailable ("+e.name+"). Allow camera/microphone for this page, close other apps using the camera, and if you opened this inside Snapchat, open it in Chrome/Safari instead.","err");
-  }
-}
-$("startCamBtn").addEventListener("click",startCamera);
-$("preset").addEventListener("change",function(){ if(localStream) startCamera(); });
-$("cameraSel").addEventListener("change",function(){ if(localStream) startCamera(); });
-$("micSel").addEventListener("change",function(){ if(localStream) startCamera(); });
-$("speakerSel").addEventListener("change",function(){
-  var v=$("remoteVideo"); var id=$("speakerSel").value;
-  if(v.setSinkId && id){ v.setSinkId(id).catch(function(){}); }
-});
+    <div class="grid2">
+      <section class="card">
+        <h2>Put it on your home screen</h2>
+        <p>No install button is needed — your browser already has this built in:</p>
+        <ul>
+          <li><strong>Android (Chrome):</strong> open this page, tap the <strong>⋮ menu</strong> → <strong>Add to Home screen</strong>.</li>
+          <li><strong>iPhone (Safari):</strong> open this page, tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</li>
+        </ul>
+        <p>After that, Clarity sits on your home screen like an app. Calls still need internet — this only adds the shortcut.</p>
+      </section>
+      <section class="card">
+        <h2>What gives the best quality?</h2>
+        <ul>
+          <li><strong>Use Wi-Fi or a wired connection</strong> and stay close to the router.</li>
+          <li><strong>1080p is the realistic everyday best.</strong> 4K needs a 4K camera and about 25 Mbps upload on both sides.</li>
+          <li><strong>Good light beats more pixels.</strong> Face a window or lamp.</li>
+          <li>The weaker camera, browser, or connection of the two people sets the ceiling for both.</li>
+        </ul>
+      </section>
+    </div>
 
-function tuneOpus(sdp){
-  return sdp.replace("useinbandfec=1","useinbandfec=1; stereo=1; maxaveragebitrate=510000; sprop-maxcapturerate=48000");
-}
-function preferCodecs(pc){
-  try{
-    var caps=RTCRtpSender.getCapabilities("video"); if(!caps) return;
-    var order=["video/AV1","video/VP9","video/VP8","video/H264"];
-    var sorted=caps.codecs.slice().sort(function(a,b){
-      var ia=order.indexOf(a.mimeType), ib=order.indexOf(b.mimeType);
-      if(ia===-1) ia=99; if(ib===-1) ib=99; return ia-ib;
-    });
-    pc.getTransceivers().forEach(function(tr){
-      if(tr.sender && tr.sender.track && tr.sender.track.kind==="video" && tr.setCodecPreferences){ try{tr.setCodecPreferences(sorted);}catch(e){} }
-    });
-  }catch(e){}
-}
-async function applyBitrate(){
-  if(!pc) return;
-  var mbps=parseInt($("bitrate").value,10)||20;
-  pc.getSenders().forEach(async function(s){
-    if(s.track && s.track.kind==="video"){
-      var params=s.getParameters(); if(!params.encodings) params.encodings=[{}];
-      params.encodings[0].maxBitrate=mbps*1000000;
-      params.encodings[0].scaleResolutionDownBy=1;
-      params.degradationPreference="maintain-resolution";
-      try{ await s.setParameters(params); }catch(e){}
-    }
-  });
-}
-function newPC(){
-  var conn=new RTCPeerConnection({iceServers:iceServers,iceCandidatePoolSize:4});
-  conn.ontrack=function(ev){ if(ev.streams && ev.streams[0]){ $("remoteVideo").srcObject=ev.streams[0]; } };
-  conn.onconnectionstatechange=function(){
-    if(conn.connectionState==="connected"){ callStatus("Connected — direct peer-to-peer. Check the Stats section for your real resolution and codec.","ok"); startStats(conn); }
-    if(conn.connectionState==="failed"){ callStatus("Connection failed — a strict firewall may be blocking direct P2P. Use the Jitsi room link in section 1 instead, which works through servers.","err"); }
-    if(conn.connectionState==="disconnected"){ callStatus("Connection dropped. Tap End / reset and reconnect, or use the room link.","err"); }
-  };
-  if(localStream){
-    var sentVideo=false;
-    localStream.getTracks().forEach(function(t){
-      if(t.kind==="video" && typeof aiActive!=="undefined" && aiActive && aiCanvasStream){
-        if(!sentVideo){ var vt=aiCanvasStream.getVideoTracks()[0]; if(vt){ conn.addTrack(vt,aiCanvasStream); sentVideo=true; } }
-      } else { conn.addTrack(t,localStream); }
-    });
-  }
-  return conn;
-}
-function replaceSenders(){
-  if(!pc || !localStream) return;
-  pc.getSenders().forEach(function(s){
-    var t=localStream.getTracks().find(function(x){return x.kind===(s.track?s.track.kind:"");});
-    if(s && t){ s.replaceTrack(t).catch(function(){}); }
-  });
-}
-function waitIce(conn){
-  return new Promise(function(res){
-    if(conn.iceGatheringState==="complete") return res();
-    var to=setTimeout(res,3500);
-    conn.addEventListener("icegatheringstatechange",function(){ if(conn.iceGatheringState==="complete"){ clearTimeout(to); res(); } });
-  });
-}
-function encode(obj){ return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
-function decode(str){ return JSON.parse(decodeURIComponent(escape(atob(str.trim())))); }
+    <${CallPanel} onStats=${onStats} />
+    <${StatsPanel} stats=${stats} history=${history} samples=${samplesRef.current} />
+    <${TechSection} />
 
-$("createOfferBtn").addEventListener("click",async function(){
-  if(!localStream){ callStatus("Start your camera first, then create the invite.","err"); return; }
-  try{
-    if(pc) pc.close();
-    pc=newPC(); preferCodecs(pc);
-    var offer=await pc.createOffer(); offer.sdp=tuneOpus(offer.sdp);
-    await pc.setLocalDescription(offer); await waitIce(pc);
-    $("offerOut").value=encode(pc.localDescription);
-    await applyBitrate();
-    callStatus("Invite created — copy it and send it to the other person. When they send a reply code back, paste it below and tap Connect.","ok");
-  }catch(e){ callStatus("Could not create invite: "+e.message,"err"); }
-});
-$("copyOfferBtn").addEventListener("click",function(){
-  if(!$("offerOut").value){ callStatus("Create an invite first.","err"); return; }
-  copyText($("offerOut").value,$("callStatus"));
-});
-$("createAnswerBtn").addEventListener("click",async function(){
-  if(!localStream){ callStatus("Start your camera first, then create the reply.","err"); return; }
-  var code=$("inCode").value.trim(); if(!code){ callStatus("Paste the invite code you received first.","err"); return; }
-  try{
-    if(pc) pc.close();
-    pc=newPC(); preferCodecs(pc);
-    var remote=decode(code);
-    await pc.setRemoteDescription(remote);
-    var ans=await pc.createAnswer(); ans.sdp=tuneOpus(ans.sdp);
-    await pc.setLocalDescription(ans); await waitIce(pc);
-    $("answerOut").value=encode(pc.localDescription);
-    await applyBitrate();
-    callStatus("Reply created — copy it and send it back to the caller. Keep this page open; you will connect when they finish.","ok");
-  }catch(e){ callStatus("That code did not work ("+e.message+"). Make sure you pasted the whole invite code.","err"); }
-});
-$("connectBtn").addEventListener("click",async function(){
-  if(!pc){ callStatus("Create your invite first, then paste the reply and tap Connect.","err"); return; }
-  var code=$("inCode").value.trim(); if(!code){ callStatus("Paste the reply code first.","err"); return; }
-  try{
-    await pc.setRemoteDescription(decode(code));
-    callStatus("Connecting…","ok");
-  }catch(e){ callStatus("That reply code did not work ("+e.message+"). Make sure you pasted the whole reply code.","err"); }
-});
+    <footer>Clarity Video Chat · Preact Edition · Contacts live only in this browser. Easy room links run on Jitsi Meet (meet.jit.si). Direct mode is browser-to-browser WebRTC — your media never passes through this page's hosting.</footer>
+  </div>`;
+}
 
-/* Screen share */
-$("shareBtn").addEventListener("click",async function(){
-  try{
-    var screen=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:false});
-    var track=screen.getVideoTracks()[0]; try{track.contentHint="detail";}catch(e){}
-    $("localVideo").srcObject=screen;
-    if(pc){ var sender=pc.getSenders().find(function(s){return s.track && s.track.kind==="video";}); if(sender) await sender.replaceTrack(track); await applyBitrate(); }
-    track.addEventListener("ended",function(){ $("localVideo").srcObject=localStream; if(pc && localStream){ var s2=pc.getSenders().find(function(s){return s.track && s.track.kind==="video";}); if(s2) s2.replaceTrack(localStream.getVideoTracks()[0]); } });
-    callStatus("Sharing your screen. Close the share to return to your camera.","ok");
-  }catch(e){ callStatus("Screen share cancelled or not supported on this device/browser.","err"); }
-});
-/* Snapshot */
-$("snapBtn").addEventListener("click",function(){
-  var v=$("remoteVideo").srcObject?$("remoteVideo"):$("localVideo");
-  if(!v.videoWidth){ callStatus("No video to snapshot yet — start the camera first.","err"); return; }
-  var c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
-  c.getContext("2d").drawImage(v,0,0);
-  var a=document.createElement("a"); a.href=c.toDataURL("image/png"); a.download="clarity-snapshot.png"; a.click();
-  callStatus("Snapshot saved as a PNG download.","ok");
-});
-/* PiP */
-$("pipBtn").addEventListener("click",async function(){
-  var v=$("remoteVideo").srcObject?$("remoteVideo"):$("localVideo");
-  try{ if(document.pictureInPictureElement){ await document.exitPictureInPicture(); } else { await v.requestPictureInPicture(); } }
-  catch(e){ callStatus("Picture-in-picture is not available for this video in this browser.","err"); }
-});
-/* Loopback */
-$("loopbackBtn").addEventListener("click",async function(){
-  if(!localStream){ callStatus("Start your camera first, then run the Loopback test.","err"); return; }
-  endCall(false);
-  var pc1=new RTCPeerConnection({iceServers:iceServers});
-  var pc2=new RTCPeerConnection({iceServers:iceServers});
-  loopPCs=[pc1,pc2];
-  pc1.onicecandidate=function(e){ if(e.candidate) pc2.addIceCandidate(e.candidate).catch(function(){}); };
-  pc2.onicecandidate=function(e){ if(e.candidate) pc1.addIceCandidate(e.candidate).catch(function(){}); };
-  pc2.ontrack=function(ev){ $("remoteVideo").srcObject=ev.streams[0]; };
-  localStream.getTracks().forEach(function(t){ pc1.addTrack(t,localStream); });
-  preferCodecs(pc1);
-  var off=await pc1.createOffer(); off.sdp=tuneOpus(off.sdp);
-  await pc1.setLocalDescription(off); await pc2.setRemoteDescription(off);
-  var ans=await pc2.createAnswer(); await pc2.setLocalDescription(ans); await pc1.setRemoteDescription(ans);
-  pc=pc1; await applyBitrate(); startStats(pc1);
-  callStatus("Loopback running — your own camera is travelling over a real WebRTC connection in this tab. This is the quality your device can send.","ok");
-});
-function endCall(resetMsg){
-  if(statsTimer){ clearInterval(statsTimer); statsTimer=null; }
-  if(pc){ try{pc.close();}catch(e){} pc=null; }
-  if(loopPCs){ loopPCs.forEach(function(p){ try{p.close();}catch(e){} }); loopPCs=null; }
-  $("remoteVideo").srcObject=null;
-  if(resetMsg!==false) callStatus("Ended. Your camera preview stays on — start again any time, or use the room link in section 1.","ok");
-}
-$("hangBtn").addEventListener("click",function(){ endCall(true); history=[]; drawGraph(); resetStats(); });
-
-/* ---------- Stats ---------- */
-function resetStats(){ ["stRes","stFps","stCodec","stBitrate","stRtt","stJitter","stLoss","stLimit"].forEach(function(id){ $(id).textContent="—"; }); $("scoreVal").textContent="—"; }
-function drawGraph(){
-  var c=$("graph"), ctx=c.getContext("2d"); var W=c.width,H=c.height;
-  ctx.clearRect(0,0,W,H); if(history.length<2) return;
-  var max=Math.max.apply(null,history.concat([5]));
-  ctx.beginPath(); ctx.strokeStyle="#0f766e"; ctx.lineWidth=2;
-  history.forEach(function(v,i){ var x=(i/(39))*W; var y=H-6-(v/max)*(H-14); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
-  ctx.stroke();
-  ctx.fillStyle="#5b6b60"; ctx.font="12px system-ui"; ctx.fillText("Send + receive bitrate (Mbps) — max "+max.toFixed(1),8,14);
-}
-function startStats(conn){
-  if(statsTimer) clearInterval(statsTimer); lastBytes=0; lastTs=0;
-  statsTimer=setInterval(async function(){
-    if(!conn || conn.connectionState==="closed") return;
-    try{
-      var report=await conn.getStats(); var codecs={};
-      report.forEach(function(s){ if(s.type==="codec") codecs[s.id]=s.mimeType; });
-      var inbound=null,outbound=null,pair=null;
-      report.forEach(function(s){
-        if(s.type==="inbound-rtp" && s.kind==="video") inbound=s;
-        if(s.type==="outbound-rtp" && s.kind==="video") outbound=s;
-        if(s.type==="candidate-pair" && s.state==="succeeded") pair=s;
-      });
-      var src=inbound||outbound; if(!src) return;
-      var w=src.frameWidth||($("remoteVideo").videoWidth||0), h=src.frameHeight||($("remoteVideo").videoHeight||0);
-      if(w&&h) $("stRes").textContent=w+"×"+h;
-      if(src.framesPerSecond!=null) $("stFps").textContent=Math.round(src.framesPerSecond)+" fps";
-      if(src.codecId && codecs[src.codecId]) $("stCodec").textContent=codecs[src.codecId].replace("video/","");
-      var now=performance.now(); var bytes=(inbound?inbound.bytesReceived||0:0)+(outbound?outbound.bytesSent||0:0);
-      if(lastTs){ var mbps=((bytes-lastBytes)*8)/((now-lastTs)/1000)/1000000; $("stBitrate").textContent=mbps.toFixed(2)+" Mbps"; history.push(mbps); if(history.length>40) history.shift(); drawGraph(); }
-      lastBytes=bytes; lastTs=now;
-      if(pair){ if(pair.currentRoundTripTime!=null) $("stRtt").textContent=Math.round(pair.currentRoundTripTime*1000)+" ms"; }
-      if(inbound){
-        if(inbound.jitter!=null) $("stJitter").textContent=Math.round(inbound.jitter*1000)+" ms";
-        var recv=inbound.packetsReceived||0, lost=inbound.packetsLost||0;
-        if(recv+lost>0) $("stLoss").textContent=(100*lost/(recv+lost)).toFixed(1)+"%";
-        if(inbound.qualityLimitationReason) $("stLimit").textContent=inbound.qualityLimitationReason;
-      }
-      /* Score */
-      var score=100;
-      if(w){ if(w>=3840) score-=0; else if(w>=1920) score-=5; else if(w>=1280) score-=18; else score-=35; }
-      if(inbound && inbound.packetsReceived){ var lr=lost/Math.max(1,recv+lost); score-=Math.min(30,lr*300); }
-      if(inbound && inbound.jitter) score-=Math.min(15,inbound.jitter*300);
-      if(pair && pair.currentRoundTripTime) score-=Math.min(15,Math.max(0,(pair.currentRoundTripTime-0.15))*40);
-      score=Math.max(0,Math.min(100,Math.round(score)));
-      $("scoreVal").textContent=score;
-      lastSample={timestamp:new Date().toISOString(),resolution:(w&&h)?(w+"x"+h):null,fps:(src.framesPerSecond!=null?Math.round(src.framesPerSecond):null),codec:(src.codecId&&codecs[src.codecId]?codecs[src.codecId]:null),bitrateMbps:($("stBitrate").textContent!=="—"?parseFloat($("stBitrate").textContent):null),jitterMs:(inbound&&inbound.jitter!=null?Math.round(inbound.jitter*1000):null),packetLossPct:(inbound&&(recv+lost)>0?+(100*lost/(recv+lost)).toFixed(2):null),rttMs:(pair&&pair.currentRoundTripTime!=null?Math.round(pair.currentRoundTripTime*1000):null),score:score};
-      statsSamples.push(lastSample); if(statsSamples.length>3600) statsSamples.shift();
-    }catch(e){}
-  },1000);
-}
-/* ---------- Contacts (localStorage, this device only) ---------- */
-var CONTACT_KEY="clarity-contacts-v1", contacts=[], editingId=null;
-function loadContacts(){ try{ var raw=localStorage.getItem(CONTACT_KEY); contacts=raw?JSON.parse(raw):[]; if(!Array.isArray(contacts)) contacts=[]; }catch(e){ contacts=[]; } }
-function saveContacts(){ try{ localStorage.setItem(CONTACT_KEY,JSON.stringify(contacts)); }catch(e){ setStatus($("contactStatus"),"Could not save — browser storage is full or blocked.","err"); } }
-function slugify(s){ return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"friend"; }
-function makeRoomFor(name){ return "clarity-"+slugify(name)+"-"+Math.random().toString(36).slice(2,6); }
-function initials(name){ var p=name.trim().split(/\s+/); return ((p[0]?p[0][0]:"")+(p.length>1?p[p.length-1][0]:"")).toUpperCase()||"?"; }
-function digits(phone){ return (phone||"").replace(/\D/g,""); }
-function cleanUser(u){ return (u||"").trim().replace(/^@/,""); }
-function renderContacts(){
-  var q=($("contactSearch").value||"").toLowerCase().trim();
-  var list=contacts.slice().sort(function(a,b){ if(!!b.favorite!==!!a.favorite) return a.favorite?-1:1; return a.name.localeCompare(b.name); });
-  if(q) list=list.filter(function(c){ return [c.name,c.phone,c.email,c.snapchat,c.instagram,c.notes].join(" ").toLowerCase().indexOf(q)>-1; });
-  var wrap=$("contactsList"); wrap.innerHTML="";
-  $("contactsEmpty").style.display=contacts.length?"none":"block";
-  if(contacts.length && !list.length){ var d=document.createElement("div"); d.className="empty"; d.textContent="No contacts match that search."; wrap.appendChild(d); }
-  list.forEach(function(c){
-    var roomUrl="https://meet.jit.si/"+c.room;
-    var card=document.createElement("div"); card.className="contact";
-    var head=document.createElement("div"); head.className="contact-head";
-    var av=document.createElement("div"); av.className="avatar"; av.textContent=initials(c.name);
-    var titleWrap=document.createElement("div"); var h=document.createElement("h3"); h.textContent=c.name; titleWrap.appendChild(h);
-    var sub=document.createElement("div"); sub.className="meta"; sub.textContent=c.favorite?"★ Favourite":"Contact"; titleWrap.appendChild(sub);
-    var star=document.createElement("button"); star.className="star"; star.type="button"; star.textContent=c.favorite?"★":"☆"; star.setAttribute("aria-pressed",c.favorite?"true":"false"); star.setAttribute("aria-label","Toggle favourite for "+c.name);
-    star.addEventListener("click",function(){ c.favorite=!c.favorite; saveContacts(); renderContacts(); });
-    head.appendChild(av); head.appendChild(titleWrap); head.appendChild(star); card.appendChild(head);
-    var meta=document.createElement("div"); meta.className="meta"; meta.style.marginTop="10px";
-    var lines=[];
-    if(c.phone) lines.push("Phone: "+c.phone); if(c.email) lines.push("Email: "+c.email);
-    if(c.snapchat) lines.push("Snapchat: @"+c.snapchat); if(c.instagram) lines.push("Instagram: @"+c.instagram);
-    if(c.notes) lines.push(c.notes);
-    meta.textContent=lines.join("  ·  ")||"No phone, email or socials added yet — tap Edit to add them.";
-    card.appendChild(meta);
-    var roomBox=document.createElement("div"); roomBox.className="roombox"; roomBox.style.marginTop="10px";
-    var rl=document.createElement("div"); rl.className="name"; rl.textContent="Personal video room"; roomBox.appendChild(rl);
-    var ru=document.createElement("div"); ru.className="url"; ru.textContent=roomUrl; roomBox.appendChild(ru); card.appendChild(roomBox);
-    var actions=document.createElement("div"); actions.className="smallactions";
-    function chip(label,href){ var a=document.createElement("a"); a.className="chipbtn"; a.textContent=label; a.href=href; if(href.indexOf("http")===0){ a.target="_blank"; a.rel="noopener"; } return a; }
-    function chipBtn(label,fn){ var b=document.createElement("button"); b.className="chipbtn"; b.type="button"; b.textContent=label; b.addEventListener("click",fn); return b; }
-    actions.appendChild(chip("▶ Video room",roomUrl));
-    actions.appendChild(chipBtn("Copy room link",function(){ copyText(roomUrl,$("contactStatus")); }));
-    if(c.phone) actions.appendChild(chipBtn("Send invite (text)",function(){ window.location.assign("sms:"+digits(c.phone)+"?&body="+encodeURIComponent("Video chat me here: "+roomUrl)); }));
-    if(c.email) actions.appendChild(chipBtn("Send invite (email)",function(){ window.location.assign("mailto:"+c.email+"?subject="+encodeURIComponent("Video chat on Clarity")+"&body="+encodeURIComponent("Hi "+c.name+", video chat me here — tap this link and join in your browser:\n\n"+roomUrl+"\n\nIf your camera doesn't start inside Snapchat/email, open the link in Chrome or Safari.")); }));
-    if(c.phone) actions.appendChild(chip("Call", "tel:"+c.phone));
-    if(c.phone) actions.appendChild(chip("WhatsApp","https://wa.me/"+digits(c.phone)));
-    if(c.snapchat) actions.appendChild(chip("Snapchat","https://www.snapchat.com/add/"+encodeURIComponent(c.snapchat)));
-    if(c.instagram) actions.appendChild(chip("Instagram","https://www.instagram.com/"+encodeURIComponent(c.instagram)+"/"));
-    actions.appendChild(chipBtn("Edit",function(){ startEdit(c.id); }));
-    actions.appendChild(chipBtn("Delete",function(){ if(editingId===c.id) cancelEdit(); contacts=contacts.filter(function(x){return x.id!==c.id;}); saveContacts(); renderContacts(); setStatus($("contactStatus"),"Deleted "+c.name+".","ok"); }));
-    card.appendChild(actions); wrap.appendChild(card);
-  });
-}
-function startEdit(id){ var c=contacts.find(function(x){return x.id===id;}); if(!c) return; editingId=id;
-  $("cName").value=c.name||""; $("cPhone").value=c.phone||""; $("cEmail").value=c.email||""; $("cSnap").value=c.snapchat||""; $("cInsta").value=c.instagram||""; $("cNotes").value=c.notes||""; $("cFav").checked=!!c.favorite;
-  $("contactFormTitle").textContent="Edit contact"; $("contactSaveBtn").textContent="Save changes"; $("contactCancelBtn").classList.remove("hidden"); $("cName").focus(); window.scrollTo({top:$("contacts").offsetTop,behavior:"smooth"}); }
-function cancelEdit(){ editingId=null; $("contactForm").reset(); $("contactFormTitle").textContent="Add a contact"; $("contactSaveBtn").textContent="Save contact"; $("contactCancelBtn").classList.add("hidden"); }
-$("contactCancelBtn").addEventListener("click",cancelEdit);
-$("contactSearch").addEventListener("input",renderContacts);
-$("contactForm").addEventListener("submit",function(ev){ ev.preventDefault(); var name=$("cName").value.trim(); if(!name){ setStatus($("contactStatus"),"Name is required.","err"); return; }
-  var data={name:name,phone:$("cPhone").value.trim(),email:$("cEmail").value.trim(),snapchat:cleanUser($("cSnap").value),instagram:cleanUser($("cInsta").value),notes:$("cNotes").value.trim(),favorite:$("cFav").checked};
-  if(editingId){ var c=contacts.find(function(x){return x.id===editingId;}); if(c){ Object.keys(data).forEach(function(k){c[k]=data[k];}); } setStatus($("contactStatus"),"Updated "+name+". Their personal room link stayed the same.","ok"); }
-  else { data.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6); data.room=makeRoomFor(name); contacts.push(data); setStatus($("contactStatus"),"Saved "+name+" — their personal video room is ready.","ok"); }
-  saveContacts(); cancelEdit(); renderContacts(); });
-$("exportContactsBtn").addEventListener("click",function(){ var blob=new Blob([JSON.stringify(contacts,null,2)],{type:"application/json"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="clarity-contacts.json"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000); setStatus($("contactStatus"),"Exported "+contacts.length+" contact(s).","ok"); });
-$("importContactsBtn").addEventListener("click",function(){ $("importContactsFile").click(); });
-$("importContactsFile").addEventListener("change",function(){ var f=$("importContactsFile").files[0]; if(!f) return; var r=new FileReader();
-  r.onload=function(){ try{ var arr=JSON.parse(r.result); if(!Array.isArray(arr)) throw new Error("not a list"); var added=0,updated=0;
-    arr.forEach(function(item){ if(!item||!item.name) return; var key=String(item.name).trim().toLowerCase(); var ex=contacts.find(function(x){return x.name.trim().toLowerCase()===key;});
-      var clean={name:String(item.name).trim(),phone:item.phone||"",email:item.email||"",snapchat:cleanUser(item.snapchat||""),instagram:cleanUser(item.instagram||""),notes:item.notes||"",favorite:!!item.favorite};
-      if(ex){ Object.keys(clean).forEach(function(k){ex[k]=clean[k];}); if(!ex.room) ex.room=makeRoomFor(ex.name); updated++; } else { clean.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+added; clean.room=item.room||makeRoomFor(clean.name); contacts.push(clean); added++; } });
-    saveContacts(); renderContacts(); setStatus($("contactStatus"),"Import done — "+added+" added, "+updated+" updated.","ok");
-    }catch(e){ setStatus($("contactStatus"),"That file didn't import — it needs to be a Clarity contacts JSON export.","err"); } $("importContactsFile").value=""; };
-  r.readAsText(f); });
-loadContacts(); renderContacts();
-
-/* ---------- Stats export ---------- */
-$("exportStatsBtn").addEventListener("click",function(){
-  var payload={exportedAt:new Date().toISOString(),current:lastSample||{},samples:statsSamples};
-  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="clarity-stats.json"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-  setStatus($("statsExportStatus"),statsSamples.length?("Downloaded "+statsSamples.length+" sample(s) — this is the format the planned Python analyzer (scripts/analyze_stats.py) will read."):"Downloaded — no connected samples yet, so connect a call or run Loopback first for real data.","ok");
-});
-
-/* ---------- AI background blur (experimental, opt-in) ---------- */
-var aiActive=false, aiCanvasStream=null, aiTimer=null, aiSegmenter=null, aiModelUsed="", aiErrors=0;
-function aiMsg(m,cls){ setStatus($("aiBgStatus"),m,cls); }
-function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=function(){rej(new Error("script load failed"));}; document.head.appendChild(s); }); }
-async function startAI(){
-  if(!localStream){ aiMsg("Start your camera first, then turn AI background blur on.","err"); $("aiBgToggle").checked=false; return; }
-  aiMsg("Loading Transformers.js from CDN… first use also downloads the model (~40 MB) from Hugging Face.","");
-  try{
-    if(!(window.transformers||window.Transformers)) await loadScript("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js");
-    var HF=window.transformers||window.Transformers; if(!HF||!HF.pipeline) throw new Error("Transformers.js global not available");
-    try{ if(HF.env) HF.env.allowLocalModels=false; }catch(e){}
-    var attempts=[["background-removal","briaai/RMBG-1.4"],["image-segmentation","briaai/RMBG-1.4"],["image-segmentation","Xenova/modnet"]];
-    var lastErr=null;
-    for(var i=0;i<attempts.length;i++){ try{ aiSegmenter=await HF.pipeline(attempts[i][0],attempts[i][1]); aiModelUsed=attempts[i][1]+" ("+attempts[i][0]+")"; lastErr=null; break; }catch(e){ lastErr=e; aiSegmenter=null; } }
-    if(!aiSegmenter) throw lastErr||new Error("No model could load");
-  }catch(e){ aiMsg("AI background couldn't load ("+e.message+"). Your normal camera keeps working — check your connection and try again.","err"); $("aiBgToggle").checked=false; aiActive=false; return; }
-  aiActive=true; aiErrors=0; $("aiPreviewWrap").classList.remove("hidden");
-  var canvas=$("aiCanvas"); if(canvas.captureStream){ aiCanvasStream=canvas.captureStream(15); }
-  aiMsg("AI background on — model: "+aiModelUsed+". Running on-device at reduced rate.","ok");
-  if(pc&&aiCanvasStream){ var sender=pc.getSenders().find(function(s){return s.track&&s.track.kind==="video";}); if(sender) sender.replaceTrack(aiCanvasStream.getVideoTracks()[0]).catch(function(){}); }
-  var small=document.createElement("canvas"); var person=document.createElement("canvas");
-  async function tick(){
-    if(!aiActive) return;
-    try{
-      var v=$("localVideo"); if(!v.videoWidth) return;
-      var W=256, H=Math.max(64,Math.round(W*v.videoHeight/v.videoWidth));
-      small.width=W; small.height=H; var sctx=small.getContext("2d"); sctx.drawImage(v,0,0,W,H);
-      var out=await aiSegmenter(small.toDataURL("image/png"));
-      var item=Array.isArray(out)?out[0]:out; var mask=item&&(item.mask||item.alpha_mask); if(!mask||!mask.data) throw new Error("No mask in model output");
-      var outW=640,outH=360; canvas.width=outW; canvas.height=outH; var ctx=canvas.getContext("2d");
-      ctx.save(); ctx.filter="blur(18px)"; ctx.drawImage(v,0,0,outW,outH); ctx.restore();
-      person.width=mask.width; person.height=mask.height; var pctx=person.getContext("2d"); var img=pctx.createImageData(mask.width,mask.height);
-      var src=document.createElement("canvas"); src.width=mask.width; src.height=mask.height; src.getContext("2d").drawImage(v,0,0,mask.width,mask.height); var srcData=src.getContext("2d").getImageData(0,0,mask.width,mask.height).data;
-      var ch=mask.channels||1;
-      for(var px=0;px<mask.width*mask.height;px++){ img.data[px*4]=srcData[px*4]; img.data[px*4+1]=srcData[px*4+1]; img.data[px*4+2]=srcData[px*4+2]; img.data[px*4+3]=ch===1?mask.data[px]:mask.data[px*ch]; }
-      pctx.putImageData(img,0,0); ctx.drawImage(person,0,0,outW,outH);
-    }catch(e){ aiErrors++; if(aiErrors>5){ stopAI(); aiMsg("AI background stopped — processing failed on this device. Your normal camera keeps working.","err"); $("aiBgToggle").checked=false; } }
-  }
-  tick(); aiTimer=setInterval(tick,350);
-}
-function stopAI(){
-  aiActive=false; if(aiTimer){ clearInterval(aiTimer); aiTimer=null; } $("aiPreviewWrap").classList.add("hidden");
-  if(pc&&localStream){ var sender=pc.getSenders().find(function(s){return s.track&&s.track.kind==="video";}); var vt=localStream.getVideoTracks()[0]; if(sender&&vt) sender.replaceTrack(vt).catch(function(){}); }
-  if(aiCanvasStream){ aiCanvasStream.getTracks().forEach(function(t){t.stop();}); aiCanvasStream=null; }
-}
-$("aiBgToggle").addEventListener("change",function(){ if($("aiBgToggle").checked) startAI(); else { stopAI(); aiMsg("AI background off — normal camera in use.","ok"); } });
-
-listDevices();
+var rootEl=document.getElementById("root");
+rootEl.innerHTML="";
+render(html`<${App} />`, rootEl);
+window.__clarityMounted=true;
+if(window.__clarityBootTimer){ clearTimeout(window.__clarityBootTimer); }
 })();
 </script>
 </body>
