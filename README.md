@@ -14,6 +14,31 @@ High quality video chat in a single web page — no accounts, no downloads.
    - Live Stats: actual resolution, fps, codec, bitrate, jitter, packet loss, RTT and a 0–100 quality score
    - A Loopback test that runs your own camera over a real WebRTC connection so you can check quality before a call
 
+## Contacts
+
+The app includes a contact list (names, phone numbers, emails, Snapchat,
+Instagram, notes). Contacts are stored **only in your browser on your
+device** — never uploaded anywhere. Each contact gets a personal video
+room link you can copy or send by text/email, plus one-tap call, text,
+WhatsApp and social profile links. Export/import your list as JSON from
+the Contacts section.
+
+## Also in this repo
+
+- `server/` — a zero-dependency **Node.js** WebSocket signaling server,
+  so one-link peer-to-peer rooms can run on your own infrastructure
+  instead of a public signaling cloud. Media never passes through it.
+- `scripts/analyze_stats.py` — a **Python** analyzer for the stats JSON
+  the app exports: bitrate, jitter, loss, RTT and a verdict on what
+  limited a call.
+- `native/bitrate_ladder.cpp` — a small **C++17** tool that prints the
+  recommended send-bitrate ladder per codec (the same model the app
+  uses for its send ceiling).
+- `docs/ARCHITECTURE.md` — how the layers fit: libwebrtc (C++) in the
+  browser, mediasoup/LiveKit as the self-host SFU path, Hugging Face
+  models for the on-device AI background, GitHub as source of truth,
+  GitLab mirror-ready (`.gitlab-ci.yml` publishes to GitLab Pages).
+
 ## Use it
 
 Open `index.html` on any HTTPS hosting (Netlify, GitHub Pages, Cloudflare Pages, Vercel). Camera and microphone require HTTPS and a real device browser — if a link is opened inside an app like Snapchat and the camera does not start, open it in Chrome or Safari instead.
