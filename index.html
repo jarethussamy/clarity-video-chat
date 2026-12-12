@@ -56,6 +56,18 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .vwrap{background:var(--video-bg);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9}
 .vwrap video,.vwrap canvas{width:100%;height:100%;object-fit:cover;display:block;background:#000}
 .vlabel{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;z-index:2}
+.videos .vwrap{cursor:pointer}
+.vwrap:fullscreen,.vwrap:-webkit-full-screen{aspect-ratio:auto;border-radius:0;width:100%;height:100%;background:#000}
+.vwrap:fullscreen video,.vwrap:fullscreen canvas,.vwrap:-webkit-full-screen video,.vwrap:-webkit-full-screen canvas{object-fit:contain}
+.fsbtn{position:absolute;right:10px;bottom:10px;z-index:3;width:40px;height:40px;min-height:40px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;cursor:pointer;padding:0}
+.fsbtn:hover,.fsbtn:focus-visible{background:rgba(0,0,0,.88)}
+.fshint{font-size:13px;margin-top:8px}
+.videos.pip{display:block;position:relative;aspect-ratio:16/9}
+.videos.pip .vwrap.main{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.videos.pip .vwrap.inset{position:absolute;right:12px;bottom:12px;width:28%;min-width:112px;aspect-ratio:16/9;z-index:4;border:2px solid rgba(255,255,255,.45);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.videos.pip .vwrap.inset .vlabel{left:6px;top:6px;font-size:11px;padding:3px 7px}
+.videos.pip .vwrap.inset .fsbtn{width:32px;height:32px;min-height:32px;right:6px;bottom:6px;border-radius:8px}
+.videos.pip .vwrap:fullscreen,.videos.pip .vwrap:-webkit-full-screen{position:fixed;left:0;top:0;right:auto;bottom:auto;width:100%;height:100%;aspect-ratio:auto;border-radius:0;border:none;box-shadow:none;z-index:auto}
 .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 @media(max-width:760px){.controls{grid-template-columns:1fr}}
 label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
@@ -349,6 +361,12 @@ var PRESETS={
 };
 var ICE_SERVERS=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
 
+function FsIcon(props){
+  return props.min
+    ? html`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>`
+    : html`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`;
+}
+
 function CallPanel(props){
   var ss=useState({msg:"Camera is off. Start your camera, then create an invite below.",cls:""}); var status=ss[0], setStatusState=ss[1];
   var ps=useState("1080p60"); var preset=ps[0], setPreset=ps[1];
@@ -360,8 +378,12 @@ function CallPanel(props){
   var as=useState(""); var answerOut=as[0], setAnswerOut=as[1];
   var aiS=useState(false); var aiOn=aiS[0], setAiOn=aiS[1];
   var aiMsgS=useState({msg:"",cls:""}); var aiStatus=aiMsgS[0], setAiStatus=aiMsgS[1];
+  var fsS=useState(null); var fsWindow=fsS[0], setFsWindow=fsS[1];
+  var rlS=useState(false); var remoteLive=rlS[0], setRemoteLive=rlS[1];
+  var swS=useState(false); var swapped=swS[0], setSwapped=swS[1];
 
   var localVideoRef=useRef(null), remoteVideoRef=useRef(null), aiCanvasRef=useRef(null), inCodeRef=useRef(null);
+  var localWrapRef=useRef(null), remoteWrapRef=useRef(null);
   var localStreamRef=useRef(null), pcRef=useRef(null), loopRef=useRef(null), statsTimerRef=useRef(null);
   var lastBytesRef=useRef(0), lastTsRef=useRef(0), historyRef=useRef([]);
   var aiRef=useRef({active:false,segmenter:null,canvasStream:null,timer:null,errors:0,model:""});
@@ -388,6 +410,27 @@ function CallPanel(props){
       if(aiRef.current.timer) clearInterval(aiRef.current.timer);
       if(pcRef.current){ try{pcRef.current.close();}catch(e){} }
       if(localStreamRef.current){ localStreamRef.current.getTracks().forEach(function(t){t.stop();}); }
+    };
+  },[]);
+
+  useEffect(function(){
+    function onFsChange(){
+      var el=document.fullscreenElement||document.webkitFullscreenElement||null;
+      if(!el) setFsWindow(null);
+      else if(el===localWrapRef.current) setFsWindow("local");
+      else if(el===remoteWrapRef.current) setFsWindow("remote");
+    }
+    function onNativeEnd(){ setFsWindow(null); }
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    var lv=localVideoRef.current, rv=remoteVideoRef.current;
+    if(lv) lv.addEventListener("webkitendfullscreen", onNativeEnd);
+    if(rv) rv.addEventListener("webkitendfullscreen", onNativeEnd);
+    return function(){
+      document.removeEventListener("fullscreenchange", onFsChange);
+      document.removeEventListener("webkitfullscreenchange", onFsChange);
+      if(lv) lv.removeEventListener("webkitendfullscreen", onNativeEnd);
+      if(rv) rv.removeEventListener("webkitendfullscreen", onNativeEnd);
     };
   },[]);
 
@@ -462,10 +505,10 @@ function CallPanel(props){
   }
   function newPC(){
     var conn=new RTCPeerConnection({iceServers:ICE_SERVERS,iceCandidatePoolSize:4});
-    conn.ontrack=function(ev){ if(ev.streams && ev.streams[0] && remoteVideoRef.current){ remoteVideoRef.current.srcObject=ev.streams[0]; } };
+    conn.ontrack=function(ev){ if(ev.streams && ev.streams[0] && remoteVideoRef.current){ remoteVideoRef.current.srcObject=ev.streams[0]; setRemoteLive(true); } };
     conn.onconnectionstatechange=function(){
       if(conn.connectionState==="connected"){ callStatus("Connected — direct peer-to-peer. Check the Stats section for your real resolution and codec.","ok"); startStats(conn); }
-      if(conn.connectionState==="failed"){ callStatus("Connection failed — a strict firewall may be blocking direct P2P. Use the Jitsi room link in section 1 instead, which works through servers.","err"); }
+      if(conn.connectionState==="failed"){ setRemoteLive(false); callStatus("Connection failed — a strict firewall may be blocking direct P2P. Use the Jitsi room link in section 1 instead, which works through servers.","err"); }
       if(conn.connectionState==="disconnected"){ callStatus("Connection dropped. Tap End / reset and reconnect, or use the room link.","err"); }
     };
     var stream=localStreamRef.current;
@@ -525,6 +568,7 @@ function CallPanel(props){
     if(pcRef.current){ try{pcRef.current.close();}catch(e){} pcRef.current=null; }
     if(loopRef.current){ loopRef.current.forEach(function(p){ try{p.close();}catch(e){} }); loopRef.current=null; }
     if(remoteVideoRef.current) remoteVideoRef.current.srcObject=null;
+    setRemoteLive(false); setSwapped(false);
     if(resetMsg!==false) callStatus("Ended. Your camera preview stays on — start again any time, or use the room link in section 1.","ok");
   }
 
@@ -591,6 +635,57 @@ function CallPanel(props){
     var v=(rv&&rv.srcObject)?rv:lv;
     try{ if(document.pictureInPictureElement){ await document.exitPictureInPicture(); } else { await v.requestPictureInPicture(); } }
     catch(e){ callStatus("Picture-in-picture is not available for this video in this browser.","err"); }
+  }
+  function fallbackVideoFs(vid, which){
+    if(vid && typeof vid.webkitEnterFullscreen==="function"){
+      try{ vid.webkitEnterFullscreen(); setFsWindow(which); return; }catch(e){}
+    }
+    callStatus("Full screen isn't available for this video in this browser.","err");
+  }
+  function enterFullscreen(which){
+    var wrap=which==="remote"?remoteWrapRef.current:localWrapRef.current;
+    var vid=which==="remote"?remoteVideoRef.current:localVideoRef.current;
+    if(!wrap){ fallbackVideoFs(vid, which); return; }
+    function afterEnter(){
+      setFsWindow(which);
+      if(which==="remote"){
+        try{
+          if(window.screen && screen.orientation && screen.orientation.lock){
+            var pr=screen.orientation.lock("landscape");
+            if(pr && pr.catch) pr.catch(function(){});
+          }
+        }catch(e){}
+      }
+    }
+    var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+    if(req){
+      try{
+        var res=req.call(wrap);
+        if(res && typeof res.then==="function"){ res.then(afterEnter).catch(function(){ fallbackVideoFs(vid, which); }); }
+        else afterEnter();
+        return;
+      }catch(e){ /* fall through to the video-element fallback */ }
+    }
+    fallbackVideoFs(vid, which);
+  }
+  function exitFullscreen(){
+    try{
+      if(document.fullscreenElement && document.exitFullscreen){ document.exitFullscreen(); }
+      else if(document.webkitFullscreenElement && document.webkitExitFullscreen){ document.webkitExitFullscreen(); }
+    }catch(e){}
+    setFsWindow(null);
+  }
+  function toggleFullscreen(which){
+    if(fsWindow===which || document.fullscreenElement || document.webkitFullscreenElement){ exitFullscreen(); }
+    else enterFullscreen(which);
+  }
+  function isInset(which){
+    return remoteLive && ((which==="local" && !swapped) || (which==="remote" && swapped));
+  }
+  function handleWrapTap(which){
+    if(fsWindow===which){ exitFullscreen(); return; }
+    if(isInset(which)){ setSwapped(!swapped); return; }
+    toggleFullscreen(which);
   }
   async function loopback(){
     if(!localStreamRef.current){ callStatus("Start your camera first, then run the Loopback test.","err"); return; }
@@ -697,10 +792,21 @@ function CallPanel(props){
   <section class="card" id="p2p">
     <h2>2 · Sharpest way — direct 1-to-1 call <span class="tag soft">Max quality · P2P</span></h2>
     <p>Your video goes <strong>straight browser-to-browser</strong> with WebRTC — nothing in the middle transcodes or caps it. Because there is no signaling server in this clean version, you and the other person swap a short invite / reply code once to connect. Prefer zero fuss? Use the room link above instead.</p>
-    <div class="videos">
-      <div class="vwrap"><span class="vlabel">You</span><video ref=${localVideoRef} autoplay playsinline muted></video></div>
-      <div class="vwrap"><span class="vlabel">Them / Preview</span><video ref=${remoteVideoRef} autoplay playsinline></video></div>
+    <div class=${"videos"+(remoteLive?" pip":"")}>
+      <div class=${"vwrap"+(remoteLive?(swapped?" main":" inset"):"")} ref=${localWrapRef} onClick=${function(){ handleWrapTap("local"); }}>
+        <span class="vlabel">You</span>
+        <video ref=${localVideoRef} autoplay playsinline muted></video>
+        <button class="fsbtn" type="button" aria-label=${fsWindow==="local" ? "Exit full screen" : "View your video full screen"} title=${fsWindow==="local" ? "Exit full screen" : "Full screen"} onClick=${function(e){ e.stopPropagation(); toggleFullscreen("local"); }}><${FsIcon} min=${fsWindow==="local"} /></button>
+      </div>
+      <div class=${"vwrap"+(remoteLive?(swapped?" inset":" main"):"")} ref=${remoteWrapRef} onClick=${function(){ handleWrapTap("remote"); }}>
+        <span class="vlabel">Them / Preview</span>
+        <video ref=${remoteVideoRef} autoplay playsinline></video>
+        <button class="fsbtn" type="button" aria-label=${fsWindow==="remote" ? "Exit full screen" : "View their video full screen"} title=${fsWindow==="remote" ? "Exit full screen" : "Full screen"} onClick=${function(e){ e.stopPropagation(); toggleFullscreen("remote"); }}><${FsIcon} min=${fsWindow==="remote"} /></button>
+      </div>
     </div>
+    ${remoteLive
+      ? html`<p class="fshint">Tap the small video to swap views. Tap the main video for full screen — tap again, or press Esc / Back, to come back.</p>`
+      : html`<p class="fshint">Tap a video to view it full screen — tap again, or press Esc / Back, to come back.</p>`}
     <div class="controls">
       <div><label for="preset">Camera preset</label>
         <select id="preset" value=${preset} onChange=${function(e){ setPreset(e.target.value); if(localStreamRef.current){ setTimeout(startCamera,0); } }}>
