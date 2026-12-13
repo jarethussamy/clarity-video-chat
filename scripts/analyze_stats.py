@@ -36,9 +36,9 @@ def pick(sample, field):
     for key in ALIASES[field]:
         if key in sample and sample[key] is not None:
             value = sample[key]
-            if field == "bitrate_mbps" and key.endswith("kbps"):
+            if field == "bitrate_mbps" and key.lower().endswith("kbps"):
                 return float(value) / 1000.0
-            if field in ("jitter_ms", "rtt_ms") and isinstance(value, (int, float)) and value < 5:
+            if key in ("jitter", "roundTripTime") and isinstance(value, (int, float)):
                 return float(value) * 1000.0  # seconds -> ms
             return value
     return None

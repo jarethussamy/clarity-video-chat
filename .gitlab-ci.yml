@@ -1,16 +1,12 @@
-# GitLab CI: publishes the same static site to GitLab Pages.
-# GitHub is the source of truth (Netlify auto-deploys from GitHub);
-# this pipeline makes a GitLab mirror fully self-hosting too:
-# set the GitLab project to mirror the GitHub repo (Settings > Repository >
-# Mirroring repositories) and this job deploys every push to main.
-
+# Static mirror supports secure manual pairing and Jitsi groups.
 pages:
   stage: deploy
-  image: alpine:latest
+  image: node:22
   script:
-    - mkdir -p public
-    - cp index.html public/
-    - cp README.md public/ 2>/dev/null || true
+    - npm ci
+    - npm test
+    - npm run build
+    - rm -rf public && mv dist public
   artifacts:
     paths:
       - public

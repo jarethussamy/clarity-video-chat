@@ -1,8 +1,8 @@
 // Clarity bitrate ladder — C++17, no dependencies.
 //
 // Computes the recommended WebRTC send bitrate for a given capture size,
-// frame rate and codec, using the same bits-per-pixel model the web app
-// uses when it sets its send ceiling. Useful when tuning presets or when
+// frame rate and codec, using an illustrative bits-per-pixel model.
+// The web app instead uses preset ceilings and browser congestion control. Useful when tuning presets or when
 // checking what a device/network must sustain for a target quality.
 //
 // Build:  g++ -std=c++17 -O2 -o bitrate_ladder bitrate_ladder.cpp
@@ -10,7 +10,7 @@
 //         ./bitrate_ladder 1920 1080 30 vp9 -> one rung, in Mbps
 //
 // Model: bitrate = width * height * fps * bpp(codec), clamped to
-// [0.3, 40] Mbps (Clarity's send-ceiling range). bpp values reflect each
+// [0.3, 40] Mbps for this example. bpp values reflect each
 // codec's relative efficiency at the same perceived quality:
 // H.264 is the baseline; VP9 needs ~30% less, AV1 ~45% less, VP8 ~10% more.
 

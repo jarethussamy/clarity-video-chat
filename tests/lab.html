@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Clarity · Local tests</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui;padding:12px;margin:0;background:#eaeff1;color:#1c343b}
+main{display:flex;gap:12px}iframe{display:block;flex:none;background:#fff;border:1px solid #b0c1c1;border-radius:14px;max-width:100%}
+aside{flex:1;min-width:220px}button{padding:10px;margin:4px 2px}pre{white-space:pre-wrap;line-height:1.42;font-size:14px}
+</style><script defer src="/lab.js"></script></head><body>
+<main>
+<iframe title="Host" src="/peer.html" width="392" height="842"></iframe>
+<iframe title="Guest" src="/peer.html" width="362" height="782"></iframe>
+<aside><h2>Private call tests</h2><p>Synthetic camera and microphone. Two local clients, real WebRTC, no external connections.</p>
+<button id="run">Test 4K</button><button id="qhd">Test 1440p</button><button id="fallback">Test audio only</button><button id="manual">Test pairing codes</button><button id="loop">Test loopback</button>
+<pre id="results" role="log"></pre></aside></main></body></html>
