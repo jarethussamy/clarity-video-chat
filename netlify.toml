@@ -1,6 +1,6 @@
 [build]
   publish = "."
-  command = "npm install --omit=dev --no-audit --no-fund"
+  command = "npm install --no-audit --no-fund && npm run build:vendor && npm run build:icons"
 
 [functions]
   directory = "netlify/functions"

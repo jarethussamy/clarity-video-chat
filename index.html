@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Clarity Video Chat — Preact Edition</title>
 <style>
 :root{
@@ -1882,7 +1885,20 @@ function loadPrejoin(){
   return d;
 }
 function CamLogo(){
-  return html`<svg class="logo" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3" y="12" width="28" height="24" rx="7" fill="#0f766e"/><path d="M31 21.5 45 14v20L31 26.5v-5Z" fill="#115e59"/><circle cx="17" cy="24" r="5.5" fill="#f7f9f9"/><circle cx="17" cy="24" r="2.4" fill="#0f766e"/></svg>`;
+  return html`<svg class="logo" viewBox="0 0 512 512" fill="none" aria-hidden="true"><defs><linearGradient id="ap2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#46F5C9"/><stop offset=".45" stop-color="#14C8B0"/><stop offset="1" stop-color="#0B7FA6"/>
+    </linearGradient></defs>
+    <rect width="512" height="512" rx="100" fill="#171717"/>
+    <g fill="url(#ap2)" stroke="#171717" stroke-width="6" stroke-linejoin="round">
+    <path d="M342.8,186.8 L145.4,91.8 A198.0,198.0 0 0 1 315.5,67.1 Z"/>
+    <path d="M364.2,280.7 L315.5,67.1 A198.0,198.0 0 0 1 440.7,184.7 Z"/>
+    <path d="M304.2,356.0 L440.7,184.7 A198.0,198.0 0 0 1 426.9,356.0 Z"/>
+    <path d="M207.8,356.0 L426.9,356.0 A198.0,198.0 0 0 1 284.4,452.0 Z"/>
+    <path d="M147.8,280.7 L284.4,452.0 A198.0,198.0 0 0 1 120.5,400.4 Z"/>
+    <path d="M169.2,186.8 L120.5,400.4 A198.0,198.0 0 0 1 58.6,240.1 Z"/>
+    <path d="M256.0,145.0 L58.6,240.1 A198.0,198.0 0 0 1 145.4,91.8 Z"/>
+    </g>
+    <path d="M275,256 L512,118 L512,394 Z" fill="#171717"/></svg>`;
 }
 function Ico(props){
   var p={
