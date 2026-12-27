@@ -6,3 +6,10 @@ dist/
 *.log
 test-results/
 .sites-runtime/
+
+# generated at deploy time by build:icons / build:vendor
+icon-192.png
+icon-512.png
+apple-touch-icon.png
+favicon-32.png
+vendor/*.wasm
