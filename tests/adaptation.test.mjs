@@ -1,1 +1,60 @@
-aW1wb3J0IHsgdGVzdCB9IGZyb20gIm5vZGU6dGVzdCI7CmltcG9ydCBhc3NlcnQgZnJvbSAibm9kZTphc3NlcnQvc3RyaWN0IjsKaW1wb3J0IHsKICBBZGFwdGF0aW9uQ29udHJvbGxlciwKICBpc0JhZFNhbXBsZSwKICBMQURERVIsCn0gZnJvbSAiLi4vc2NyaXB0cy9hZGFwdGF0aW9uLm1qcyI7Cgpjb25zdCBnb29kID0geyBxdWFsaXR5TGltaXRhdGlvblJlYXNvbjogIm5vbmUiLCBwYWNrZXRMb3NzUmF0aW86IDAuMDEsIGZyYW1lc1BlclNlY29uZDogMzAgfTsKY29uc3QgYmFkTG9zcyA9IHsgcXVhbGl0eUxpbWl0YXRpb25SZWFzb246ICJub25lIiwgcGFja2V0TG9zc1JhdGlvOiAwLjIsIGZyYW1lc1BlclNlY29uZDogMzAgfTsKY29uc3QgYmFkQ3B1ID0geyBxdWFsaXR5TGltaXRhdGlvblJlYXNvbjogImNwdSIsIHBhY2tldExvc3NSYXRpbzogMCwgZnJhbWVzUGVyU2Vjb25kOiAzMCB9Owpjb25zdCBiYWRGcHMgPSB7IHF1YWxpdHlMaW1pdGF0aW9uUmVhc29uOiAibm9uZSIsIHBhY2tldExvc3NSYXRpbzogMCwgZnJhbWVzUGVyU2Vjb25kOiAxMCB9OwoKdGVzdCgibWlzc2luZyBzYW1wbGUgaXMgbm90IGJhZCAoVW5hdmFpbGFibGUgaXMgbm90IGNvbmdlc3Rpb24pIiwgKCkgPT4gewogIGFzc2VydC5lcXVhbChpc0JhZFNhbXBsZShudWxsLCAzMCksIGZhbHNlKTsKICBhc3NlcnQuZXF1YWwoaXNCYWRTYW1wbGUodW5kZWZpbmVkLCAzMCksIGZhbHNlKTsKICBhc3NlcnQuZXF1YWwoaXNCYWRTYW1wbGUoe30sIDMwKSwgZmFsc2UpOwp9KTsKCnRlc3QoImxvc3MsIGNwdSBsaW1pdGF0aW9uIGFuZCBmcHMgY29sbGFwc2UgYXJlIGJhZCIsICgpID0+IHsKICBhc3NlcnQuZXF1YWwoaXNCYWRTYW1wbGUoYmFkTG9zcywgMzApLCB0cnVlKTsKICBhc3NlcnQuZXF1YWwoaXNCYWRTYW1wbGUoYmFkQ3B1LCAzMCksIHRydWUpOwogIGFzc2VydC5lcXVhbChpc0JhZFNhbXBsZShiYWRGcHMsIDMwKSwgdHJ1ZSk7CiAgYXNzZXJ0LmVxdWFsKGlzQmFkU2FtcGxlKGdvb2QsIDMwKSwgZmFsc2UpOwp9KTsKCnRlc3QoIjMgY29uc2VjdXRpdmUgYmFkIHNhbXBsZXMgc3RlcCBkb3duIGV4YWN0bHkgb25lIHJ1bmciLCAoKSA9PiB7CiAgY29uc3QgYyA9IG5ldyBBZGFwdGF0aW9uQ29udHJvbGxlcigwKTsKICBhc3NlcnQuZXF1YWwoYy5mZWVkKGJhZExvc3MpLmFjdGlvbiwgIm5vbmUiKTsKICBhc3NlcnQuZXF1YWwoYy5mZWVkKGJhZExvc3MpLmFjdGlvbiwgIm5vbmUiKTsKICBjb25zdCByID0gYy5mZWVkKGJhZExvc3MpOwogIGFzc2VydC5lcXVhbChyLmFjdGlvbiwgImRvd24iKTsKICBhc3NlcnQuZXF1YWwoci5ydW5nLCAxKTsKfSk7Cgp0ZXN0KCJhIGdvb2Qgc2FtcGxlIHJlc2V0cyB0aGUgYmFkIHN0cmVhayIsICgpID0+IHsKICBjb25zdCBjID0gbmV3IEFkYXB0YXRpb25Db250cm9sbGVyKDApOwogIGMuZmVlZChiYWRDcHUpOyBjLmZlZWQoYmFkQ3B1KTsgYy5mZWVkKGdvb2QpOwogIGFzc2VydC5lcXVhbChjLmZlZWQoYmFkQ3B1KS5hY3Rpb24sICJub25lIik7CiAgYXNzZXJ0LmVxdWFsKGMucnVuZywgMCk7Cn0pOwoKdGVzdCgiMjAgc3RhYmxlIHNlY29uZHMgKDEwIGdvb2Qgc2FtcGxlcykgc3RlcCB1cCBvbmUgcnVuZywgbmV2ZXIgYWJvdmUgdGhlIGNlaWxpbmciLCAoKSA9PiB7CiAgY29uc3QgYyA9IG5ldyBBZGFwdGF0aW9uQ29udHJvbGxlcigwKTsKICBjLmZlZWQoYmFkTG9zcyk7IGMuZmVlZChiYWRMb3NzKTsgYy5mZWVkKGJhZExvc3MpOyAvLyBkb3duIHRvIHJ1bmcgMQogIGFzc2VydC5lcXVhbChjLnJ1bmcsIDEpOwogIGxldCBsYXN0OwogIGZvciAobGV0IGkgPSAwOyBpIDwgMTA7IGkrKykgbGFzdCA9IGMuZmVlZChnb29kKTsKICBhc3NlcnQuZXF1YWwobGFzdC5hY3Rpb24sICJ1cCIpOwogIGFzc2VydC5lcXVhbChjLnJ1bmcsIDApOwogIGZvciAobGV0IGkgPSAwOyBpIDwgMzA7IGkrKykgbGFzdCA9IGMuZmVlZChnb29kKTsKICBhc3NlcnQuZXF1YWwoYy5ydW5nLCAwLCAibmV2ZXIgc3RlcHMgYWJvdmUgdGhlIHVzZXIncyBwcmVzZXQgY2VpbGluZyIpOwp9KTsKCnRlc3QoImxhZGRlciBpcyBtb25vdG9uaWM6IGJpdHJhdGVzIGFuZCByZXNvbHV0aW9ucyBkZXNjZW5kIiwgKCkgPT4gewogIGZvciAobGV0IGkgPSAxOyBpIDwgTEFEREVSLmxlbmd0aDsgaSsrKSB7CiAgICBhc3NlcnQub2soTEFEREVSW2ldLm1heEJpdHJhdGUgPCBMQURERVJbaSAtIDFdLm1heEJpdHJhdGUpOwogICAgYXNzZXJ0Lm9rKExBRERFUltpXS53aWR0aCA8IExBRERFUltpIC0gMV0ud2lkdGgpOwogIH0KfSk7Cg==
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  AdaptationController,
+  isBadSample,
+  LADDER,
+} from "../scripts/adaptation.mjs";
+
+const good = { qualityLimitationReason: "none", packetLossRatio: 0.01, framesPerSecond: 30 };
+const badLoss = { qualityLimitationReason: "none", packetLossRatio: 0.2, framesPerSecond: 30 };
+const badCpu = { qualityLimitationReason: "cpu", packetLossRatio: 0, framesPerSecond: 30 };
+const badFps = { qualityLimitationReason: "none", packetLossRatio: 0, framesPerSecond: 10 };
+
+test("missing sample is not bad (Unavailable is not congestion)", () => {
+  assert.equal(isBadSample(null, 30), false);
+  assert.equal(isBadSample(undefined, 30), false);
+  assert.equal(isBadSample({}, 30), false);
+});
+
+test("loss, cpu limitation and fps collapse are bad", () => {
+  assert.equal(isBadSample(badLoss, 30), true);
+  assert.equal(isBadSample(badCpu, 30), true);
+  assert.equal(isBadSample(badFps, 30), true);
+  assert.equal(isBadSample(good, 30), false);
+});
+
+test("3 consecutive bad samples step down exactly one rung", () => {
+  const c = new AdaptationController(0);
+  assert.equal(c.feed(badLoss).action, "none");
+  assert.equal(c.feed(badLoss).action, "none");
+  const r = c.feed(badLoss);
+  assert.equal(r.action, "down");
+  assert.equal(r.rung, 1);
+});
+
+test("a good sample resets the bad streak", () => {
+  const c = new AdaptationController(0);
+  c.feed(badCpu); c.feed(badCpu); c.feed(good);
+  assert.equal(c.feed(badCpu).action, "none");
+  assert.equal(c.rung, 0);
+});
+
+test("20 stable seconds (10 good samples) step up one rung, never above the ceiling", () => {
+  const c = new AdaptationController(0);
+  c.feed(badLoss); c.feed(badLoss); c.feed(badLoss); // down to rung 1
+  assert.equal(c.rung, 1);
+  let last;
+  for (let i = 0; i < 10; i++) last = c.feed(good);
+  assert.equal(last.action, "up");
+  assert.equal(c.rung, 0);
+  for (let i = 0; i < 30; i++) last = c.feed(good);
+  assert.equal(c.rung, 0, "never steps above the user's preset ceiling");
+});
+
+test("ladder is monotonic: bitrates and resolutions descend", () => {
+  for (let i = 1; i < LADDER.length; i++) {
+    assert.ok(LADDER[i].maxBitrate < LADDER[i - 1].maxBitrate);
+    assert.ok(LADDER[i].width < LADDER[i - 1].width);
+  }
+});

@@ -1,1 +1,102 @@
-aW1wb3J0IHsgdGVzdCB9IGZyb20gIm5vZGU6dGVzdCI7CmltcG9ydCBhc3NlcnQgZnJvbSAibm9kZTphc3NlcnQvc3RyaWN0IjsKaW1wb3J0IHsgbm9ybWFsaXplUGhvbmUsIHNhbWVOdW1iZXIsIGRpZ2l0c09mIH0gZnJvbSAiLi4vc3JjL3Bob25lL3Bob25lLm1qcyI7CmltcG9ydCB7IHBhcnNlVkNhcmQsIGNsYXNzaWZ5UmVjb3JkIH0gZnJvbSAiLi4vc3JjL2NvbnRhY3RzL3ZjYXJkLm1qcyI7Cgp0ZXN0KCJVUyBudW1iZXIgbm9ybWFsaXplcyB0byBFLjE2NCBzdHJpbmcgd2l0aCBkaXNwbGF5IGZvcm1hdCIsICgpID0+IHsKICBjb25zdCByID0gbm9ybWFsaXplUGhvbmUoIjQzNCA1NTUgMDEyMyIsICJVUyIpOwogIGFzc2VydC5lcXVhbChyLm9rLCB0cnVlKTsKICBhc3NlcnQuZXF1YWwoci5lMTY0LCAiKzE0MzQ1NTUwMTIzIik7CiAgYXNzZXJ0LmVxdWFsKHR5cGVvZiByLmUxNjQsICJzdHJpbmciKTsKICBhc3NlcnQuZXF1YWwoci5kaXNwbGF5LCAiKzEgNDM0IDU1NSAwMTIzIik7Cn0pOwoKdGVzdCgiaW50ZXJuYXRpb25hbCBudW1iZXIgcGFyc2VzIHdpdGhvdXQgYSBkZWZhdWx0IGNvdW50cnkiLCAoKSA9PiB7CiAgY29uc3QgciA9IG5vcm1hbGl6ZVBob25lKCIrNDQgMjAgNzk0NiAwOTU4Iik7CiAgYXNzZXJ0LmVxdWFsKHIub2ssIHRydWUpOwogIGFzc2VydC5lcXVhbChyLmUxNjQsICIrNDQyMDc5NDYwOTU4Iik7CiAgYXNzZXJ0LmVxdWFsKHIuY291bnRyeSwgIkdCIik7Cn0pOwoKdGVzdCgiZXh0ZW5zaW9uIGlzIHNlcGFyYXRlZCwgbmV2ZXIgZm9sZGVkIGludG8gRS4xNjQiLCAoKSA9PiB7CiAgY29uc3QgciA9IG5vcm1hbGl6ZVBob25lKCI0MzQtNTU1LTAxMjMgZXh0IDg5IiwgIlVTIik7CiAgYXNzZXJ0LmVxdWFsKHIub2ssIHRydWUpOwogIGFzc2VydC5lcXVhbChyLmUxNjQsICIrMTQzNDU1NTAxMjMiKTsKICBhc3NlcnQuZXF1YWwoci5leHQsICI4OSIpOwp9KTsKCnRlc3QoInNob3J0IFVTIG51bWJlciBpcyByZWplY3RlZCB3aXRoIGEgZGlnaXQtY291bnQgZXhwbGFuYXRpb24iLCAoKSA9PiB7CiAgY29uc3QgciA9IG5vcm1hbGl6ZVBob25lKCI1NTUgMDEyMyIsICJVUyIpOwogIGFzc2VydC5lcXVhbChyLm9rLCBmYWxzZSk7CiAgYXNzZXJ0Lm1hdGNoKHIucmVhc29uLCAvMTAgZGlnaXRzLyk7Cn0pOwoKdGVzdCgiZ2FyYmFnZSBpcyByZWplY3RlZCB3aXRoIGFuIGFjdGlvbmFibGUgbWVzc2FnZSIsICgpID0+IHsKICBjb25zdCByID0gbm9ybWFsaXplUGhvbmUoImNhbGwgbWUgbWF5YmUiLCAiVVMiKTsKICBhc3NlcnQuZXF1YWwoci5vaywgZmFsc2UpOwogIGFzc2VydC5vayhyLnJlYXNvbi5sZW5ndGggPiAxMCk7Cn0pOwoKdGVzdCgic2FtZU51bWJlciBjb21wYXJlcyBFLjE2NCBvbmx5OyBkaWdpdHNPZiBzdHJpcHMgZm9ybWF0dGluZyIsICgpID0+IHsKICBhc3NlcnQuZXF1YWwoc2FtZU51bWJlcigiKzE0MzQ1NTUwMTIzIiwgIisxNDM0NTU1MDEyMyIpLCB0cnVlKTsKICBhc3NlcnQuZXF1YWwoc2FtZU51bWJlcigiKzE0MzQ1NTUwMTIzIiwgIis0NDIwNzk0NjA5NTgiKSwgZmFsc2UpOwogIGFzc2VydC5lcXVhbChkaWdpdHNPZigiKzEgKDQzNCkgNTU1LTAxMjMiKSwgIjE0MzQ1NTUwMTIzIik7Cn0pOwoKY29uc3QgVkNGID0gWwogICJCRUdJTjpWQ0FSRCIsCiAgIlZFUlNJT046My4wIiwKICAiRk46SmFuZSIsCiAgIiAgRG9lIiwgLy8gZm9sZGVkIGNvbnRpbnVhdGlvbgogICJURUw7VFlQRT1DRUxMOisxIDQzNC01NTUtMDEyMyIsCiAgIlRFTDtUWVBFPVdPUks6KzEgNDM0LTU1NS0wMTk5IiwKICAiUEhPVE87RU5DT0RJTkc9YjtUWVBFPUpQRUc6LzlqLzRBQVFTa1pKUmc9PSIsCiAgIk5PVEU6cHJpdmF0ZSBub3RlIHRoYXQgbXVzdCBiZSBpZ25vcmVkIiwKICAiRU1BSUw6amFuZUBleGFtcGxlLmNvbSIsCiAgIkVORDpWQ0FSRCIsCiAgIkJFR0lOOlZDQVJEIiwKICAiVkVSU0lPTjo0LjAiLAogICJGTjtFTkNPRElORz1RVU9URUQtUFJJTlRBQkxFOko9QzM9QTlhbiBMdWMiLAogICJURUw6KzQ0IDIwIDc5NDYgMDk1OCIsCiAgIkVORDpWQ0FSRCIsCiAgIkJFR0lOOlZDQVJEIiwKICAiVkVSU0lPTjozLjAiLAogICJGTjpObyBOdW1iZXIgUGVyc29uIiwKICAiRU5EOlZDQVJEIiwKXS5qb2luKCJcclxuIik7Cgp0ZXN0KCJ2Q2FyZDogZm9sZGVkIGxpbmVzLCBtdWx0aXBsZSBURUxzLCBRUCBuYW1lOyBwaG90by9ub3RlL2VtYWlsIGlnbm9yZWQiLCAoKSA9PiB7CiAgY29uc3QgeyByZWNvcmRzLCBlcnJvcnMgfSA9IHBhcnNlVkNhcmQoVkNGKTsKICBhc3NlcnQuZXF1YWwoZXJyb3JzLmxlbmd0aCwgMCk7CiAgYXNzZXJ0LmVxdWFsKHJlY29yZHMubGVuZ3RoLCAzKTsKICBhc3NlcnQuZXF1YWwocmVjb3Jkc1swXS5uYW1lLCAiSmFuZSBEb2UiKTsKICBhc3NlcnQuZXF1YWwocmVjb3Jkc1swXS5udW1iZXJzLmxlbmd0aCwgMik7CiAgYXNzZXJ0LmVxdWFsKHJlY29yZHNbMF0ubnVtYmVyc1swXS5sYWJlbCwgIm1vYmlsZSIpOwogIGFzc2VydC5lcXVhbChyZWNvcmRzWzBdLm51bWJlcnNbMV0ubGFiZWwsICJ3b3JrIik7CiAgYXNzZXJ0Lm9rKCFKU09OLnN0cmluZ2lmeShyZWNvcmRzKS5pbmNsdWRlcygicHJpdmF0ZSBub3RlIikpOwogIGFzc2VydC5vayghSlNPTi5zdHJpbmdpZnkocmVjb3JkcykuaW5jbHVkZXMoImphbmVAZXhhbXBsZS5jb20iKSk7CiAgYXNzZXJ0Lm9rKCFKU09OLnN0cmluZ2lmeShyZWNvcmRzKS5pbmNsdWRlcygiLzlqLyIpKTsKICBhc3NlcnQuZXF1YWwocmVjb3Jkc1sxXS5uYW1lLCAiSsOpYW4gTHVjIik7CiAgYXNzZXJ0LmVxdWFsKHJlY29yZHNbMl0ubnVtYmVycy5sZW5ndGgsIDApOwp9KTsKCnRlc3QoImNsYXNzaWZpY2F0aW9uOiBuZXcgLyBhbHJlYWR5LWFkZGVkIC8gbmVlZHMtcmV2aWV3IC8gbm8tbnVtYmVyIiwgKCkgPT4gewogIGNvbnN0IGV4aXN0aW5nID0gWwogICAgeyBpZDogImMxIiwgbmFtZTogIkphbmUgRG9lIiwgcGhvbmU6ICIrMTQzNDU1NTAxMjMiIH0sCiAgICB7IGlkOiAiYzIiLCBuYW1lOiAiT3RoZXIgTmFtZSIsIHBob25lOiAiKzQ0MjA3OTQ2MDk1OCIgfSwKICBdOwogIGNvbnN0IG5vcm0gPSAocmF3KSA9PiBub3JtYWxpemVQaG9uZShyYXcsICJVUyIpOwogIGNvbnN0IHsgcmVjb3JkcyB9ID0gcGFyc2VWQ2FyZChWQ0YpOwogIC8vIEphbmUgRG9lOiBleGFjdCBudW1iZXIgKyBzYW1lIG5hbWUgLT4gYWxyZWFkeSBhZGRlZAogIGFzc2VydC5lcXVhbChjbGFzc2lmeVJlY29yZChyZWNvcmRzWzBdLCBleGlzdGluZywgbm9ybSkuc3RhdHVzLCAiYWxyZWFkeS1hZGRlZCIpOwogIC8vIErDqWFuIEx1YzogbnVtYmVyIGJlbG9uZ3MgdG8gIk90aGVyIE5hbWUiIC0+IG5lZWRzIHJldmlldyAobmV2ZXIgbmFtZS1tZXJnZSkKICBhc3NlcnQuZXF1YWwoY2xhc3NpZnlSZWNvcmQocmVjb3Jkc1sxXSwgZXhpc3RpbmcsIG5vcm0pLnN0YXR1cywgIm5lZWRzLXJldmlldyIpOwogIC8vIE5vIG51bWJlciBwZXJzb24KICBhc3NlcnQuZXF1YWwoY2xhc3NpZnlSZWNvcmQocmVjb3Jkc1syXSwgZXhpc3RpbmcsIG5vcm0pLnN0YXR1cywgIm5vLW51bWJlciIpOwogIC8vIEEgZ2VudWluZWx5IG5ldyByZWNvcmQKICBjb25zdCBmcmVzaCA9IHsgbmFtZTogIk5ldyBQZXJzb24iLCBudW1iZXJzOiBbeyByYXc6ICIrMSAyMTIgNTU1IDAxNDciLCBsYWJlbDogIm1vYmlsZSIgfV0gfTsKICBhc3NlcnQuZXF1YWwoY2xhc3NpZnlSZWNvcmQoZnJlc2gsIGV4aXN0aW5nLCBub3JtKS5zdGF0dXMsICJuZXciKTsKICAvLyBTYW1lIG5hbWUsIGRpZmZlcmVudCBudW1iZXIgLT4gbmVlZHMgcmV2aWV3LCBuZXZlciBhdXRvLW1lcmdlCiAgY29uc3QgcmVuYW1lZCA9IHsgbmFtZTogIkphbmUgRG9lIiwgbnVtYmVyczogW3sgcmF3OiAiKzEgMjEyIDU1NSAwMTQ3IiwgbGFiZWw6ICJtb2JpbGUiIH1dIH07CiAgYXNzZXJ0LmVxdWFsKGNsYXNzaWZ5UmVjb3JkKHJlbmFtZWQsIGV4aXN0aW5nLCBub3JtKS5zdGF0dXMsICJuZWVkcy1yZXZpZXciKTsKfSk7Cg==
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { normalizePhone, sameNumber, digitsOf } from "../src/phone/phone.mjs";
+import { parseVCard, classifyRecord } from "../src/contacts/vcard.mjs";
+
+test("US number normalizes to E.164 string with display format", () => {
+  const r = normalizePhone("434 555 0123", "US");
+  assert.equal(r.ok, true);
+  assert.equal(r.e164, "+14345550123");
+  assert.equal(typeof r.e164, "string");
+  assert.equal(r.display, "+1 434 555 0123");
+});
+
+test("international number parses without a default country", () => {
+  const r = normalizePhone("+44 20 7946 0958");
+  assert.equal(r.ok, true);
+  assert.equal(r.e164, "+442079460958");
+  assert.equal(r.country, "GB");
+});
+
+test("extension is separated, never folded into E.164", () => {
+  const r = normalizePhone("434-555-0123 ext 89", "US");
+  assert.equal(r.ok, true);
+  assert.equal(r.e164, "+14345550123");
+  assert.equal(r.ext, "89");
+});
+
+test("short US number is rejected with a digit-count explanation", () => {
+  const r = normalizePhone("555 0123", "US");
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /10 digits/);
+});
+
+test("garbage is rejected with an actionable message", () => {
+  const r = normalizePhone("call me maybe", "US");
+  assert.equal(r.ok, false);
+  assert.ok(r.reason.length > 10);
+});
+
+test("sameNumber compares E.164 only; digitsOf strips formatting", () => {
+  assert.equal(sameNumber("+14345550123", "+14345550123"), true);
+  assert.equal(sameNumber("+14345550123", "+442079460958"), false);
+  assert.equal(digitsOf("+1 (434) 555-0123"), "14345550123");
+});
+
+const VCF = [
+  "BEGIN:VCARD",
+  "VERSION:3.0",
+  "FN:Jane",
+  "  Doe", // folded continuation
+  "TEL;TYPE=CELL:+1 434-555-0123",
+  "TEL;TYPE=WORK:+1 434-555-0199",
+  "PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRg==",
+  "NOTE:private note that must be ignored",
+  "EMAIL:jane@example.com",
+  "END:VCARD",
+  "BEGIN:VCARD",
+  "VERSION:4.0",
+  "FN;ENCODING=QUOTED-PRINTABLE:J=C3=A9an Luc",
+  "TEL:+44 20 7946 0958",
+  "END:VCARD",
+  "BEGIN:VCARD",
+  "VERSION:3.0",
+  "FN:No Number Person",
+  "END:VCARD",
+].join("\r\n");
+
+test("vCard: folded lines, multiple TELs, QP name; photo/note/email ignored", () => {
+  const { records, errors } = parseVCard(VCF);
+  assert.equal(errors.length, 0);
+  assert.equal(records.length, 3);
+  assert.equal(records[0].name, "Jane Doe");
+  assert.equal(records[0].numbers.length, 2);
+  assert.equal(records[0].numbers[0].label, "mobile");
+  assert.equal(records[0].numbers[1].label, "work");
+  assert.ok(!JSON.stringify(records).includes("private note"));
+  assert.ok(!JSON.stringify(records).includes("jane@example.com"));
+  assert.ok(!JSON.stringify(records).includes("/9j/"));
+  assert.equal(records[1].name, "Jéan Luc");
+  assert.equal(records[2].numbers.length, 0);
+});
+
+test("classification: new / already-added / needs-review / no-number", () => {
+  const existing = [
+    { id: "c1", name: "Jane Doe", phone: "+14345550123" },
+    { id: "c2", name: "Other Name", phone: "+442079460958" },
+  ];
+  const norm = (raw) => normalizePhone(raw, "US");
+  const { records } = parseVCard(VCF);
+  // Jane Doe: exact number + same name -> already added
+  assert.equal(classifyRecord(records[0], existing, norm).status, "already-added");
+  // Jéan Luc: number belongs to "Other Name" -> needs review (never name-merge)
+  assert.equal(classifyRecord(records[1], existing, norm).status, "needs-review");
+  // No number person
+  assert.equal(classifyRecord(records[2], existing, norm).status, "no-number");
+  // A genuinely new record
+  const fresh = { name: "New Person", numbers: [{ raw: "+1 212 555 0147", label: "mobile" }] };
+  assert.equal(classifyRecord(fresh, existing, norm).status, "new");
+  // Same name, different number -> needs review, never auto-merge
+  const renamed = { name: "Jane Doe", numbers: [{ raw: "+1 212 555 0147", label: "mobile" }] };
+  assert.equal(classifyRecord(renamed, existing, norm).status, "needs-review");
+});

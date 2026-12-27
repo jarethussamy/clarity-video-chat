@@ -1,1 +1,25 @@
-ewogICJkZXBlbmRlbmNpZXMiOiB7CiAgICAiQG5ldGxpZnkvYmxvYnMiOiAiXjguMS4wIgogIH0sCiAgImRlc2NyaXB0aW9uIjogIkNsYXJpdHkgVmlkZW8gQ2hhdCBcdTIwMTQgc3RhdGljIHNpdGUgcGx1cyBOZXRsaWZ5IEZ1bmN0aW9ucyBzaWduYWxpbmcgYmFja2VuZCIsCiAgIm5hbWUiOiAiY2xhcml0eS12aWRlby1jaGF0IiwKICAicHJpdmF0ZSI6IHRydWUsCiAgInR5cGUiOiAibW9kdWxlIiwKICAidmVyc2lvbiI6ICIyLjAuMCIsCiAgInNjcmlwdHMiOiB7CiAgICAidGVzdCI6ICJub2RlIC0tdGVzdCB0ZXN0cy8qLnRlc3QubWpzIiwKICAgICJsYWI6YWRhcHRhdGlvbiI6ICJub2RlIHNjcmlwdHMvYWRhcHRhdGlvbi1sYWIubWpzIiwKICAgICJjaGVjayI6ICJub2RlIHNjcmlwdHMvYnVpbGQtY2hlY2subWpzIiwKICAgICJzZXR1cDptYXRyaXgiOiAibm9kZSBzY3JpcHRzL3NldHVwLW1hdHJpeC1kZXYubWpzIgogIH0sCiAgImRldkRlcGVuZGVuY2llcyI6IHsKICAgICJsaWJwaG9uZW51bWJlci1qcyI6ICJeMS4xMi4xNyIKICB9Cn0K
+{
+  "name": "clarity-video-chat",
+  "version": "2.0.0",
+  "description": "Clarity Video Chat \u2014 static site plus Netlify Functions signaling backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "lab:adaptation": "node scripts/adaptation-lab.mjs",
+    "check": "node scripts/build-check.mjs",
+    "setup:matrix": "node scripts/setup-matrix-dev.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@netlify/blobs": "^11.1.13",
+    "lucide": "^1.91.0",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "libphonenumber-js": "^1.12.17"
+  }
+}

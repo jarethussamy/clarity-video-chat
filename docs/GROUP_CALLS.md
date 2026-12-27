@@ -1,1 +1,37 @@
-IyBHcm91cCBjYWxsaW5nIOKAlCBMaXZlS2l0IGRlc2lnbiAoZmVhdHVyZS1mbGFnZ2VkLCBOT1QgaW1wbGVtZW50ZWQpCgpTdGF0dXM6ICoqZGVzaWduIG9ubHkuKiogTm90aGluZyBpbiB0aGUgY3VycmVudCBidWlsZCByb3V0ZXMgZ3JvdXAgbWVkaWEKdGhyb3VnaCBMaXZlS2l0LiBHcm91cCBjYWxscyB0b2RheSBvcGVuIEppdHNpIGV4dGVybmFsbHksIGxhYmVsbGVkIGFzCnN1Y2guIFRoaXMgZG9jdW1lbnQgaXMgdGhlIGFncmVlZCBzaGFwZSBmb3Igd2hlbiBncm91cCBjYWxsaW5nIGlzIGJ1aWx0LApzbyBub2JvZHkgbWlzdGFrZXMgdGhlIGRlc2lnbiBmb3IgYSBzaGlwcGVkIGZlYXR1cmUuCgojIyBTaGFwZQoKLSBUcmFuc3BvcnQ6IExpdmVLaXQgU0ZVIChzZWxmLWhvc3RlZCBvciBMaXZlS2l0IENsb3VkKSwgYmVoaW5kIHRoZQogIGZlYXR1cmUgZmxhZyBgVklURV9HUk9VUF9DQUxMUz1saXZla2l0YC4gV2hlbiB0aGUgZmxhZyBpcyBvZmYgb3IgdGhlCiAgdG9rZW4gZW5kcG9pbnQgaXMgdW5yZWFjaGFibGUsIHByb3RlY3RlZCBncm91cCBtb2RlIGlzICoqcmVmdXNlZCB3aXRoCiAgYW4gZXhwbGFuYXRpb24qKiDigJQgbmV2ZXIgc2lsZW50bHkgZG93bmdyYWRlZC4KLSBHcmFudHM6IHRoZSBzZXJ2ZXIgKGEgTmV0bGlmeSBGdW5jdGlvbiwgbGlrZSBzaWduYWxpbmcpIGlzc3VlcwogIHNob3J0LWxpdmVkICjiiaQxMCBtaW4pLCByb29tLXNjb3BlZCBhY2Nlc3MgdG9rZW5zIHNpZ25lZCB3aXRoCiAgYExJVkVLSVRfQVBJX1NFQ1JFVGAuIFRoZSBzZWNyZXQgbmV2ZXIgcmVhY2hlcyB0aGUgYnJvd3NlcjsgdGhlIGNsaWVudAogIHJlY2VpdmVzIG9ubHkgdGhlIHRva2VuICsgYExJVkVLSVRfVVJMYC4KLSBNZWRpYTogc2ltdWxjYXN0ICsgZHluYWNhc3Qgb24sIGFkYXB0aXZlIHN1YnNjcmlwdGlvbnM7IHRoZSBhY3RpdmUKICBzcGVha2VyIGFuZCBhbnkgc2hhcmVkIHNjcmVlbiBhcmUgcHJpb3JpdGlzZWQgb3ZlciB0aHVtYm5haWxzLgotIEUyRUU6IExpdmVLaXQncyBzdXBwb3J0ZWQgbWVkaWEgRTJFRSB3aXRoIGtleXMgZGVsaXZlcmVkIG92ZXIgdGhlCiAgZW5jcnlwdGVkIE1hdHJpeCByb29tIGZvciB0aGUgZ3JvdXAgKGF1dGhlbnRpY2F0ZWQgYnkgZGV2aWNlCiAgdmVyaWZpY2F0aW9uKSwgcm90YXRlZCBvbiBtZW1iZXJzaGlwIGNoYW5nZS4gSWYga2V5IGRlbGl2ZXJ5IG9yCiAgdmVyaWZpY2F0aW9uIGlzIHVuYXZhaWxhYmxlLCBwcm90ZWN0ZWQgbW9kZSByZWZ1c2VzIHRvIHN0YXJ0LgotIFNlY3VyaXR5IHN0YXRlcyBhcmUgc2hvd24gc2VwYXJhdGVseSBhbmQgYWNjdXJhdGVseToKICBNZXNzYWdlcyAoTWF0cml4IEUyRUUgc3RhdGUpIMK3IERpcmVjdCBjYWxscyAoRFRMUyArIHNhZmV0eSBjb2RlKSDCtwogIEdyb3VwIGNhbGxzIChKaXRzaSBleHRlcm5hbCAvIExpdmVLaXQgcHJvdGVjdGVkIC8gTGl2ZUtpdCB1bnByb3RlY3RlZCkuCiAgQSBwcml2YXRlIDE6MSBjYWxsIGlzIE5FVkVSIG1vdmVkIGludG8gYSBncm91cCByb29tIGF1dG9tYXRpY2FsbHkuCgojIyBDb3N0cyB0byBleHBlY3QgKG9yZGVyIG9mIG1hZ25pdHVkZSwgdmVyaWZ5IGJlZm9yZSBjb21taXR0aW5nKQoKLSBMaXZlS2l0IENsb3VkOiB1c2FnZS1iYXNlZCBwZXIgcGFydGljaXBhbnQtbWludXRlOyBhIHNlbGYtaG9zdGVkIHNpbmdsZQogIG5vZGUgY292ZXJzIHNtYWxsIGdyb3VwcyBmb3IgdGhlIHByaWNlIG9mIG9uZSBWUFMgcGx1cyBiYW5kd2lkdGgg4oCUCiAgZ3JvdXAgdmlkZW8gZWdyZXNzIGRvbWluYXRlcyBjb3N0IGVpdGhlciB3YXkuCi0gVFVSTiB0cmFmZmljIChjb3R1cm4pOiBiYW5kd2lkdGgtcHJpY2VkOyByZWxheS1vbmx5IGNhbGxzIGZvciBhCiAgMTA4MHAgc3RyZWFtIHJ1biByb3VnaGx5IDEuNeKAkzIuNSBNYnBzIGVhY2ggZGlyZWN0aW9uLgotIE1hdHJpeCBob21lc2VydmVyOiBzbWFsbCBWUFMgY2xhc3MgZm9yIHBlcnNvbmFsL2ZhbWlseSBzY2FsZTsgbWVkaWEKICBzdG9yYWdlIGdyb3dzIHdpdGggYXR0YWNobWVudHMg4oCUIHNldCBxdW90YXMgZnJvbSBkYXkgb25lLgo=
+# Group calling — LiveKit design (feature-flagged, NOT implemented)
+
+Status: **design only.** Nothing in the current build routes group media
+through LiveKit. Group calls today open Jitsi externally, labelled as
+such. This document is the agreed shape for when group calling is built,
+so nobody mistakes the design for a shipped feature.
+
+## Shape
+
+- Transport: LiveKit SFU (self-hosted or LiveKit Cloud), behind the
+  feature flag `VITE_GROUP_CALLS=livekit`. When the flag is off or the
+  token endpoint is unreachable, protected group mode is **refused with
+  an explanation** — never silently downgraded.
+- Grants: the server (a Netlify Function, like signaling) issues
+  short-lived (≤10 min), room-scoped access tokens signed with
+  `LIVEKIT_API_SECRET`. The secret never reaches the browser; the client
+  receives only the token + `LIVEKIT_URL`.
+- Media: simulcast + dynacast on, adaptive subscriptions; the active
+  speaker and any shared screen are prioritised over thumbnails.
+- E2EE: LiveKit's supported media E2EE with keys delivered over the
+  encrypted Matrix room for the group (authenticated by device
+  verification), rotated on membership change. If key delivery or
+  verification is unavailable, protected mode refuses to start.
+- Security states are shown separately and accurately:
+  Messages (Matrix E2EE state) · Direct calls (DTLS + safety code) ·
+  Group calls (Jitsi external / LiveKit protected / LiveKit unprotected).
+  A private 1:1 call is NEVER moved into a group room automatically.
+
+## Costs to expect (order of magnitude, verify before committing)
+
+- LiveKit Cloud: usage-based per participant-minute; a self-hosted single
+  node covers small groups for the price of one VPS plus bandwidth —
+  group video egress dominates cost either way.
+- TURN traffic (coturn): bandwidth-priced; relay-only calls for a
+  1080p stream run roughly 1.5–2.5 Mbps each direction.
+- Matrix homeserver: small VPS class for personal/family scale; media
+  storage grows with attachments — set quotas from day one.

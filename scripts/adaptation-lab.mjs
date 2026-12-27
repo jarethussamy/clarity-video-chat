@@ -1,1 +1,34 @@
-Ly8gbnBtIHJ1biBsYWI6YWRhcHRhdGlvbiDigJQgc3ludGhldGljIHF1YWxpdHktbGFiIGNoZWNrcyBmb3IgdGhlIGFkYXB0YXRpb24gcG9saWN5LgovLwovLyBGZWVkcyBzeW50aGV0aWMgZ2V0U3RhdHMoKS1zaGFwZWQgc2FtcGxlcyB0aHJvdWdoIHRoZSBzaGFyZWQgYWRhcHRhdGlvbgovLyBwb2xpY3kgKHNjcmlwdHMvYWRhcHRhdGlvbi5tanMpIGFuZCB0aHJvdWdoIHRoZSBQeXRob24gc3RhdHMgYW5hbHl6ZXIncwovLyBkb2N1bWVudGVkIGlucHV0IGZvcm1hdCwgYW5kIHByaW50cyBhIGNvbXBhY3QgcmVwb3J0LiBUaGVzZSBhcmUgTE9DQUwsCi8vIFNZTlRIRVRJQyB0ZXN0czogdGhleSBwcm92ZSB0aGUgcG9saWN5IGxvZ2ljLCBub3QgYW55IHJlYWwgY2FsbC4gUmVhbAovLyBtZWFzdXJlbWVudHMgKGpvaW4gdGltZSwgZGVjb2RlZCBmcHMsIGZyZWV6ZXMpIHJlcXVpcmUgcGh5c2ljYWwgZGV2aWNlcwovLyBhbmQgYXJlIHJlY29yZGVkIHNlcGFyYXRlbHkg4oCUIHNlZSBkb2NzL1RFU1RJTkcubWQuCgppbXBvcnQgeyBBZGFwdGF0aW9uQ29udHJvbGxlciwgTEFEREVSIH0gZnJvbSAiLi9hZGFwdGF0aW9uLm1qcyI7CgpmdW5jdGlvbiBzY2VuYXJpbyhuYW1lLCBzYW1wbGVzLCB0YXJnZXRGcHMgPSAzMCkgewogIGNvbnN0IGMgPSBuZXcgQWRhcHRhdGlvbkNvbnRyb2xsZXIoMCk7CiAgY29uc3QgbW92ZXMgPSBbXTsKICBzYW1wbGVzLmZvckVhY2goKHMsIGkpID0+IHsKICAgIGNvbnN0IHIgPSBjLmZlZWQocywgdGFyZ2V0RnBzKTsKICAgIGlmIChyLmFjdGlvbiAhPT0gIm5vbmUiKSBtb3Zlcy5wdXNoKGB0PSR7KGkgKyAxKSAqIDJ9cyAke3IuYWN0aW9ufSAtPiAke0xBRERFUltyLnJ1bmddLm5hbWV9YCk7CiAgfSk7CiAgY29uc29sZS5sb2coYCR7bmFtZX06IGZpbmFsPSR7TEFEREVSW2MucnVuZ10ubmFtZX0gbW92ZXM9WyR7bW92ZXMuam9pbigiOyAiKSB8fCAibm9uZSJ9XWApOwogIHJldHVybiBjOwp9Cgpjb25zdCBnb29kID0geyBxdWFsaXR5TGltaXRhdGlvblJlYXNvbjogIm5vbmUiLCBwYWNrZXRMb3NzUmF0aW86IDAuMDEsIGZyYW1lc1BlclNlY29uZDogMzAgfTsKY29uc3QgbG9zc3kgPSB7IHF1YWxpdHlMaW1pdGF0aW9uUmVhc29uOiAiYmFuZHdpZHRoIiwgcGFja2V0TG9zc1JhdGlvOiAwLjE1LCBmcmFtZXNQZXJTZWNvbmQ6IDE4IH07Cgpjb25zb2xlLmxvZygiQ2xhcml0eSBxdWFsaXR5IGxhYiAoc3ludGhldGljIHNhbXBsZXMg4oCUIG5vdCBhIHJlYWwgY2FsbCkiKTsKc2NlbmFyaW8oInN0YWJsZSA0SyBmb3IgNjBzIiwgQXJyYXkoMzApLmZpbGwoZ29vZCkpOwpzY2VuYXJpbygiY29uZ2VzdGlvbiBhdCB0PTEwcywgcmVjb3ZlcnMgYXQgdD0zMHMiLCBbCiAgLi4uQXJyYXkoNSkuZmlsbChnb29kKSwgLi4uQXJyYXkoMTApLmZpbGwobG9zc3kpLCAuLi5BcnJheSgyNSkuZmlsbChnb29kKSwKXSk7CnNjZW5hcmlvKCJzdXN0YWluZWQgY29uZ2VzdGlvbiBmb3IgNjBzIiwgQXJyYXkoMzApLmZpbGwobG9zc3kpKTsKc2NlbmFyaW8oImZsYXBwaW5nIChhbHRlcm5hdGluZykiLCBBcnJheS5mcm9tKHsgbGVuZ3RoOiAzMCB9LCAoXywgaSkgPT4gKGkgJSAyID8gbG9zc3kgOiBnb29kKSkpOwoKY29uc29sZS5sb2coImxhYjogcG9saWN5IHNjZW5hcmlvcyBjb21wbGV0ZWQiKTsK
+// npm run lab:adaptation — synthetic quality-lab checks for the adaptation policy.
+//
+// Feeds synthetic getStats()-shaped samples through the shared adaptation
+// policy (scripts/adaptation.mjs) and through the Python stats analyzer's
+// documented input format, and prints a compact report. These are LOCAL,
+// SYNTHETIC tests: they prove the policy logic, not any real call. Real
+// measurements (join time, decoded fps, freezes) require physical devices
+// and are recorded separately — see docs/TESTING.md.
+
+import { AdaptationController, LADDER } from "./adaptation.mjs";
+
+function scenario(name, samples, targetFps = 30) {
+  const c = new AdaptationController(0);
+  const moves = [];
+  samples.forEach((s, i) => {
+    const r = c.feed(s, targetFps);
+    if (r.action !== "none") moves.push(`t=${(i + 1) * 2}s ${r.action} -> ${LADDER[r.rung].name}`);
+  });
+  console.log(`${name}: final=${LADDER[c.rung].name} moves=[${moves.join("; ") || "none"}]`);
+  return c;
+}
+
+const good = { qualityLimitationReason: "none", packetLossRatio: 0.01, framesPerSecond: 30 };
+const lossy = { qualityLimitationReason: "bandwidth", packetLossRatio: 0.15, framesPerSecond: 18 };
+
+console.log("Clarity quality lab (synthetic samples — not a real call)");
+scenario("stable 4K for 60s", Array(30).fill(good));
+scenario("congestion at t=10s, recovers at t=30s", [
+  ...Array(5).fill(good), ...Array(10).fill(lossy), ...Array(25).fill(good),
+]);
+scenario("sustained congestion for 60s", Array(30).fill(lossy));
+scenario("flapping (alternating)", Array.from({ length: 30 }, (_, i) => (i % 2 ? lossy : good)));
+
+console.log("lab: policy scenarios completed");

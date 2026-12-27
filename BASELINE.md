@@ -1,1 +1,47 @@
-IyBCYXNlbGluZSDigJQgcmVjb3JkZWQgMjAyNi0xMi0yNiBiZWZvcmUgdGhlIE1lc3NhZ2VzL2NhcHRpb25zIHVwZ3JhZGUKCi0gR2l0SHViIGRlZmF1bHQgYnJhbmNoIChtYWluKSBoZWFkOiBmNTJlMzQ1ZGZjODE3YTI4ZTk4OWY1ZjZjODdlZjY2MTBiNjQ2YTE2CiAgKCJNZXJnZSBwdWxsIHJlcXVlc3QgIzEgZnJvbSBqYXJldGh1c3NhbXkvZmVhdHVyZS9wcml2YXRlLWNhbGxzIiksIHZlcmlmaWVkCiAgdmlhIHRoZSBHaXRIdWIgY29ubmVjdG9yIG9uIDIwMjYtMTItMjYuCi0gVGhpcyB3b3JrIGRpciBpcyBhIGJ5dGUgY29weSBvZiB0aGUgYnJhbmNoIHN0YWdpbmcgdGhhdCBwcm9kdWNlZCB0aGF0CiAgY29tbWl0ICh+L3dvcmtzcGFjZS9jbGFyaXR5LXByaXZhdGUtY2FsbHMpLiBUaGUgTXVzZSBTcGFjZQogICJDbGFyaXR5IFZpZGVvIENoYXQg4oCUIFByZWFjdCBFZGl0aW9uIiBtYXRjaGVzIHRoZSBzYW1lIGJ1aWxkCiAgKGluZGV4Lmh0bWwsIDEzOSwyODYgYnl0ZXMgaW4gdGhlIGJyYW5jaCBleHBvcnQpLgotIFJvb3QgcGFja2FnZS5qc29uOiBuYW1lIGNsYXJpdHktdmlkZW8tY2hhdCwgdmVyc2lvbiAyLjAuMCwgdHlwZSBtb2R1bGUsCiAgT05FIGRlcGVuZGVuY3kgKEBuZXRsaWZ5L2Jsb2JzIF44LjEuMCkuIE5PIHRlc3QsIGJ1aWxkIG9yIGxhYiBzY3JpcHRzCiAgZXhpc3QuIFRoZXJlIGlzIE5PIHRlc3RzLyBkaXJlY3RvcnkgYW5kIE5PIG5wbSBydW4gbGFiIGluIHRoZSByZXBvIOKAlAogIHRoZSBSRUFETUUncyAicXVhbGl0eSBsYWIiIHJlZmVycyB0byBpbi1hcHAgQ2FsbCBxdWFsaXR5IGZlYXR1cmVzLgogIFRoaXMgdXBncmFkZSBBRERTIHRlc3QvYnVpbGQvbGFiIHNjcmlwdHMgcmF0aGVyIHRoYW4gcHJlc2VydmluZwogIGV4aXN0aW5nIG9uZXM7IHRoYXQgZ2FwIGlzIHJlY29yZGVkIGhlcmUsIG5vdCBwYXBlcmVkIG92ZXIuCi0gc2VydmVyL3BhY2thZ2UuanNvbjogemVyby1kZXBlbmRlbmN5IE5vZGUgV2ViU29ja2V0IHNpZ25hbGluZyBzZXJ2ZXIKICAoc3RhcnQgc2NyaXB0IG9ubHkpLgotIC5naXRsYWItY2kueW1sOiBzaW5nbGUgUGFnZXMgam9iIChjb3BpZXMgaW5kZXguaHRtbCArIFJFQURNRS5tZCkuCiAgTm8gR2l0SHViIEFjdGlvbnMgd29ya2Zsb3cgZXhpc3RzIHlldC4KLSBOZXRsaWZ5OiBuZXRsaWZ5LnRvbWwgcHVibGlzaGVzICIuIiwgYnVpbGQgY29tbWFuZCBucG0gaW5zdGFsbCwKICBmdW5jdGlvbnMgZGlyIG5ldGxpZnkvZnVuY3Rpb25zIChzaWduYWxpbmcuanMgKyB0dXJuLmpzLCBCbG9icy1iYWNrZWQpLgogIExpdmUtdmVyaWZpZWQgMjAyNi0xMi0xMiAoZnVsbCBzaWduYWxpbmcgbG9vcCB2aWEgY3VybDsgL3R1cm4gcmV0dXJucwogIHR1cm46ZmFsc2Ug4oCUIFRVUk4gZW52IHZhcnMgbm90IHNldCkuCi0gVG9vbGNoYWluIGluIHRoaXMgZW52aXJvbm1lbnQ6IG5vZGUgdjI0LjIyLjEsIG5wbSAxMC45LjQsIGcrKyAxMywKICBjbWFrZSBwcmVzZW50LiBFbXNjcmlwdGVuIChlbWNjKSBOT1QgaW5zdGFsbGVkIOKAlCB3aGlzcGVyLmNwcCBXQVNNCiAgY2Fubm90IGJlIGNvbXBpbGVkIGhlcmU7IG5hdGl2ZSBDKysgYnVpbGRzIGNhbi4KLSBJbnN0cnVjdGlvbiBmb3IgdGhpcyByb3VuZDogTk8gZGVwbG95LCBOTyBwdXNoLCBOTyBwYWlkIHNlcnZpY2VzLAogIE5PIG1pcnJvciBwdWJsaXNoaW5nLiBXb3JrIHN0YXlzIGluIHRoaXMgZGlyZWN0b3J5ICsgdGhlIE11c2UgU3BhY2UKICBwcmV2aWV3IHVudGlsIEphcmV0IGFwcHJvdmVzLgoKIyMgQ09SUkVDVElPTiAoMjAyNi0xMi0yNiwgZGlzY292ZXJlZCBkdXJpbmcgdGhlIGJyYW5jaCBwdXNoKQoKVGhlIGJhc2VsaW5lIGFib3ZlIHdhcyB0YWtlbiBmcm9tIGEgbG9jYWwgc3RhZ2luZyBjb3B5IHRoYXQgdHVybmVkIG91dCB0byBiZQpJTkNPTVBMRVRFLiBHaXRIdWIgbWFpbiBmNTJlMzQ1IGFjdHVhbGx5IGNvbnRhaW5zIGEgbW9kdWxhciBzb3VyY2UgdHJlZSB0aGUKc3RhZ2luZyBjb3B5IGxhY2tlZDogc3JjLyAoYXBwLmpzeCwgY2FsbC5tanMsIGNvbnRhY3RzLmpzeCwgY3J5cHRvLm1qcywKbWVkaWEubWpzLCBxdWFsaXR5Lm1qcywgc2V0dGluZ3MuanN4LCB1aS5qc3gsIGJlbmNobWFyay5tanMsIGFwcC5jc3MpLApzY3JpcHRzL2J1aWxkLm1qcyArIHNjcmlwdHMvbGFuZHNjYXBlLm1qcyArIHRoZSByZXBvJ3Mgb3duIHNjcmlwdHMvbGFiLm1qcwooYSBkaXN0LyBsYWIgaGFybmVzcyDigJQgYSBkaWZmZXJlbnQgZmlsZSBmcm9tIHRoaXMgYnJhbmNoJ3MgYWRhcHRhdGlvbiBsYWIsCndoaWNoIHdhcyByZW5hbWVkIHRvIHNjcmlwdHMvYWRhcHRhdGlvbi1sYWIubWpzIHRvIGF2b2lkIHRoZSBjb2xsaXNpb24pLAp0ZXN0cy9zZWN1cml0eS50ZXN0Lm1qcyArIHRlc3RzL2xhYi5odG1sICsgdGVzdHMvbGFiLmpzICsgdGVzdHMvZml4dHVyZXMuanMsCm5ldGxpZnkvZnVuY3Rpb25zL3Jvb20ubWpzICsgZXhwaXJlLXJvb21zLm1qcywgYSByb290IHBhY2thZ2UtbG9jay5qc29uLCBhbmQKYSByb290IGluZGV4Lmh0bWwgb2YgMTM5LDI4NiBieXRlcy4gU28gIm5vIHRlc3RzLCBubyBsYWIsIG5vIGxvY2tmaWxlIiB3YXMKd3JvbmcgYWJvdXQgdGhlIHJlYWwgcmVwbzsgaXQgZGVzY3JpYmVkIG9ubHkgdGhlIHN0YWdpbmcgY29weS4gVGhlIHJvdW5kcyAx4oCTMgphcHAgd29yayB3YXMgYnVpbHQgb24gdGhlIHNpbmdsZS1maWxlIGFydGlmYWN0IGxpbmVhZ2UsIG5vdCBvbiBzcmMvKi5qc3gg4oCUCnBvcnRpbmcgaXQgaW50byB0aGUgbW9kdWxhciB0cmVlIGlzIGEgc2VwYXJhdGUsIHVuZGVjaWRlZCBzdGVwLiBUaGUgYnJhbmNoCi5naXRsYWItY2kueW1sIHdhcyByZXN0b3JlZCB0byBtYWluJ3MgdmVyc2lvbiB2ZXJiYXRpbSBhZnRlciB0aGlzIGRpc2NvdmVyeTsKQ0kgYWRkaXRpb25zIGZyb20gdGhpcyBicmFuY2ggbGl2ZSBpbiBkb2NzL1RFU1RJTkcubWQgaW5zdGVhZC4K
+# Baseline — recorded 2026-12-26 before the Messages/captions upgrade
+
+- GitHub default branch (main) head: f52e345dfc817a28e989f5f6c87ef6610b646a16
+  ("Merge pull request #1 from jarethussamy/feature/private-calls"), verified
+  via the GitHub connector on 2026-12-26.
+- This work dir is a byte copy of the branch staging that produced that
+  commit (~/workspace/clarity-private-calls). The Muse Space
+  "Clarity Video Chat — Preact Edition" matches the same build
+  (index.html, 139,286 bytes in the branch export).
+- Root package.json: name clarity-video-chat, version 2.0.0, type module,
+  ONE dependency (@netlify/blobs ^8.1.0). NO test, build or lab scripts
+  exist. There is NO tests/ directory and NO npm run lab in the repo —
+  the README's "quality lab" refers to in-app Call quality features.
+  This upgrade ADDS test/build/lab scripts rather than preserving
+  existing ones; that gap is recorded here, not papered over.
+- server/package.json: zero-dependency Node WebSocket signaling server
+  (start script only).
+- .gitlab-ci.yml: single Pages job (copies index.html + README.md).
+  No GitHub Actions workflow exists yet.
+- Netlify: netlify.toml publishes ".", build command npm install,
+  functions dir netlify/functions (signaling.js + turn.js, Blobs-backed).
+  Live-verified 2026-12-12 (full signaling loop via curl; /turn returns
+  turn:false — TURN env vars not set).
+- Toolchain in this environment: node v24.22.1, npm 10.9.4, g++ 13,
+  cmake present. Emscripten (emcc) NOT installed — whisper.cpp WASM
+  cannot be compiled here; native C++ builds can.
+- Instruction for this round: NO deploy, NO push, NO paid services,
+  NO mirror publishing. Work stays in this directory + the Muse Space
+  preview until Jaret approves.
+
+## CORRECTION (2026-12-26, discovered during the branch push)
+
+The baseline above was taken from a local staging copy that turned out to be
+INCOMPLETE. GitHub main f52e345 actually contains a modular source tree the
+staging copy lacked: src/ (app.jsx, call.mjs, contacts.jsx, crypto.mjs,
+media.mjs, quality.mjs, settings.jsx, ui.jsx, benchmark.mjs, app.css),
+scripts/build.mjs + scripts/landscape.mjs + the repo's own scripts/lab.mjs
+(a dist/ lab harness — a different file from this branch's adaptation lab,
+which was renamed to scripts/adaptation-lab.mjs to avoid the collision),
+tests/security.test.mjs + tests/lab.html + tests/lab.js + tests/fixtures.js,
+netlify/functions/room.mjs + expire-rooms.mjs, a root package-lock.json, and
+a root index.html of 139,286 bytes. So "no tests, no lab, no lockfile" was
+wrong about the real repo; it described only the staging copy. The rounds 1–2
+app work was built on the single-file artifact lineage, not on src/*.jsx —
+porting it into the modular tree is a separate, undecided step. The branch
+.gitlab-ci.yml was restored to main's version verbatim after this discovery;
+CI additions from this branch live in docs/TESTING.md instead.

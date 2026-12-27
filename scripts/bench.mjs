@@ -1,1 +1,17 @@
-Ly8gTG9jYWwgc2VhcmNoIGJlbmNobWFyazogNSwwMDAgc3ludGhldGljIGNvbnRhY3RzLCBuYW1lICsgZGlnaXQgc2VhcmNoLgovLyBUYXJnZXQgZnJvbSBzcGVjOiA8IDEwMCBtcyBwZXIgcXVlcnkgb24gdGhpcyBtYWNoaW5lIGNsYXNzLgppbXBvcnQgeyBkaWdpdHNPZiB9IGZyb20gIi4uL3NyYy9waG9uZS9waG9uZS5tanMiOwpjb25zdCBOID0gNTAwMDsKY29uc3QgY29udGFjdHMgPSBBcnJheS5mcm9tKHtsZW5ndGg6IE59LCAoXywgaSkgPT4gKHsKICBpZDogYGMke2l9YCwgbmFtZTogYFBlcnNvbiAke2l9IFRlc3Rpbmd0b25gLAogIHBob25lOiBgKzE0MzQ1NTUke1N0cmluZygxMDAwICsgaSkuc2xpY2UoLTQpfWAsCn0pKTsKY29uc3QgaWR4ID0gY29udGFjdHMubWFwKGMgPT4gKHsgYywgbmFtZTogYy5uYW1lLnRvTG93ZXJDYXNlKCksIGRpZ2l0czogZGlnaXRzT2YoYy5waG9uZSkgfSkpOwpmdW5jdGlvbiBzZWFyY2gocSkgewogIGNvbnN0IHFsID0gcS50b0xvd2VyQ2FzZSgpLCBxZCA9IGRpZ2l0c09mKHEpOwogIHJldHVybiBpZHguZmlsdGVyKGUgPT4gZS5uYW1lLmluY2x1ZGVzKHFsKSB8fCAocWQubGVuZ3RoID49IDMgJiYgZS5kaWdpdHMuaW5jbHVkZXMocWQpKSk7Cn0KZm9yIChjb25zdCBxIG9mIFsiUGVyc29uIDQ5OTkiLCAiNTU1MDE5OSIsICJUZXN0aW5ndG9uIl0pIHsKICBjb25zdCB0MCA9IHBlcmZvcm1hbmNlLm5vdygpOyBjb25zdCByID0gc2VhcmNoKHEpOyBjb25zdCBkdCA9IHBlcmZvcm1hbmNlLm5vdygpIC0gdDA7CiAgY29uc29sZS5sb2coYHNlYXJjaCAiJHtxfSI6ICR7ci5sZW5ndGh9IGhpdChzKSBpbiAke2R0LnRvRml4ZWQoMil9IG1zYCk7Cn0K
+// Local search benchmark: 5,000 synthetic contacts, name + digit search.
+// Target from spec: < 100 ms per query on this machine class.
+import { digitsOf } from "../src/phone/phone.mjs";
+const N = 5000;
+const contacts = Array.from({length: N}, (_, i) => ({
+  id: `c${i}`, name: `Person ${i} Testington`,
+  phone: `+1434555${String(1000 + i).slice(-4)}`,
+}));
+const idx = contacts.map(c => ({ c, name: c.name.toLowerCase(), digits: digitsOf(c.phone) }));
+function search(q) {
+  const ql = q.toLowerCase(), qd = digitsOf(q);
+  return idx.filter(e => e.name.includes(ql) || (qd.length >= 3 && e.digits.includes(qd)));
+}
+for (const q of ["Person 4999", "5550199", "Testington"]) {
+  const t0 = performance.now(); const r = search(q); const dt = performance.now() - t0;
+  console.log(`search "${q}": ${r.length} hit(s) in ${dt.toFixed(2)} ms`);
+}

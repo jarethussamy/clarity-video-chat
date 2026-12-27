@@ -1,1 +1,124 @@
-LyoqCiAqIENsYXJpdHkg4oCUIE1hdHJpeCBzYXZlZC1tZXNzYWdlcyBjbGllbnQgKHJlcG8gbW9kdWxlLCBOT1QgYnVuZGxlZCBpbnRvIHRoZQogKiBzaW5nbGUtZmlsZSB3ZWIgYXBwIGJ5IGRlZmF1bHQpLgogKgogKiBXcmFwcyBtYXRyaXgtanMtc2RrIHdpdGggaXRzIFJ1c3QgY3J5cHRvIGJhY2tlbmQgKHZpYSB0aGUgU0RLJ3Mgc3VwcG9ydGVkCiAqIE9sbU1hY2hpbmUgcGF0aCkgZm9yIE9QVElPTkFMIHN5bmNlZCwgZW5kLXRvLWVuZC1lbmNyeXB0ZWQgc2F2ZWQgbWVzc2FnZXMuCiAqIERlc2lnbiBydWxlcyBmcm9tIHRoZSBwcm9kdWN0IHNwZWM6CiAqICAgLSBMYXp5LWxvYWRlZDogdGhlIGFwcCBpbXBvcnRzIHRoaXMgbW9kdWxlIG9ubHkgd2hlbiBhIGhvbWVzZXJ2ZXIgaXMKICogICAgIGNvbmZpZ3VyZWQgKFZJVEVfTUFUUklYX0hPTUVTRVJWRVIpIGFuZCB0aGUgdXNlciBvcGVucyBTYXZlZCBtZXNzYWdlcy4KICogICAtIEVuY3J5cHRlZCBwcml2YXRlIHJvb21zIGZyb20gY3JlYXRpb247IG5vIHBsYWludGV4dCBmYWxsYmFjaywgbm8KICogICAgIHB1YmxpYy1yb29tIGRpcmVjdG9yeSwgbm8gaGFyZGNvZGVkIGNyZWRlbnRpYWxzLgogKiAgIC0gT25lIGNsaWVudCBvd25zIGEgY3J5cHRvIHN0b3JlIGF0IGEgdGltZTogYSBXZWIgTG9jayAoImNsYXJpdHktbWF0cml4IikKICogICAgIHBsdXMgYSBsb2NhbFN0b3JhZ2UgbGVhc2UgcHJldmVudHMgdHdvIHRhYnMgZG91YmxlLW93bmluZyB0aGUgc3RvcmUuCiAqICAgLSBTZXNzaW9uIHJlc3RvcmF0aW9uIGZyb20gYSBzdG9yZWQgYWNjZXNzIHRva2VuICsgZGV2aWNlIGlkOyBzZWN1cmUKICogICAgIGtleSBiYWNrdXAgKFNTU1MpIGlzIHJlcXVpcmVkIGJlZm9yZSB0aGUgVUkgbWF5IGNhbGwgYSB0aHJlYWQKICogICAgICJiYWNrZWQgdXAiOyBkZXZpY2UgcmV2b2NhdGlvbiBnb2VzIHRocm91Z2ggdGhlIFNESydzIGF1dGggZmxvd3MuCiAqICAgLSBDb250YWN0IGJhY2t1cHMgc3RheSBzZXBhcmF0ZSBmcm9tIGNoYXQga2V5cy9oaXN0b3J5IChkaWZmZXJlbnQKICogICAgIHN0b3JhZ2UsIGRpZmZlcmVudCBleHBvcnQgZm9ybWF0IOKAlCBzZWUgZG9jcy9NRVNTQUdJTkcubWQpLgogKgogKiBTdGF0dXM6IHdyaXR0ZW4gYWdhaW5zdCBtYXRyaXgtanMtc2RrJ3MgZG9jdW1lbnRlZCBBUEkuIEl0IGhhcyBOT1QgYmVlbgogKiBydW4gYWdhaW5zdCBhIGxpdmUgaG9tZXNlcnZlciBpbiB0aGlzIGVudmlyb25tZW50IChub25lIGlzIGNvbmZpZ3VyZWQpOwogKiBkb2NzL01FU1NBR0lORy5tZCBsaXN0cyB0aGUgcHJvZHVjdGlvbiBwcmVyZXF1aXNpdGVzIGFuZCB0aGUgdHdvLWFjY291bnQKICogYWNjZXB0YW5jZSB0ZXN0IHRoYXQgbXVzdCBwYXNzIGJlZm9yZSB0aGlzIGlzIG9mZmVyZWQgdG8gdXNlcnMuCiAqLwoKY29uc3QgTEVBU0VfS0VZID0gImNsYXJpdHktbWF0cml4LXN0b3JlLWxlYXNlIjsKY29uc3QgU0VTU0lPTl9LRVkgPSAiY2xhcml0eS1tYXRyaXgtc2Vzc2lvbiI7CgpleHBvcnQgZnVuY3Rpb24gaXNDb25maWd1cmVkKGVudiA9IHt9KSB7CiAgcmV0dXJuIEJvb2xlYW4oZW52LlZJVEVfTUFUUklYX0hPTUVTRVJWRVIpOwp9Cgphc3luYyBmdW5jdGlvbiBhY3F1aXJlU3RvcmVMZWFzZSgpIHsKICBpZiAobmF2aWdhdG9yLmxvY2tzPy5yZXF1ZXN0KSB7CiAgICAvLyBIZWxkIGZvciB0aGUgY2xpZW50J3MgbGlmZXRpbWU7IHJlbGVhc2VkIGF1dG9tYXRpY2FsbHkgb24gdGFiIGNsb3NlLgogICAgcmV0dXJuIG5hdmlnYXRvci5sb2Nrcy5yZXF1ZXN0KCJjbGFyaXR5LW1hdHJpeCIsICgpID0+IG5ldyBQcm9taXNlKCgpID0+IHt9KSk7CiAgfQogIGNvbnN0IG5vdyA9IERhdGUubm93KCk7CiAgY29uc3QgbGVhc2UgPSBKU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKExFQVNFX0tFWSkgfHwgIm51bGwiKTsKICBpZiAobGVhc2UgJiYgbGVhc2UudW50aWwgPiBub3cpIHRocm93IG5ldyBFcnJvcigiQW5vdGhlciB0YWIgb3ducyB0aGUgbWVzc2FnZSBzdG9yZS4iKTsKICBsb2NhbFN0b3JhZ2Uuc2V0SXRlbShMRUFTRV9LRVksIEpTT04uc3RyaW5naWZ5KHsgdW50aWw6IG5vdyArIDMwXzAwMCB9KSk7CiAgcmV0dXJuIHNldEludGVydmFsKCgpID0+IHsKICAgIGxvY2FsU3RvcmFnZS5zZXRJdGVtKExFQVNFX0tFWSwgSlNPTi5zdHJpbmdpZnkoeyB1bnRpbDogRGF0ZS5ub3coKSArIDMwXzAwMCB9KSk7CiAgfSwgMTBfMDAwKTsKfQoKLyoqCiAqIENyZWF0ZSArIHN0YXJ0IGEgY2xpZW50LiBgc2RrYCBpcyB0aGUgZHluYW1pY2FsbHkgaW1wb3J0ZWQgbWF0cml4LWpzLXNkawogKiBtb2R1bGUgKGtlcHQgaW5qZWN0YWJsZSBzbyB0aGlzIGZpbGUgaGFzIG5vIGJ1aWxkLXRpbWUgZGVwZW5kZW5jeSkuCiAqIGBjcnlwdG9DYWxsYmFja3NgIG11c3Qgc3VwcGx5IFNTU1Mga2V5IGFjY2VzcyBmcm9tIHRoZSB1c2VyJ3MgcmVjb3ZlcnkKICoga2V5L3Bhc3NwaHJhc2Ug4oCUIG5ldmVyIGZyb20gYW55dGhpbmcgc3RvcmVkIGluIHRoaXMgYXBwLgogKi8KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGNyZWF0ZU1hdHJpeENsaWVudCh7IHNkaywgaG9tZXNlcnZlciwgc2Vzc2lvbiwgY3J5cHRvQ2FsbGJhY2tzIH0pIHsKICBhd2FpdCBhY3F1aXJlU3RvcmVMZWFzZSgpOwogIGNvbnN0IHNhdmVkID0gc2Vzc2lvbiB8fCBKU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKFNFU1NJT05fS0VZKSB8fCAibnVsbCIpOwogIGNvbnN0IGNsaWVudCA9IHNkay5jcmVhdGVDbGllbnQoewogICAgYmFzZVVybDogaG9tZXNlcnZlciwKICAgIGFjY2Vzc1Rva2VuOiBzYXZlZD8uYWNjZXNzVG9rZW4sCiAgICB1c2VySWQ6IHNhdmVkPy51c2VySWQsCiAgICBkZXZpY2VJZDogc2F2ZWQ/LmRldmljZUlkLAogICAgc3RvcmU6IG5ldyBzZGsuSW5kZXhlZERCU3RvcmUoeyBpbmRleGVkREI6IHdpbmRvdy5pbmRleGVkREIsIGxvY2FsU3RvcmFnZTogd2luZG93LmxvY2FsU3RvcmFnZSB9KSwKICAgIGNyeXB0b0NhbGxiYWNrcywKICB9KTsKICAvLyBSdXN0IGNyeXB0byBiYWNrZW5kICh0aGUgU0RLJ3Mgc3VwcG9ydGVkIHBhdGgpLgogIGF3YWl0IGNsaWVudC5pbml0UnVzdENyeXB0byh7IHVzZUluZGV4ZWREQjogdHJ1ZSB9KTsKICByZXR1cm4gY2xpZW50Owp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gbG9naW5XaXRoUGFzc3dvcmQoeyBzZGssIGhvbWVzZXJ2ZXIsIHVzZXJJZCwgcGFzc3dvcmQgfSkgewogIGNvbnN0IHRtcCA9IHNkay5jcmVhdGVDbGllbnQoeyBiYXNlVXJsOiBob21lc2VydmVyIH0pOwogIGNvbnN0IHJlcyA9IGF3YWl0IHRtcC5sb2dpbigibS5sb2dpbi5wYXNzd29yZCIsIHsKICAgIGlkZW50aWZpZXI6IHsgdHlwZTogIm0uaWQudXNlciIsIHVzZXI6IHVzZXJJZCB9LAogICAgcGFzc3dvcmQsCiAgICBpbml0aWFsX2RldmljZV9kaXNwbGF5X25hbWU6ICJDbGFyaXR5IFdlYiIsCiAgfSk7CiAgbG9jYWxTdG9yYWdlLnNldEl0ZW0oU0VTU0lPTl9LRVksIEpTT04uc3RyaW5naWZ5KHsKICAgIGFjY2Vzc1Rva2VuOiByZXMuYWNjZXNzX3Rva2VuLCB1c2VySWQ6IHJlcy51c2VyX2lkLCBkZXZpY2VJZDogcmVzLmRldmljZV9pZCwKICB9KSk7CiAgcmV0dXJuIHJlczsKfQoKLyoqIENyZWF0ZSBhIHByaXZhdGUsIGVuZC10by1lbmQtZW5jcnlwdGVkIDE6MSByb29tIGZyb20gdGhlIHN0YXJ0LiAqLwpleHBvcnQgYXN5bmMgZnVuY3Rpb24gY3JlYXRlRW5jcnlwdGVkRGlyZWN0Um9vbShjbGllbnQsIHBlZXJVc2VySWQpIHsKICBjb25zdCB7IHJvb21faWQgfSA9IGF3YWl0IGNsaWVudC5jcmVhdGVSb29tKHsKICAgIHByZXNldDogInByaXZhdGVfY2hhdCIsCiAgICBpbnZpdGU6IFtwZWVyVXNlcklkXSwKICAgIGlzX2RpcmVjdDogdHJ1ZSwKICAgIGluaXRpYWxfc3RhdGU6IFsKICAgICAgewogICAgICAgIHR5cGU6ICJtLnJvb20uZW5jcnlwdGlvbiIsCiAgICAgICAgc3RhdGVfa2V5OiAiIiwKICAgICAgICBjb250ZW50OiB7IGFsZ29yaXRobTogIm0ubWVnb2xtLnYxLmFlcy1zaGEyIiB9LAogICAgICB9LAogICAgXSwKICB9KTsKICByZXR1cm4gcm9vbV9pZDsKfQoKLyoqCiAqIFNlbmQgYSB0ZXh0IG1lc3NhZ2UuIFJldHVybnMgYm90aCBpZHMgc28gdGhlIFVJIGNhbiByZWNvbmNpbGUgdGhlIGxvY2FsCiAqIHF1ZXVlZCBlbnRyeSAodHJhbnNhY3Rpb24gaWQpIHdpdGggdGhlIHNlcnZlciBldmVudCBpZCBvbmNlIGtub3duLgogKi8KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHNlbmRUZXh0KGNsaWVudCwgcm9vbUlkLCBib2R5LCB0eG5JZCA9IGBjbGFyaXR5LSR7RGF0ZS5ub3coKX0tJHtNYXRoLnJhbmRvbSgpLnRvU3RyaW5nKDM2KS5zbGljZSgyKX1gKSB7CiAgY29uc3QgcmVzID0gYXdhaXQgY2xpZW50LnNlbmRNZXNzYWdlKHJvb21JZCwgeyBtc2d0eXBlOiAibS50ZXh0IiwgYm9keSB9LCB0eG5JZCk7CiAgcmV0dXJuIHsgdHhuSWQsIGV2ZW50SWQ6IHJlcy5ldmVudF9pZCB9Owp9CgovKiogVHJ1ZSBvbmx5IHdoZW4gY3Jvc3Mtc2lnbmluZyArIHNlY3VyZSBiYWNrdXAgYXJlIGFjdHVhbGx5IHNldCB1cC4gKi8KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGVuY3J5cHRpb25IZWFsdGgoY2xpZW50KSB7CiAgY29uc3QgY3J5cHRvID0gY2xpZW50LmdldENyeXB0bygpOwogIGlmICghY3J5cHRvKSByZXR1cm4geyByZWFkeTogZmFsc2UsIHJlYXNvbjogImNyeXB0by1ub3QtaW5pdGlhbGlzZWQiIH07CiAgY29uc3QgYmFja3VwID0gYXdhaXQgY3J5cHRvLmdldEFjdGl2ZVNlc3Npb25CYWNrdXBWZXJzaW9uKCkuY2F0Y2goKCkgPT4gbnVsbCk7CiAgY29uc3QgY3Jvc3NTaWduaW5nID0gYXdhaXQgY3J5cHRvLmdldENyb3NzU2lnbmluZ1N0YXR1cygpLmNhdGNoKCgpID0+IG51bGwpOwogIHJldHVybiB7CiAgICByZWFkeTogQm9vbGVhbihiYWNrdXApLAogICAgYmFja3VwVmVyc2lvbjogYmFja3VwLAogICAgY3Jvc3NTaWduaW5nUmVhZHk6IEJvb2xlYW4oY3Jvc3NTaWduaW5nPy5wdWJsaWNLZXlzT25EZXZpY2UpLAogIH07Cn0KCmV4cG9ydCBmdW5jdGlvbiBjbGVhclNlc3Npb24oKSB7CiAgbG9jYWxTdG9yYWdlLnJlbW92ZUl0ZW0oU0VTU0lPTl9LRVkpOwogIGxvY2FsU3RvcmFnZS5yZW1vdmVJdGVtKExFQVNFX0tFWSk7Cn0K
+/**
+ * Clarity — Matrix saved-messages client (repo module, NOT bundled into the
+ * single-file web app by default).
+ *
+ * Wraps matrix-js-sdk with its Rust crypto backend (via the SDK's supported
+ * OlmMachine path) for OPTIONAL synced, end-to-end-encrypted saved messages.
+ * Design rules from the product spec:
+ *   - Lazy-loaded: the app imports this module only when a homeserver is
+ *     configured (VITE_MATRIX_HOMESERVER) and the user opens Saved messages.
+ *   - Encrypted private rooms from creation; no plaintext fallback, no
+ *     public-room directory, no hardcoded credentials.
+ *   - One client owns a crypto store at a time: a Web Lock ("clarity-matrix")
+ *     plus a localStorage lease prevents two tabs double-owning the store.
+ *   - Session restoration from a stored access token + device id; secure
+ *     key backup (SSSS) is required before the UI may call a thread
+ *     "backed up"; device revocation goes through the SDK's auth flows.
+ *   - Contact backups stay separate from chat keys/history (different
+ *     storage, different export format — see docs/MESSAGING.md).
+ *
+ * Status: written against matrix-js-sdk's documented API. It has NOT been
+ * run against a live homeserver in this environment (none is configured);
+ * docs/MESSAGING.md lists the production prerequisites and the two-account
+ * acceptance test that must pass before this is offered to users.
+ */
+
+const LEASE_KEY = "clarity-matrix-store-lease";
+const SESSION_KEY = "clarity-matrix-session";
+
+export function isConfigured(env = {}) {
+  return Boolean(env.VITE_MATRIX_HOMESERVER);
+}
+
+async function acquireStoreLease() {
+  if (navigator.locks?.request) {
+    // Held for the client's lifetime; released automatically on tab close.
+    return navigator.locks.request("clarity-matrix", () => new Promise(() => {}));
+  }
+  const now = Date.now();
+  const lease = JSON.parse(localStorage.getItem(LEASE_KEY) || "null");
+  if (lease && lease.until > now) throw new Error("Another tab owns the message store.");
+  localStorage.setItem(LEASE_KEY, JSON.stringify({ until: now + 30_000 }));
+  return setInterval(() => {
+    localStorage.setItem(LEASE_KEY, JSON.stringify({ until: Date.now() + 30_000 }));
+  }, 10_000);
+}
+
+/**
+ * Create + start a client. `sdk` is the dynamically imported matrix-js-sdk
+ * module (kept injectable so this file has no build-time dependency).
+ * `cryptoCallbacks` must supply SSSS key access from the user's recovery
+ * key/passphrase — never from anything stored in this app.
+ */
+export async function createMatrixClient({ sdk, homeserver, session, cryptoCallbacks }) {
+  await acquireStoreLease();
+  const saved = session || JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  const client = sdk.createClient({
+    baseUrl: homeserver,
+    accessToken: saved?.accessToken,
+    userId: saved?.userId,
+    deviceId: saved?.deviceId,
+    store: new sdk.IndexedDBStore({ indexedDB: window.indexedDB, localStorage: window.localStorage }),
+    cryptoCallbacks,
+  });
+  // Rust crypto backend (the SDK's supported path).
+  await client.initRustCrypto({ useIndexedDB: true });
+  return client;
+}
+
+export async function loginWithPassword({ sdk, homeserver, userId, password }) {
+  const tmp = sdk.createClient({ baseUrl: homeserver });
+  const res = await tmp.login("m.login.password", {
+    identifier: { type: "m.id.user", user: userId },
+    password,
+    initial_device_display_name: "Clarity Web",
+  });
+  localStorage.setItem(SESSION_KEY, JSON.stringify({
+    accessToken: res.access_token, userId: res.user_id, deviceId: res.device_id,
+  }));
+  return res;
+}
+
+/** Create a private, end-to-end-encrypted 1:1 room from the start. */
+export async function createEncryptedDirectRoom(client, peerUserId) {
+  const { room_id } = await client.createRoom({
+    preset: "private_chat",
+    invite: [peerUserId],
+    is_direct: true,
+    initial_state: [
+      {
+        type: "m.room.encryption",
+        state_key: "",
+        content: { algorithm: "m.megolm.v1.aes-sha2" },
+      },
+    ],
+  });
+  return room_id;
+}
+
+/**
+ * Send a text message. Returns both ids so the UI can reconcile the local
+ * queued entry (transaction id) with the server event id once known.
+ */
+export async function sendText(client, roomId, body, txnId = `clarity-${Date.now()}-${Math.random().toString(36).slice(2)}`) {
+  const res = await client.sendMessage(roomId, { msgtype: "m.text", body }, txnId);
+  return { txnId, eventId: res.event_id };
+}
+
+/** True only when cross-signing + secure backup are actually set up. */
+export async function encryptionHealth(client) {
+  const crypto = client.getCrypto();
+  if (!crypto) return { ready: false, reason: "crypto-not-initialised" };
+  const backup = await crypto.getActiveSessionBackupVersion().catch(() => null);
+  const crossSigning = await crypto.getCrossSigningStatus().catch(() => null);
+  return {
+    ready: Boolean(backup),
+    backupVersion: backup,
+    crossSigningReady: Boolean(crossSigning?.publicKeysOnDevice),
+  };
+}
+
+export function clearSession() {
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(LEASE_KEY);
+}

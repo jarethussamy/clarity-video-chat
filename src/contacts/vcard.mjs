@@ -1,1 +1,143 @@
-Ly8gQ2xhcml0eSB2Q2FyZCAoLnZjZikgaW1wb3J0IHBhcnNlciDigJQgbG9jYWwgb25seSwgbm8gZXh0ZXJuYWwgZmV0Y2hlcy4KLy8KLy8gRGVsaWJlcmF0ZWx5IG5hcnJvdyAocHJvZHVjdCBzcGVjIHNlY3Rpb24gMik6Ci8vICAgLSBSZWFkcyBPTkxZIEZOL04gKG5hbWUpIGFuZCBURUwgKG51bWJlcnMsIHdpdGggVFlQRSBoaW50cykuCi8vICAgLSBJZ25vcmVzIFBIT1RPLCBVUkwsIE5PVEUsIEFEUiwgRU1BSUwgYW5kIGV2ZXJ5dGhpbmcgZWxzZSDigJQgdGhvc2UKLy8gICAgIGZpZWxkcyBuZXZlciBlbnRlciB0aGUgcGFyc2VkIG91dHB1dCBhdCBhbGwuCi8vICAgLSBIYW5kbGVzIGZvbGRlZCBsaW5lcywgcXVvdGVkLXByaW50YWJsZSBuYW1lcywgVW5pY29kZSwgbXVsdGlwbGUgVEVMcy4KLy8gICAtIExpbWl0czogZmlsZSBzaXplIGFuZCByZWNvcmQgY291bnQgYXJlIGVuZm9yY2VkIGJ5IHRoZSBDQUxMRVIgdXNpbmcKLy8gICAgIHRoZSBleHBvcnRlZCBjb25zdGFudHM7IHBlci1yZWNvcmQgZXJyb3JzIGFyZSBjb2xsZWN0ZWQsIG5vdCBmYXRhbC4KCmV4cG9ydCBjb25zdCBNQVhfVkNGX0JZVEVTID0gMiAqIDEwMjQgKiAxMDI0OwpleHBvcnQgY29uc3QgTUFYX1ZDRl9SRUNPUkRTID0gMTAwMDsKCmZ1bmN0aW9uIHVuZm9sZCh0ZXh0KSB7CiAgLy8gUkZDIDYzNTAgZm9sZGluZzogQ1JMRiAob3IgTEYpIGZvbGxvd2VkIGJ5IGEgc3BhY2UvdGFiIGNvbnRpbnVlcyB0aGUgbGluZS4KICByZXR1cm4gU3RyaW5nKHRleHQpLnJlcGxhY2UoL1xyXG5bIFx0XS9nLCAiIikucmVwbGFjZSgvXG5bIFx0XS9nLCAiIik7Cn0KCmZ1bmN0aW9uIGRlY29kZVFQKHZhbHVlKSB7CiAgdHJ5IHsKICAgIGNvbnN0IGJ5dGVzID0gW107CiAgICBjb25zdCBzID0gU3RyaW5nKHZhbHVlKS5yZXBsYWNlKC89XHI/XG4vZywgIiIpOwogICAgZm9yIChsZXQgaSA9IDA7IGkgPCBzLmxlbmd0aDsgaSsrKSB7CiAgICAgIGlmIChzW2ldID09PSAiPSIgJiYgL15bMC05QS1GYS1mXXsyfSQvLnRlc3Qocy5zbGljZShpICsgMSwgaSArIDMpKSkgewogICAgICAgIGJ5dGVzLnB1c2gocGFyc2VJbnQocy5zbGljZShpICsgMSwgaSArIDMpLCAxNikpOwogICAgICAgIGkgKz0gMjsKICAgICAgfSBlbHNlIHsKICAgICAgICBieXRlcy5wdXNoKHMuY2hhckNvZGVBdChpKSAmIDB4ZmYpOwogICAgICB9CiAgICB9CiAgICByZXR1cm4gbmV3IFRleHREZWNvZGVyKCJ1dGYtOCIpLmRlY29kZShuZXcgVWludDhBcnJheShieXRlcykpOwogIH0gY2F0Y2ggewogICAgcmV0dXJuIFN0cmluZyh2YWx1ZSk7CiAgfQp9CgpmdW5jdGlvbiB1bmVzY2FwZVZhbHVlKHYpIHsKICByZXR1cm4gU3RyaW5nKHYpLnJlcGxhY2UoL1xcbi9naSwgIiAiKS5yZXBsYWNlKC9cXCwvZywgIiwiKS5yZXBsYWNlKC9cXDsvZywgIjsiKS5yZXBsYWNlKC9cXFxcL2csICJcXCIpLnRyaW0oKTsKfQoKZnVuY3Rpb24gdGVsTGFiZWwocGFyYW1zKSB7CiAgY29uc3QgcCA9IHBhcmFtcy50b1VwcGVyQ2FzZSgpOwogIGlmIChwLmluY2x1ZGVzKCJDRUxMIikgfHwgcC5pbmNsdWRlcygiTU9CSUxFIikpIHJldHVybiAibW9iaWxlIjsKICBpZiAocC5pbmNsdWRlcygiV09SSyIpKSByZXR1cm4gIndvcmsiOwogIGlmIChwLmluY2x1ZGVzKCJIT01FIikpIHJldHVybiAiaG9tZSI7CiAgcmV0dXJuICJvdGhlciI7Cn0KCi8qKgogKiBQYXJzZSB2Q2FyZCB0ZXh0IGludG8gY2FuZGlkYXRlIHJlY29yZHM6CiAqICAgW3sgbmFtZTogc3RyaW5nfG51bGwsIG51bWJlcnM6IFt7IHJhdywgbGFiZWwgfV0sIGVycm9yPzogc3RyaW5nIH1dCiAqIE9ubHkgbmFtZSArIG51bWJlcnMgYXJlIHJldHVybmVkIOKAlCBub3RoaW5nIGVsc2Ugc3Vydml2ZXMgcGFyc2luZy4KICovCmV4cG9ydCBmdW5jdGlvbiBwYXJzZVZDYXJkKHRleHQpIHsKICBpZiAodHlwZW9mIHRleHQgIT09ICJzdHJpbmciKSByZXR1cm4geyByZWNvcmRzOiBbXSwgZXJyb3JzOiBbIm5vdCB0ZXh0Il0gfTsKICBjb25zdCBsaW5lcyA9IHVuZm9sZCh0ZXh0KS5zcGxpdCgvXHI/XG4vKTsKICBjb25zdCByZWNvcmRzID0gW107CiAgY29uc3QgZXJyb3JzID0gW107CiAgbGV0IGN1cnJlbnQgPSBudWxsOwoKICBmb3IgKGNvbnN0IGxpbmUgb2YgbGluZXMpIHsKICAgIGNvbnN0IHRyaW1tZWQgPSBsaW5lLnRyaW0oKTsKICAgIGlmICgvXkJFR0lOOlZDQVJEJC9pLnRlc3QodHJpbW1lZCkpIHsKICAgICAgY3VycmVudCA9IHsgbmFtZTogbnVsbCwgbnVtYmVyczogW10gfTsKICAgICAgY29udGludWU7CiAgICB9CiAgICBpZiAoL15FTkQ6VkNBUkQkL2kudGVzdCh0cmltbWVkKSkgewogICAgICBpZiAoY3VycmVudCkgewogICAgICAgIGlmIChyZWNvcmRzLmxlbmd0aCA+PSBNQVhfVkNGX1JFQ09SRFMpIHsKICAgICAgICAgIGVycm9ycy5wdXNoKGByZWNvcmQgbGltaXQgKCR7TUFYX1ZDRl9SRUNPUkRTfSkgcmVhY2hlZCDigJQgcmVtYWluaW5nIHJlY29yZHMgaWdub3JlZGApOwogICAgICAgICAgY3VycmVudCA9IG51bGw7CiAgICAgICAgICBicmVhazsKICAgICAgICB9CiAgICAgICAgcmVjb3Jkcy5wdXNoKGN1cnJlbnQpOwogICAgICB9CiAgICAgIGN1cnJlbnQgPSBudWxsOwogICAgICBjb250aW51ZTsKICAgIH0KICAgIGlmICghY3VycmVudCkgY29udGludWU7CiAgICBjb25zdCBjb2xvbiA9IGxpbmUuaW5kZXhPZigiOiIpOwogICAgaWYgKGNvbG9uIDwgMCkgY29udGludWU7CiAgICBjb25zdCBoZWFkID0gbGluZS5zbGljZSgwLCBjb2xvbik7CiAgICBjb25zdCB2YWx1ZSA9IGxpbmUuc2xpY2UoY29sb24gKyAxKTsKICAgIGNvbnN0IFtyYXdQcm9wLCAuLi5wYXJhbVBhcnRzXSA9IGhlYWQuc3BsaXQoIjsiKTsKICAgIGNvbnN0IHByb3AgPSByYXdQcm9wLmluY2x1ZGVzKCIuIikgPyByYXdQcm9wLnNwbGl0KCIuIikucG9wKCkgOiByYXdQcm9wOwogICAgY29uc3QgcGFyYW1zID0gcGFyYW1QYXJ0cy5qb2luKCI7Iik7CgogICAgdHJ5IHsKICAgICAgaWYgKHByb3AudG9VcHBlckNhc2UoKSA9PT0gIkZOIikgewogICAgICAgIGN1cnJlbnQubmFtZSA9IC9RVU9URUQtUFJJTlRBQkxFL2kudGVzdChwYXJhbXMpCiAgICAgICAgICA/IHVuZXNjYXBlVmFsdWUoZGVjb2RlUVAodmFsdWUpKQogICAgICAgICAgOiB1bmVzY2FwZVZhbHVlKHZhbHVlKTsKICAgICAgfSBlbHNlIGlmIChwcm9wLnRvVXBwZXJDYXNlKCkgPT09ICJOIiAmJiAhY3VycmVudC5uYW1lKSB7CiAgICAgICAgLy8gTjogRmFtaWx5O0dpdmVuO0FkZGl0aW9uYWw7UHJlZml4O1N1ZmZpeAogICAgICAgIGNvbnN0IHBhcnRzID0gdmFsdWUuc3BsaXQoIjsiKS5tYXAodW5lc2NhcGVWYWx1ZSkuZmlsdGVyKEJvb2xlYW4pOwogICAgICAgIGNvbnN0IFtmYW1pbHksIGdpdmVuLCBhZGRpdGlvbmFsXSA9IHZhbHVlLnNwbGl0KCI7IikubWFwKHVuZXNjYXBlVmFsdWUpOwogICAgICAgIGNvbnN0IGpvaW5lZCA9IFtnaXZlbiwgYWRkaXRpb25hbCwgZmFtaWx5XS5maWx0ZXIoQm9vbGVhbikuam9pbigiICIpOwogICAgICAgIGN1cnJlbnQubmFtZSA9IGpvaW5lZCB8fCBwYXJ0cy5qb2luKCIgIikgfHwgbnVsbDsKICAgICAgfSBlbHNlIGlmIChwcm9wLnRvVXBwZXJDYXNlKCkgPT09ICJURUwiKSB7CiAgICAgICAgY29uc3QgcmF3ID0gdmFsdWUucmVwbGFjZSgvXnRlbDovaSwgIiIpLnRyaW0oKTsKICAgICAgICBpZiAocmF3KSBjdXJyZW50Lm51bWJlcnMucHVzaCh7IHJhdywgbGFiZWw6IHRlbExhYmVsKHBhcmFtcykgfSk7CiAgICAgIH0KICAgICAgLy8gRXZlcnl0aGluZyBlbHNlIChQSE9UTywgVVJMLCBOT1RFLCBBRFIsIEVNQUlMLCAuLi4pIGlzIGlnbm9yZWQKICAgICAgLy8gYnkgZGVzaWduIGFuZCBuZXZlciBjb3BpZWQgaW50byB0aGUgb3V0cHV0LgogICAgfSBjYXRjaCAoZXJyKSB7CiAgICAgIGVycm9ycy5wdXNoKGByZWNvcmQgJHtyZWNvcmRzLmxlbmd0aCArIDF9OiAke1N0cmluZyhlcnI/Lm1lc3NhZ2UgfHwgZXJyKX1gKTsKICAgIH0KICB9CiAgcmV0dXJuIHsgcmVjb3JkcywgZXJyb3JzIH07Cn0KCi8qKgogKiBDbGFzc2lmeSBhIHBhcnNlZCByZWNvcmQgYWdhaW5zdCBleGlzdGluZyBjb250YWN0cyAod2hpY2ggY2FycnkgRS4xNjQKICogaW4gYHBob25lYCkuIE1hdGNoaW5nIGlzIGJ5IG5vcm1hbGl6ZWQgbnVtYmVyIE9OTFkg4oCUIG5ldmVyIGJ5IG5hbWUuCiAqIGBub3JtYWxpemVgIGlzIGluamVjdGVkIChzcmMvcGhvbmUvcGhvbmUubWpzIG5vcm1hbGl6ZVBob25lKS4KICovCmV4cG9ydCBmdW5jdGlvbiBjbGFzc2lmeVJlY29yZChyZWNvcmQsIGV4aXN0aW5nQ29udGFjdHMsIG5vcm1hbGl6ZSkgewogIGNvbnN0IG51bWJlcnMgPSByZWNvcmQubnVtYmVycy5tYXAoKG4pID0+IHsKICAgIGNvbnN0IHIgPSBub3JtYWxpemUobi5yYXcpOwogICAgcmV0dXJuIHsgLi4ubiwgZTE2NDogci5vayA/IHIuZTE2NCA6IG51bGwsIGRpc3BsYXk6IHIub2sgPyByLmRpc3BsYXkgOiBudWxsLCB2YWxpZDogci5vaywgcmVhc29uOiByLm9rID8gbnVsbCA6IHIucmVhc29uIH07CiAgfSk7CiAgY29uc3QgdmFsaWQgPSBudW1iZXJzLmZpbHRlcigobikgPT4gbi52YWxpZCk7CiAgaWYgKHZhbGlkLmxlbmd0aCA9PT0gMCkgcmV0dXJuIHsgc3RhdHVzOiAibm8tbnVtYmVyIiwgbnVtYmVycyB9OwoKICBjb25zdCBieU51bWJlciA9IG5ldyBNYXAoZXhpc3RpbmdDb250YWN0cy5tYXAoKGMpID0+IFtjLnBob25lLCBjXSkpOwogIGNvbnN0IGV4YWN0ID0gdmFsaWQuZmluZCgobikgPT4gYnlOdW1iZXIuaGFzKG4uZTE2NCkpOwogIGlmIChleGFjdCkgewogICAgY29uc3Qgb3duZXIgPSBieU51bWJlci5nZXQoZXhhY3QuZTE2NCk7CiAgICBpZiAoIXJlY29yZC5uYW1lIHx8ICFvd25lci5uYW1lIHx8CiAgICAgICAgcmVjb3JkLm5hbWUudHJpbSgpLnRvTG93ZXJDYXNlKCkgPT09IG93bmVyLm5hbWUudHJpbSgpLnRvTG93ZXJDYXNlKCkpIHsKICAgICAgcmV0dXJuIHsgc3RhdHVzOiAiYWxyZWFkeS1hZGRlZCIsIG51bWJlcnMsIG1hdGNoSWQ6IG93bmVyLmlkIH07CiAgICB9CiAgICByZXR1cm4geyBzdGF0dXM6ICJuZWVkcy1yZXZpZXciLCBudW1iZXJzLCBtYXRjaElkOiBvd25lci5pZCwKICAgICAgICAgICAgIHJlYXNvbjogIlNhbWUgbnVtYmVyIGFzIGFuIGV4aXN0aW5nIGNvbnRhY3QgdW5kZXIgYSBkaWZmZXJlbnQgbmFtZS4iIH07CiAgfQogIGNvbnN0IHNhbWVOYW1lID0gcmVjb3JkLm5hbWUgJiYgZXhpc3RpbmdDb250YWN0cy5maW5kKAogICAgKGMpID0+IGMubmFtZSAmJiBjLm5hbWUudHJpbSgpLnRvTG93ZXJDYXNlKCkgPT09IHJlY29yZC5uYW1lLnRyaW0oKS50b0xvd2VyQ2FzZSgpKTsKICBpZiAoc2FtZU5hbWUpIHsKICAgIHJldHVybiB7IHN0YXR1czogIm5lZWRzLXJldmlldyIsIG51bWJlcnMsIG1hdGNoSWQ6IHNhbWVOYW1lLmlkLAogICAgICAgICAgICAgcmVhc29uOiAiU2FtZSBuYW1lIGFzIGFuIGV4aXN0aW5nIGNvbnRhY3QsIGJ1dCBhIGRpZmZlcmVudCBudW1iZXIuIiB9OwogIH0KICByZXR1cm4geyBzdGF0dXM6ICJuZXciLCBudW1iZXJzIH07Cn0K
+// Clarity vCard (.vcf) import parser — local only, no external fetches.
+//
+// Deliberately narrow (product spec section 2):
+//   - Reads ONLY FN/N (name) and TEL (numbers, with TYPE hints).
+//   - Ignores PHOTO, URL, NOTE, ADR, EMAIL and everything else — those
+//     fields never enter the parsed output at all.
+//   - Handles folded lines, quoted-printable names, Unicode, multiple TELs.
+//   - Limits: file size and record count are enforced by the CALLER using
+//     the exported constants; per-record errors are collected, not fatal.
+
+export const MAX_VCF_BYTES = 2 * 1024 * 1024;
+export const MAX_VCF_RECORDS = 1000;
+
+function unfold(text) {
+  // RFC 6350 folding: CRLF (or LF) followed by a space/tab continues the line.
+  return String(text).replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
+}
+
+function decodeQP(value) {
+  try {
+    const bytes = [];
+    const s = String(value).replace(/=\r?\n/g, "");
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(s.slice(i + 1, i + 3))) {
+        bytes.push(parseInt(s.slice(i + 1, i + 3), 16));
+        i += 2;
+      } else {
+        bytes.push(s.charCodeAt(i) & 0xff);
+      }
+    }
+    return new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+  } catch {
+    return String(value);
+  }
+}
+
+function unescapeValue(v) {
+  return String(v).replace(/\\n/gi, " ").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\").trim();
+}
+
+function telLabel(params) {
+  const p = params.toUpperCase();
+  if (p.includes("CELL") || p.includes("MOBILE")) return "mobile";
+  if (p.includes("WORK")) return "work";
+  if (p.includes("HOME")) return "home";
+  return "other";
+}
+
+/**
+ * Parse vCard text into candidate records:
+ *   [{ name: string|null, numbers: [{ raw, label }], error?: string }]
+ * Only name + numbers are returned — nothing else survives parsing.
+ */
+export function parseVCard(text) {
+  if (typeof text !== "string") return { records: [], errors: ["not text"] };
+  const lines = unfold(text).split(/\r?\n/);
+  const records = [];
+  const errors = [];
+  let current = null;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^BEGIN:VCARD$/i.test(trimmed)) {
+      current = { name: null, numbers: [] };
+      continue;
+    }
+    if (/^END:VCARD$/i.test(trimmed)) {
+      if (current) {
+        if (records.length >= MAX_VCF_RECORDS) {
+          errors.push(`record limit (${MAX_VCF_RECORDS}) reached — remaining records ignored`);
+          current = null;
+          break;
+        }
+        records.push(current);
+      }
+      current = null;
+      continue;
+    }
+    if (!current) continue;
+    const colon = line.indexOf(":");
+    if (colon < 0) continue;
+    const head = line.slice(0, colon);
+    const value = line.slice(colon + 1);
+    const [rawProp, ...paramParts] = head.split(";");
+    const prop = rawProp.includes(".") ? rawProp.split(".").pop() : rawProp;
+    const params = paramParts.join(";");
+
+    try {
+      if (prop.toUpperCase() === "FN") {
+        current.name = /QUOTED-PRINTABLE/i.test(params)
+          ? unescapeValue(decodeQP(value))
+          : unescapeValue(value);
+      } else if (prop.toUpperCase() === "N" && !current.name) {
+        // N: Family;Given;Additional;Prefix;Suffix
+        const parts = value.split(";").map(unescapeValue).filter(Boolean);
+        const [family, given, additional] = value.split(";").map(unescapeValue);
+        const joined = [given, additional, family].filter(Boolean).join(" ");
+        current.name = joined || parts.join(" ") || null;
+      } else if (prop.toUpperCase() === "TEL") {
+        const raw = value.replace(/^tel:/i, "").trim();
+        if (raw) current.numbers.push({ raw, label: telLabel(params) });
+      }
+      // Everything else (PHOTO, URL, NOTE, ADR, EMAIL, ...) is ignored
+      // by design and never copied into the output.
+    } catch (err) {
+      errors.push(`record ${records.length + 1}: ${String(err?.message || err)}`);
+    }
+  }
+  return { records, errors };
+}
+
+/**
+ * Classify a parsed record against existing contacts (which carry E.164
+ * in `phone`). Matching is by normalized number ONLY — never by name.
+ * `normalize` is injected (src/phone/phone.mjs normalizePhone).
+ */
+export function classifyRecord(record, existingContacts, normalize) {
+  const numbers = record.numbers.map((n) => {
+    const r = normalize(n.raw);
+    return { ...n, e164: r.ok ? r.e164 : null, display: r.ok ? r.display : null, valid: r.ok, reason: r.ok ? null : r.reason };
+  });
+  const valid = numbers.filter((n) => n.valid);
+  if (valid.length === 0) return { status: "no-number", numbers };
+
+  const byNumber = new Map(existingContacts.map((c) => [c.phone, c]));
+  const exact = valid.find((n) => byNumber.has(n.e164));
+  if (exact) {
+    const owner = byNumber.get(exact.e164);
+    if (!record.name || !owner.name ||
+        record.name.trim().toLowerCase() === owner.name.trim().toLowerCase()) {
+      return { status: "already-added", numbers, matchId: owner.id };
+    }
+    return { status: "needs-review", numbers, matchId: owner.id,
+             reason: "Same number as an existing contact under a different name." };
+  }
+  const sameName = record.name && existingContacts.find(
+    (c) => c.name && c.name.trim().toLowerCase() === record.name.trim().toLowerCase());
+  if (sameName) {
+    return { status: "needs-review", numbers, matchId: sameName.id,
+             reason: "Same name as an existing contact, but a different number." };
+  }
+  return { status: "new", numbers };
+}

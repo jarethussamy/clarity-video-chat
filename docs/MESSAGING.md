@@ -1,1 +1,100 @@
-IyBTYXZlZCBtZXNzYWdlcyDigJQgTWF0cml4IGRlc2lnbiwgc2V0dXAgYW5kIGhvbmVzdCBsaW1pdHMKCkNsYXJpdHkgaGFzIHRocmVlIHNlcGFyYXRlIG1lc3NhZ2luZyBzdXJmYWNlcy4gVGhleSBhcmUgbm90IHRoZSBzYW1lIHRoaW5nCmFuZCB0aGUgVUkgbGFiZWxzIHRoZW0gZGlmZmVyZW50bHkgb24gcHVycG9zZToKCnwgU3VyZmFjZSB8IFdoZXJlIGl0IGxpdmVzIHwgTGlmZXRpbWUgfCBFbmNyeXB0aW9uIHwKfCAtLS0gfCAtLS0gfCAtLS0gfCAtLS0gfAp8ICJUaGlzIGNhbGwgb25seSIgY2hhdCB8IFRoZSB0d28gYnJvd3NlcnMsIG92ZXIgdGhlIFdlYlJUQyBkYXRhIGNoYW5uZWwgfCBEZWxldGVkIGF0IGhhbmctdXAgfCBEVExTIChXZWJSVEMpIHwKfCBPbi1kZXZpY2UgdGhyZWFkcyB8IFRoaXMgYnJvd3NlcidzIGxvY2FsIHN0b3JhZ2UsIHBlciBjb250YWN0IHwgVW50aWwgdGhlIHVzZXIgZGVsZXRlcyB0aGVtIHwgRGV2aWNlIHN0b3JhZ2Ugb25seSDigJQgYW55b25lIHdpdGggdGhlIHVubG9ja2VkIGRldmljZSBjYW4gcmVhZCB0aGVtIHwKfCBTYXZlZCBtZXNzYWdlcyAoc3luY2VkKSB8IEEgTWF0cml4IGhvbWVzZXJ2ZXIgdGhlIHVzZXIgY2hvb3NlcyB8IEFjY291bnQtYmFzZWQsIG11bHRpLWRldmljZSB8IE1hdHJpeCBlbmQtdG8tZW5kIGVuY3J5cHRpb24gKE1lZ29sbSksIHJvb21zIGNyZWF0ZWQgZW5jcnlwdGVkIHwKCkd1ZXN0IGNhbGwgbGlua3MgbmV2ZXIgZ3JhbnQgYWNjZXNzIHRvIGFueSBpbmJveC4gQSBndWVzdCBoYXMgbm8gYWNjb3VudAphbmQgbm8gc2F2ZWQgbWVzc2FnZXMuCgojIyBIb3cgc3luY2VkIHNhdmVkIG1lc3NhZ2VzIHdvcmsgKHdoZW4gY29uZmlndXJlZCkKCi0gQ2xpZW50OiBgc3JjL21hdHJpeC9jbGllbnQuanNgLCBhIGxhenktbG9hZGVkIHdyYXBwZXIgb3ZlcgogICoqbWF0cml4LWpzLXNkayoqIHVzaW5nIGl0cyBzdXBwb3J0ZWQgUnVzdCBjcnlwdG8gYmFja2VuZC4gTm8gY3VzdG9tCiAgY3J5cHRvZ3JhcGh5LCBubyBwbGFpbnRleHQgZmFsbGJhY2ssIG5vIHB1YmxpYyByb29tIGRpcmVjdG9yeSwgbm8KICBoYXJkY29kZWQgY3JlZGVudGlhbHMgYW55d2hlcmUuCi0gUm9vbXMgYXJlIGNyZWF0ZWQgKipwcml2YXRlIGFuZCBlbmNyeXB0ZWQgZnJvbSB0aGUgZmlyc3QgZXZlbnQqKgogIChgbS5tZWdvbG0udjEuYWVzLXNoYTJgIGluIHRoZSBjcmVhdGlvbiBzdGF0ZSkuCi0gSWRlbnRpdHkgaXMgYm91bmQgdG8gYSBjb250YWN0IG9ubHkgYWZ0ZXIgdGhlIG90aGVyIHBlcnNvbiBhY2NlcHRzIHRoZQogIGludml0YXRpb24gYW5kIHRoZSBkZXZpY2VzIGFyZSB2ZXJpZmllZCDigJQgYSBuYW1lIGFsb25lIG5ldmVyIGxpbmtzIGFuCiAgYWNjb3VudCAodGhlIGFwcCBzYXlzICJpZGVudGl0eSBub3QgdmVyaWZpZWQiIHVudGlsIHRoZW4pLgotIFNlc3Npb24gcmVzdG9yZSB1c2VzIHRoZSBzdG9yZWQgYWNjZXNzIHRva2VuICsgZGV2aWNlIGlkLiBTZWN1cmUga2V5CiAgYmFja3VwIChTU1NTKSBtdXN0IGJlIHNldCB1cCBiZWZvcmUgdGhlIFVJIG1heSBkZXNjcmliZSBoaXN0b3J5IGFzCiAgcmVjb3ZlcmFibGU7IGxvc2luZyBldmVyeSBkZXZpY2UgQU5EIHRoZSByZWNvdmVyeSBrZXkgbWVhbnMgdGhlCiAgZW5jcnlwdGVkIGhpc3RvcnkgaXMgZ29uZS4gVGhhdCBpcyB0aGUgZGVzaWduLCBhbmQgdGhlIHNpZ24taW4gc2NyZWVuCiAgc2F5cyBzbyBiZWZvcmUgdGhlIHVzZXIgY29tbWl0cy4KLSBPbmx5IG9uZSB0YWIgbWF5IG93biB0aGUgY3J5cHRvIHN0b3JlIChXZWIgTG9jayAvIGxlYXNlIGluIHRoZSBjbGllbnQKICBtb2R1bGUpLiBPcGVuaW5nIGEgc2Vjb25kIHRhYiBzaG93cyAibWVzc2FnZXMgYXJlIG9wZW4gaW4gYW5vdGhlciB0YWIiLgotICJEZWxpdmVyZWQiIGlzIHNob3duIG9ubHkgd2l0aCByZWNpcGllbnQtZGV2aWNlIGV2aWRlbmNlIGZyb20gdGhlCiAgc2VydmVyL1NESzsgcmVhZCByZWNlaXB0cyBhbmQgdHlwaW5nIGluZGljYXRvcnMgYXJlIG9wdGlvbmFsIGFuZCBvZmYKICB1bmxlc3MgdGhlIHVzZXIgZW5hYmxlcyB0aGVtLgotIFJlcG9ydHM6IHJlcG9ydGluZyBhIGNvbnZlcnNhdGlvbiBzZW5kcyB0aGUgcmVwb3J0ZWQgZXZlbnRzIChkZWNyeXB0ZWQKICBieSB0aGUgcmVwb3J0ZXIncyBvd24gY2xpZW50KSB0byB0aGUgaG9tZXNlcnZlcidzIG1vZGVyYXRpb24gdG9vbGluZyDigJQKICB0aGUgY29uZmlybWF0aW9uIGRpYWxvZyBzdGF0ZXMgZXhhY3RseSB3aGljaCBtZXNzYWdlcyBhcmUgaW5jbHVkZWQKICBiZWZvcmUgYW55dGhpbmcgaXMgc2VudC4KLSBDb250YWN0IGJhY2t1cHMgKEpTT04gLyBwYXNzd29yZC1lbmNyeXB0ZWQgZXhwb3J0KSBhcmUgYSBzZXBhcmF0ZQogIHN5c3RlbSBmcm9tIGNoYXQga2V5cyBhbmQgaGlzdG9yeS4gUmVzdG9yaW5nIGNvbnRhY3RzIG5ldmVyIHJlc3RvcmVzCiAgbWVzc2FnZXMsIGFuZCB2aWNlIHZlcnNhLgoKIyMjIFdoYXQgdGhlIGhvbWVzZXJ2ZXIgc3RpbGwgc2VlcyAobWV0YWRhdGEpCgpFbmQtdG8tZW5kIGVuY3J5cHRpb24gaGlkZXMgbWVzc2FnZSBjb250ZW50LiBBIGhvbWVzZXJ2ZXIgb3BlcmF0b3IgY2FuCnN0aWxsIHNlZTogYWNjb3VudCBJRHMsIHdoaWNoIGFjY291bnRzIHNoYXJlIGEgcm9vbSwgdGltZXN0YW1wcywgbWVzc2FnZQpzaXplcywgZGV2aWNlL0lQIGNvbm5lY3Rpb24gbG9ncywgYW5kIG1lZGlhIG1ldGFkYXRhLiBQdXNoIG5vdGlmaWNhdGlvbnMKdXNlIGdlbmVyaWMgdGV4dCBieSBkZWZhdWx0IHNvIGNvbnRlbnQgZG9lcyBub3QgbGVhayB0aHJvdWdoIHRoZSBwdXNoCmdhdGV3YXkuIENob29zZSBhIGhvbWVzZXJ2ZXIgb3BlcmF0b3IgeW91IHRydXN0LCBvciBzZWxmLWhvc3QuCgojIyBQcm9kdWN0aW9uIHByZXJlcXVpc2l0ZXMgKGJlZm9yZSBvZmZlcmluZyBzaWduLWluIHRvIHVzZXJzKQoKMS4gQSBNYXRyaXggaG9tZXNlcnZlciAoZS5nLiBTeW5hcHNlKSBvbiBIVFRQUyB3aXRoOgogICAtIHJlZ2lzdHJhdGlvbiBwb2xpY3kgZGVjaWRlZCAob3BlbiwgdG9rZW4sIG9yIGNsb3NlZCArIGFkbWluIGludml0ZXMpLAogICAtIGAud2VsbC1rbm93bi9tYXRyaXgvY2xpZW50YCBzZXJ2ZWQgY29ycmVjdGx5LAogICAtIFRVUk4gY29uZmlndXJlZCBmb3IgdGhlIGhvbWVzZXJ2ZXIncyBvd24gVm9JUCBpcyBOT1QgcmVxdWlyZWQg4oCUCiAgICAgQ2xhcml0eSBjYWxscyBhcmUgZGlyZWN0IFdlYlJUQyBhbmQgZG8gbm90IHVzZSBNYXRyaXggZm9yIG1lZGlhLgoyLiBgVklURV9NQVRSSVhfSE9NRVNFUlZFUmAgc2V0IGF0IGRlcGxveSB0aW1lOyBvcHRpb25hbGx5CiAgIGBWSVRFX01BVFJJWF9TREtfVVJMYCBwb2ludGluZyBhdCBhIHNlbGYtaG9zdGVkIG1hdHJpeC1qcy1zZGsgYnVpbGQuCjMuIFNlY3VyZSBiYWNrdXAgKyBjcm9zcy1zaWduaW5nIHZlcmlmaWVkIGVuZC10by1lbmQgd2l0aCB0d28gYWNjb3VudHMKICAgKGFjY2VwdGFuY2UgcGF0aCBiZWxvdykuCjQuIEEgc2Vjb25kLWRldmljZSByZWNvdmVyeSBkcmlsbCBjb21wbGV0ZWQgYW5kIHRpbWVkLgo1LiBSYXRlIGxpbWl0cyArIG1lZGlhIHJlcG8gcXVvdGFzIHNldCBvbiB0aGUgaG9tZXNlcnZlcjsgYWJ1c2UvcmVwb3J0CiAgIHRvb2xpbmcgKGUuZy4gTWpvbG5pcikgaW4gcGxhY2UgaWYgcmVnaXN0cmF0aW9uIGlzIG9wZW4uCgojIyBMb2NhbCBkZXZlbG9wbWVudAoKYGBgc2gKbnBtIHJ1biBzZXR1cDptYXRyaXggICAjIHdyaXRlcyAuZW52LmxvY2FsLCBjaGVja3MgdGhlIGhvbWVzZXJ2ZXIsIHByaW50cyBuZXh0IHN0ZXBzCmBgYAoKVGhlbiBmb2xsb3cgdGhlIHByaW50ZWQgc3RlcHMgdG8gcnVuIFN5bmFwc2UgbG9jYWxseSBhbmQgcmVnaXN0ZXIgdGhlIHR3bwp0aHJvd2F3YXkgYWNjb3VudHMgYGFsaWNlYCBhbmQgYGJvYmAuCgojIyBBY2NlcHRhbmNlIHBhdGggKG11c3QgcGFzcyBvbiByZWFsIGFjY291bnRzIGJlZm9yZSBsYXVuY2gpCgoxLiBBbGljZSBpbnZpdGVzIEJvYiBmcm9tIGEgY29udGFjdDsgQm9iIGFjY2VwdHM7IGlkZW50aXRpZXMgdmVyaWZpZWQuCjIuIEFsaWNlIHNlbmRzIGEgbWVzc2FnZSB3aGlsZSBCb2IgaXMgb2ZmbGluZS4KMy4gQm9iIHJlY29ubmVjdHMsIHJlY2VpdmVzIGl0IGV4YWN0bHkgb25jZSAodHJhbnNhY3Rpb24gSUQgcmVjb25jaWxlZAogICB3aXRoIHRoZSBzZXJ2ZXIgZXZlbnQgSUQg4oCUIG5vIGR1cGxpY2F0ZXMgYWZ0ZXIgYSByZXRyeSkuCjQuIEJvYiByZXBsaWVzOyBib3RoIHN0YXJ0IGEgdmlkZW8gY2FsbCBmcm9tIHRoZSB0aHJlYWQ7IHRoZXkgaGFuZyB1cCBhbmQKICAgbGFuZCBiYWNrIGluIHRoZSBzYW1lIHRocmVhZCwgZHJhZnQgYW5kIHNjcm9sbCBwb3NpdGlvbiBpbnRhY3QuCjUuIEFsaWNlIHNpZ25zIGluIG9uIGEgc2Vjb25kIGRldmljZSwgY29tcGxldGVzIHNlY3VyZS1iYWNrdXAgcmVjb3ZlcnksCiAgIGFuZCByZWFkcyB0aGUgaGlzdG9yeTsgYSByZXZva2VkIGRldmljZSBzdG9wcyByZWNlaXZpbmcgbmV3IGtleXMuCjYuIEEgdGhpcmQgYWNjb3VudCwgbmV2ZXIgaW52aXRlZCwgY2Fubm90IHJlYWQgdGhlIHJvb20gb3IgaXRzIGhpc3RvcnkuCjcuIFJlbW92aW5nIGEgbWVtYmVyIHByZXZlbnRzIHRoZW0gcmVhZGluZyBtZXNzYWdlcyBzZW50IGFmdGVyIHJlbW92YWwuCgpVbnRpbCBldmVyeSBzdGVwIHBhc3NlcyBhZ2FpbnN0IHRoZSBwcm9kdWN0aW9uIGhvbWVzZXJ2ZXIsIHRoZSBhcHAgbXVzdAprZWVwIHN5bmNlZCBtZXNzYWdpbmcgYmVoaW5kIHRoZSAibm90IGNvbmZpZ3VyZWQgLyBub3QgdmVyaWZpZWQiIHN0YXRlIOKAlAp3aGljaCBpcyBleGFjdGx5IHdoYXQgdGhlIGN1cnJlbnQgYnVpbGQgZG9lcyB3aGVuCmBWSVRFX01BVFJJWF9IT01FU0VSVkVSYCBpcyBlbXB0eS4KCiMjIFN0YXR1cyBpbiB0aGlzIGJ1aWxkCgotIE9uLWRldmljZSB0aHJlYWRzOiAqKndvcmtpbmcqKiAoZHJhZnRzLCBzY3JvbGwsIHN0YXRlcywgcmVwbGllcywKICByZWFjdGlvbnMsIHVucmVhZCBjb3VudHMsIHNlYXJjaCwgbXV0ZSwgYmxvY2sg4oCUIGFsbCBsb2NhbCkuCi0gU3luY2VkIE1hdHJpeCBwYXRoOiAqKmNvZGUgcHJvdmlkZWQsIG5vdCB5ZXQgcnVuKiogYWdhaW5zdCBhIGxpdmUKICBob21lc2VydmVyIGluIHRoaXMgZW52aXJvbm1lbnQ7IHNpZ24taW4gc3RheXMgZGlzYWJsZWQgdW50aWwgY29uZmlndXJlZAogIGFuZCB0aGUgYWNjZXB0YW5jZSBwYXRoIHBhc3Nlcy4K
+# Saved messages — Matrix design, setup and honest limits
+
+Clarity has three separate messaging surfaces. They are not the same thing
+and the UI labels them differently on purpose:
+
+| Surface | Where it lives | Lifetime | Encryption |
+| --- | --- | --- | --- |
+| "This call only" chat | The two browsers, over the WebRTC data channel | Deleted at hang-up | DTLS (WebRTC) |
+| On-device threads | This browser's local storage, per contact | Until the user deletes them | Device storage only — anyone with the unlocked device can read them |
+| Saved messages (synced) | A Matrix homeserver the user chooses | Account-based, multi-device | Matrix end-to-end encryption (Megolm), rooms created encrypted |
+
+Guest call links never grant access to any inbox. A guest has no account
+and no saved messages.
+
+## How synced saved messages work (when configured)
+
+- Client: `src/matrix/client.js`, a lazy-loaded wrapper over
+  **matrix-js-sdk** using its supported Rust crypto backend. No custom
+  cryptography, no plaintext fallback, no public room directory, no
+  hardcoded credentials anywhere.
+- Rooms are created **private and encrypted from the first event**
+  (`m.megolm.v1.aes-sha2` in the creation state).
+- Identity is bound to a contact only after the other person accepts the
+  invitation and the devices are verified — a name alone never links an
+  account (the app says "identity not verified" until then).
+- Session restore uses the stored access token + device id. Secure key
+  backup (SSSS) must be set up before the UI may describe history as
+  recoverable; losing every device AND the recovery key means the
+  encrypted history is gone. That is the design, and the sign-in screen
+  says so before the user commits.
+- Only one tab may own the crypto store (Web Lock / lease in the client
+  module). Opening a second tab shows "messages are open in another tab".
+- "Delivered" is shown only with recipient-device evidence from the
+  server/SDK; read receipts and typing indicators are optional and off
+  unless the user enables them.
+- Reports: reporting a conversation sends the reported events (decrypted
+  by the reporter's own client) to the homeserver's moderation tooling —
+  the confirmation dialog states exactly which messages are included
+  before anything is sent.
+- Contact backups (JSON / password-encrypted export) are a separate
+  system from chat keys and history. Restoring contacts never restores
+  messages, and vice versa.
+
+### What the homeserver still sees (metadata)
+
+End-to-end encryption hides message content. A homeserver operator can
+still see: account IDs, which accounts share a room, timestamps, message
+sizes, device/IP connection logs, and media metadata. Push notifications
+use generic text by default so content does not leak through the push
+gateway. Choose a homeserver operator you trust, or self-host.
+
+## Production prerequisites (before offering sign-in to users)
+
+1. A Matrix homeserver (e.g. Synapse) on HTTPS with:
+   - registration policy decided (open, token, or closed + admin invites),
+   - `.well-known/matrix/client` served correctly,
+   - TURN configured for the homeserver's own VoIP is NOT required —
+     Clarity calls are direct WebRTC and do not use Matrix for media.
+2. `VITE_MATRIX_HOMESERVER` set at deploy time; optionally
+   `VITE_MATRIX_SDK_URL` pointing at a self-hosted matrix-js-sdk build.
+3. Secure backup + cross-signing verified end-to-end with two accounts
+   (acceptance path below).
+4. A second-device recovery drill completed and timed.
+5. Rate limits + media repo quotas set on the homeserver; abuse/report
+   tooling (e.g. Mjolnir) in place if registration is open.
+
+## Local development
+
+```sh
+npm run setup:matrix   # writes .env.local, checks the homeserver, prints next steps
+```
+
+Then follow the printed steps to run Synapse locally and register the two
+throwaway accounts `alice` and `bob`.
+
+## Acceptance path (must pass on real accounts before launch)
+
+1. Alice invites Bob from a contact; Bob accepts; identities verified.
+2. Alice sends a message while Bob is offline.
+3. Bob reconnects, receives it exactly once (transaction ID reconciled
+   with the server event ID — no duplicates after a retry).
+4. Bob replies; both start a video call from the thread; they hang up and
+   land back in the same thread, draft and scroll position intact.
+5. Alice signs in on a second device, completes secure-backup recovery,
+   and reads the history; a revoked device stops receiving new keys.
+6. A third account, never invited, cannot read the room or its history.
+7. Removing a member prevents them reading messages sent after removal.
+
+Until every step passes against the production homeserver, the app must
+keep synced messaging behind the "not configured / not verified" state —
+which is exactly what the current build does when
+`VITE_MATRIX_HOMESERVER` is empty.
+
+## Status in this build
+
+- On-device threads: **working** (drafts, scroll, states, replies,
+  reactions, unread counts, search, mute, block — all local).
+- Synced Matrix path: **code provided, not yet run** against a live
+  homeserver in this environment; sign-in stays disabled until configured
+  and the acceptance path passes.

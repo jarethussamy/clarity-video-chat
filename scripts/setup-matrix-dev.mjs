@@ -1,1 +1,53 @@
-Ly8gTG9jYWwgTWF0cml4IGRldmVsb3BtZW50IHNldHVwIGZvciBDbGFyaXR5IHNhdmVkIG1lc3NhZ2VzLgovLwovLyBXaGF0IHRoaXMgZG9lcyAoYW5kIG9ubHkgdGhpcyk6Ci8vICAgMS4gV3JpdGVzIC5lbnYubG9jYWwgd2l0aCBhIGhvbWVzZXJ2ZXIgVVJMIChkZWZhdWx0OiBhIGxvY2FsIFN5bmFwc2UgYXQKLy8gICAgICBodHRwOi8vbG9jYWxob3N0OjgwMDgpIGlmIHRoZSBmaWxlIGRvZXMgbm90IGFscmVhZHkgZXhpc3QuCi8vICAgMi4gQ2hlY2tzIHdoZXRoZXIgdGhhdCBob21lc2VydmVyIGFuc3dlcnMgLy53ZWxsLWtub3duL21hdHJpeC9jbGllbnQuCi8vICAgMy4gUHJpbnRzIHRoZSBleGFjdCBjb21tYW5kcyB0byBydW4gU3luYXBzZSBsb2NhbGx5IGFuZCByZWdpc3RlciB0aGUKLy8gICAgICB0d28gdGVzdCBhY2NvdW50cyAoYWxpY2UgLyBib2IpIHVzZWQgYnkgdGhlIGFjY2VwdGFuY2UgdGVzdCBpbgovLyAgICAgIGRvY3MvTUVTU0FHSU5HLm1kLgovLwovLyBJdCBkb2VzIE5PVCBjcmVhdGUgYWNjb3VudHMgYnkgaXRzZWxmOiByZWdpc3RyYXRpb24gbmVlZHMgdGhlIGhvbWVzZXJ2ZXIKLy8gYWRtaW4ncyByZWdpc3RyYXRpb24gc2hhcmVkIHNlY3JldCBvciBvcGVuIHJlZ2lzdHJhdGlvbiwgd2hpY2ggaXMgYQovLyBzZXJ2ZXItc2lkZSBkZWNpc2lvbiB0aGlzIHNjcmlwdCBtdXN0IG5vdCBmYWtlLiBObyBjcmVkZW50aWFscyBhcmUKLy8gZ2VuZXJhdGVkIG9yIHN0b3JlZCBieSB0aGlzIHNjcmlwdC4KCmltcG9ydCB7IHdyaXRlRmlsZVN5bmMsIGV4aXN0c1N5bmMgfSBmcm9tICJub2RlOmZzIjsKCmNvbnN0IEhTID0gcHJvY2Vzcy5lbnYuTUFUUklYX0hPTUVTRVJWRVIgfHwgImh0dHA6Ly9sb2NhbGhvc3Q6ODAwOCI7CmNvbnN0IGVudlBhdGggPSBuZXcgVVJMKCIuLi8uZW52LmxvY2FsIiwgaW1wb3J0Lm1ldGEudXJsKS5wYXRobmFtZTsKCmlmICghZXhpc3RzU3luYyhlbnZQYXRoKSkgewogIHdyaXRlRmlsZVN5bmMoZW52UGF0aCwgYFZJVEVfTUFUUklYX0hPTUVTRVJWRVI9JHtIU31cbmApOwogIGNvbnNvbGUubG9nKGB3cm90ZSAuZW52LmxvY2FsIHdpdGggVklURV9NQVRSSVhfSE9NRVNFUlZFUj0ke0hTfWApOwp9IGVsc2UgewogIGNvbnNvbGUubG9nKCIuZW52LmxvY2FsIGFscmVhZHkgZXhpc3RzIOKAlCBsZWF2aW5nIGl0IHVudG91Y2hlZCIpOwp9CgpsZXQgcmVhY2hhYmxlID0gZmFsc2U7CnRyeSB7CiAgY29uc3QgciA9IGF3YWl0IGZldGNoKGAke0hTfS8ud2VsbC1rbm93bi9tYXRyaXgvY2xpZW50YCk7CiAgcmVhY2hhYmxlID0gci5vazsKfSBjYXRjaCB7IC8qIG5vdCBydW5uaW5nICovIH0KCmNvbnNvbGUubG9nKHJlYWNoYWJsZQogID8gYGhvbWVzZXJ2ZXIgYXQgJHtIU30gaXMgYW5zd2VyaW5nLmAKICA6IGBob21lc2VydmVyIGF0ICR7SFN9IGlzIE5PVCByZWFjaGFibGUgeWV0LmApOwoKY29uc29sZS5sb2coYApOZXh0IHN0ZXBzIChsb2NhbCBkZXZlbG9wbWVudCBvbmx5KToKICAxLiBSdW4gYSBob21lc2VydmVyLCBlLmcuIHdpdGggRG9ja2VyOgogICAgICAgZG9ja2VyIHJ1biAtZCAtLW5hbWUgc3luYXBzZSAtcCA4MDA4OjgwMDggXFwKICAgICAgICAgLWUgU1lOQVBTRV9TRVJWRVJfTkFNRT1sb2NhbGhvc3QgXFwKICAgICAgICAgLWUgU1lOQVBTRV9SRVBPUlRfU1RBVFM9bm8gXFwKICAgICAgICAgbWF0cml4ZG90b3JnL3N5bmFwc2U6bGF0ZXN0CiAgICAgKGdlbmVyYXRlIGl0cyBjb25maWcgZmlyc3QgcGVyIHRoZSBTeW5hcHNlIFJFQURNRTsgZW5hYmxlIHJlZ2lzdHJhdGlvbgogICAgICBvbmx5IG9uIHRoaXMgdGhyb3dhd2F5IGxvY2FsIHNlcnZlcikKICAyLiBSZWdpc3RlciB0aGUgdHdvIGFjY2VwdGFuY2UtdGVzdCBhY2NvdW50czoKICAgICAgIHJlZ2lzdGVyX25ld19tYXRyaXhfdXNlciAtdSBhbGljZSAtcCAnPGNob29zZT4nIC1hIC1jIGhvbWVzZXJ2ZXIueWFtbCAke0hTfQogICAgICAgcmVnaXN0ZXJfbmV3X21hdHJpeF91c2VyIC11IGJvYiAgIC1wICc8Y2hvb3NlPicgLWEgLWMgaG9tZXNlcnZlci55YW1sICR7SFN9CiAgMy4gUmUtcnVuOiBucG0gcnVuIHNldHVwOm1hdHJpeCAgICh0aGlzIGNoZWNrIHNob3VsZCBub3cgcGFzcykKICA0LiBXYWxrIHRoZSBhY2NlcHRhbmNlIHBhdGggaW4gZG9jcy9NRVNTQUdJTkcubWQgKGludml0ZSAtPiBvZmZsaW5lIHNlbmQKICAgICAtPiByZWNvbm5lY3QgLT4gcmVwbHkgLT4gY2FsbCBmcm9tIHRocmVhZCAtPiByZXR1cm4gdG8gdGhyZWFkKS4KYCk7Cg==
+// Local Matrix development setup for Clarity saved messages.
+//
+// What this does (and only this):
+//   1. Writes .env.local with a homeserver URL (default: a local Synapse at
+//      http://localhost:8008) if the file does not already exist.
+//   2. Checks whether that homeserver answers /.well-known/matrix/client.
+//   3. Prints the exact commands to run Synapse locally and register the
+//      two test accounts (alice / bob) used by the acceptance test in
+//      docs/MESSAGING.md.
+//
+// It does NOT create accounts by itself: registration needs the homeserver
+// admin's registration shared secret or open registration, which is a
+// server-side decision this script must not fake. No credentials are
+// generated or stored by this script.
+
+import { writeFileSync, existsSync } from "node:fs";
+
+const HS = process.env.MATRIX_HOMESERVER || "http://localhost:8008";
+const envPath = new URL("../.env.local", import.meta.url).pathname;
+
+if (!existsSync(envPath)) {
+  writeFileSync(envPath, `VITE_MATRIX_HOMESERVER=${HS}\n`);
+  console.log(`wrote .env.local with VITE_MATRIX_HOMESERVER=${HS}`);
+} else {
+  console.log(".env.local already exists — leaving it untouched");
+}
+
+let reachable = false;
+try {
+  const r = await fetch(`${HS}/.well-known/matrix/client`);
+  reachable = r.ok;
+} catch { /* not running */ }
+
+console.log(reachable
+  ? `homeserver at ${HS} is answering.`
+  : `homeserver at ${HS} is NOT reachable yet.`);
+
+console.log(`
+Next steps (local development only):
+  1. Run a homeserver, e.g. with Docker:
+       docker run -d --name synapse -p 8008:8008 \\
+         -e SYNAPSE_SERVER_NAME=localhost \\
+         -e SYNAPSE_REPORT_STATS=no \\
+         matrixdotorg/synapse:latest
+     (generate its config first per the Synapse README; enable registration
+      only on this throwaway local server)
+  2. Register the two acceptance-test accounts:
+       register_new_matrix_user -u alice -p '<choose>' -a -c homeserver.yaml ${HS}
+       register_new_matrix_user -u bob   -p '<choose>' -a -c homeserver.yaml ${HS}
+  3. Re-run: npm run setup:matrix   (this check should now pass)
+  4. Walk the acceptance path in docs/MESSAGING.md (invite -> offline send
+     -> reconnect -> reply -> call from thread -> return to thread).
+`);

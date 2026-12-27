@@ -1,1 +1,27 @@
-Ly8gbnBtIHJ1biBjaGVjayDigJQgc3RhdGljIHZlcmlmaWNhdGlvbiBvZiB0aGUgc2luZ2xlLWZpbGUgYXBwIGJ1aWxkICh0aGVyZSBpcwovLyBpcyBhIHNpbmdsZSBpbmRleC5odG1sIHBsdXMgTmV0bGlmeSBGdW5jdGlvbnMpLiBUaGlzIGNoZWNrIGZhaWxzIHRoZQovLyBidWlsZCBpZiB0aGUgc2hpcHBlZCBwYWdlIGxvc2VzIGEgbG9hZC1iZWFyaW5nIGZlYXR1cmUgbWFya2VyIG9yIGEKLy8gZnVuY3Rpb24gZmlsZSBzdG9wcyBwYXJzaW5nLiBJdCBkb2VzIE5PVCBwcm92ZSBmZWF0dXJlcyB3b3JrIGluIGEKLy8gYnJvd3NlcjsgaXQgcHJvdmVzIHRoZSBhcnRpZmFjdCB3YXMgbm90IHRydW5jYXRlZCBvciBjb3JydXB0ZWQuCgppbXBvcnQgeyByZWFkRmlsZVN5bmMgfSBmcm9tICJub2RlOmZzIjsKaW1wb3J0IHsgZXhlY0ZpbGVTeW5jIH0gZnJvbSAibm9kZTpjaGlsZF9wcm9jZXNzIjsKCmNvbnN0IGh0bWwgPSByZWFkRmlsZVN5bmMobmV3IFVSTCgiLi4vaW5kZXguaHRtbCIsIGltcG9ydC5tZXRhLnVybCksICJ1dGY4Iik7Cgpjb25zdCBtYXJrZXJzID0gWwogICJjbGFyaXR5LWNvbnRhY3RzLXYxIiwgICAvLyBjb250YWN0cyBzdG9yYWdlIGNvbXBhdGliaWxpdHkKICAiTmV3IHZpZGVvIGNhbGwiLCAgICAgICAgLy8gQ2FsbHMgdGFiIGVudHJ5IHBvaW50CiAgInByZWFjdCIsICAgICAgICAgICAgICAgIC8vIFVJIGxpYnJhcnkgc3RpbGwgbG9hZGVkCiAgIm1lZXQuaml0LnNpIiwgICAgICAgICAgIC8vIGdyb3VwLWNhbGwgZmFsbGJhY2sgc3RpbGwgcHJlc2VudApdOwpjb25zdCBtaXNzaW5nID0gbWFya2Vycy5maWx0ZXIoKG0pID0+ICFodG1sLmluY2x1ZGVzKG0pKTsKaWYgKG1pc3NpbmcubGVuZ3RoKSB7CiAgY29uc29sZS5lcnJvcigiYnVpbGQtY2hlY2sgRkFJTEVELCBpbmRleC5odG1sIGlzIG1pc3Npbmc6IiwgbWlzc2luZy5qb2luKCIsICIpKTsKICBwcm9jZXNzLmV4aXQoMSk7Cn0KCmZvciAoY29uc3QgZiBvZiBbIm5ldGxpZnkvZnVuY3Rpb25zL3NpZ25hbGluZy5qcyIsICJuZXRsaWZ5L2Z1bmN0aW9ucy90dXJuLmpzIl0pIHsKICBleGVjRmlsZVN5bmMocHJvY2Vzcy5leGVjUGF0aCwgWyItLWNoZWNrIiwgbmV3IFVSTChgLi4vJHtmfWAsIGltcG9ydC5tZXRhLnVybCkucGF0aG5hbWVdKTsKfQpjb25zb2xlLmxvZyhgYnVpbGQtY2hlY2sgT0s6IGluZGV4Lmh0bWwgJHtodG1sLmxlbmd0aH0gYnl0ZXMsIG1hcmtlcnMgcHJlc2VudCwgZnVuY3Rpb25zIHBhcnNlLmApOwo=
+// npm run check — static verification of the single-file app build (there is
+// is a single index.html plus Netlify Functions). This check fails the
+// build if the shipped page loses a load-bearing feature marker or a
+// function file stops parsing. It does NOT prove features work in a
+// browser; it proves the artifact was not truncated or corrupted.
+
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+const markers = [
+  "clarity-contacts-v1",   // contacts storage compatibility
+  "New video call",        // Calls tab entry point
+  "preact",                // UI library still loaded
+  "meet.jit.si",           // group-call fallback still present
+];
+const missing = markers.filter((m) => !html.includes(m));
+if (missing.length) {
+  console.error("build-check FAILED, index.html is missing:", missing.join(", "));
+  process.exit(1);
+}
+
+for (const f of ["netlify/functions/signaling.js", "netlify/functions/turn.js"]) {
+  execFileSync(process.execPath, ["--check", new URL(`../${f}`, import.meta.url).pathname]);
+}
+console.log(`build-check OK: index.html ${html.length} bytes, markers present, functions parse.`);

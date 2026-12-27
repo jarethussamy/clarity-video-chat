@@ -1,1 +1,47 @@
-IyBUZXN0aW5nIOKAlCB3aGF0IGlzIHByb3Zlbiwgd2hhdCBpcyBzaW11bGF0ZWQsIHdoYXQgaXMgdW50ZXN0ZWQKCiMjIEF1dG9tYXRlZCwgcnVubmFibGUgaGVyZQoKfCBDb21tYW5kIHwgUHJvdmVzIHwKfCAtLS0gfCAtLS0gfAp8IGBucG0gY2lgIHwgTG9ja2VkIGluc3RhbGwgb2YgdGhlIG9uZSBydW50aW1lIGRlcGVuZGVuY3kgKEBuZXRsaWZ5L2Jsb2JzKSB8CnwgYG5wbSB0ZXN0YCB8IEFkYXB0YXRpb24gcG9saWN5IHVuaXQgdGVzdHMgKG5vZGUgLS10ZXN0KSB8CnwgYG5wbSBydW4gbGFiOmFkYXB0YXRpb25gIHwgU3ludGhldGljIHN0YXRzIHNjZW5hcmlvcyB0aHJvdWdoIHRoZSBhZGFwdGF0aW9uIHBvbGljeSB8CnwgYG5wbSBydW4gY2hlY2tgIHwgU3RhdGljIGNoZWNrIG9mIHRoZSBzaW5nbGUtZmlsZSBhcHA6IGZlYXR1cmUgbWFya2VycyBwcmVzZW50LCBmdW5jdGlvbnMgcGFyc2UgfAp8IFB5dGhvbiBhbmFseXplciB8IGBweXRob24zIHNjcmlwdHMvYW5hbHl6ZV9zdGF0cy5weSA8ZXhwb3J0Lmpzb24+YCBvbiBhbiBhcHAgc3RhdHMgZXhwb3J0IHwKfCBTaWduYWxpbmcgc2VydmVyIHwgYHNlcnZlci9zaWduYWxpbmctc2VydmVyLmpzYCBzbW9rZSB0ZXN0ICh0d28gbG9jYWwgV2ViU29ja2V0IGNsaWVudHMpIHwKCiMjIFByb3ZlbiBsaXZlICgyMDI2LTEyLTEyLCBwcm9kdWN0aW9uIE5ldGxpZnkpCgotIFNpZ25hbGluZyBmdWxsIGxvb3AgdmlhIGN1cmw6IGNyZWF0ZSDihpIgcmVxdWVzdC1qb2luIOKGkiBwcmUtYXBwcm92YWwgc2VuZAogIHJlamVjdGVkICg0MDMpIOKGkiB0aGlyZCBqb2luIHJlamVjdGVkICg0MDkpIOKGkiBhcHByb3ZlIOKGkiByZWxheSDihpIgZW5kCiAgZGVsZXRlcyByb29tICg0MDQgYWZ0ZXIpLgotIGAvdHVybmAgcmV0dXJucyBTVFVOIGNvbmZpZyB3aXRoIGB0dXJuOmZhbHNlYCAoVFVSTiBub3QgY29uZmlndXJlZCkuCgojIyBTaW11bGF0ZWQgLyBsb2NhbCBvbmx5IOKAlCBuZXZlciByZXBvcnQgdGhlc2UgYXMgZGV2aWNlIHJlc3VsdHMKCi0gQXBwIGJlaGF2aW91ciBpbiB0aGUganNkb20gaGFybmVzcyAobW91bnQsIGNvbnRhY3RzIG1pZ3JhdGlvbiwgdGhyZWFkcywKICBjcnlwdG8gcm91bmQtdHJpcHMpLgotIFF1YWxpdHktbGFiIHNjZW5hcmlvcyAoc3ludGhldGljIHNhbXBsZXMpLgotIENhcHRpb25zIHdvcmtlciBsb2dpYyAobm8gV0FTTSBtb2R1bGUgY29tcGlsZWQgaW4gdGhpcyBlbnZpcm9ubWVudCkuCgojIyBVbnRlc3RlZCDigJQgcmVxdWlyZXMgcGh5c2ljYWwgZGV2aWNlcyAvIHNlcnZpY2VzIG5vdCB5ZXQgY29uZmlndXJlZAoKLSBUd28gcmVhbCBkZXZpY2VzIG9uIHRoZSBwcml2YXRlLWNhbGwgcGF0aCAoYW55IGJyb3dzZXIgY29tYmluYXRpb24pLgotIEFuZHJvaWQgQ2hyb21lIGFuZCBpUGhvbmUgU2FmYXJpIHNwZWNpZmljczsgU25hcGNoYXQvSW5zdGFncmFtIGluLWFwcAogIGJyb3dzZXIgZXNjYXBlIG9uIGEgcmVhbCBwaG9uZS4KLSBUVVJOIHJlbGF5IChubyBjb3R1cm4gZGVwbG95ZWQpLCBUVVJOL1RMUyA0NDMgcmVsYXktb25seSBtb2RlLgotIFdpLUZpIOKGkiBjZWxsdWxhciBoYW5kb3ZlciBhbmQgSUNFLXJlc3RhcnQgcmVjb3Zlcnkgb24gYSBsaXZlIGNhbGwuCi0gTWF0cml4IGFjY2VwdGFuY2UgcGF0aCAoZG9jcy9NRVNTQUdJTkcubWQpIOKAlCBubyBob21lc2VydmVyIGNvbmZpZ3VyZWQuCi0gTGl2ZUtpdCBncm91cCBjYWxsaW5nIOKAlCBub3QgaW1wbGVtZW50ZWQ7IGZlYXR1cmUtZmxhZyBkZXNpZ24gb25seS4KLSBDYXB0aW9ucyBvbi1kZXZpY2UgbGF0ZW5jeS9DUFUg4oCUIG5vIFdBU00gYnVpbGQsIG5vIGRldmljZSBiZW5jaG1hcmtzLgotIEFueSA0SyBjbGFpbTogbm90aGluZyBpbiB0aGlzIHJlcG8gaGFzIGRlY29kZWQgYSByZWFsIDM4NDDDlzIxNjAgY2FsbC4KCiMjIERldmljZSB0ZXN0IG1hdHJpeCB0byBydW4gYmVmb3JlIHRoZSBuZXh0IHJlbGVhc2UKClR3byBpc29sYXRlZCBicm93c2VyIHByb2ZpbGVzICsgYSB0aGlyZCB1bmF1dGhvcml6ZWQgdXNlcjsgY2FtZXJhIGRlbmllZDsKbm8gbWljcm9waG9uZTsgYXVkaW8tb25seSBqb2luOyByZWxheS1vbmx5IElDRTsgbmV0d29yayBkcm9wIG1pZC1jYWxsOwpjYW1lcmEgc3dpdGNoOyBzY3JlZW4tc2hhcmUgc3RhcnQvc3RvcDsgbW9iaWxlIGtleWJvYXJkIG92ZXIgdGhlIGNhbGwgVUk7CmVuZC1jYWxsIGNsZWFudXAgKGNhbWVyYS9taWMgaW5kaWNhdG9ycyBvZmYpOyBvZmZsaW5lIG1lc3NhZ2UgcmV0cnkKKGV4YWN0bHkgb25lIGNvcHkgYWZ0ZXIgcmVjb25uZWN0KTsgZXhwaXJlZCBpbnZpdGU7IHJldm9rZWQgZGV2aWNlOwpncm91cCByZW1vdmFsOyBibG9ja2VkIGNvbnRhY3Q7IGR1cGxpY2F0ZSBjb250YWN0IG5hbWVzLgo=
+# Testing — what is proven, what is simulated, what is untested
+
+## Automated, runnable here
+
+| Command | Proves |
+| --- | --- |
+| `npm ci` | Locked install of the one runtime dependency (@netlify/blobs) |
+| `npm test` | Adaptation policy unit tests (node --test) |
+| `npm run lab:adaptation` | Synthetic stats scenarios through the adaptation policy |
+| `npm run check` | Static check of the single-file app: feature markers present, functions parse |
+| Python analyzer | `python3 scripts/analyze_stats.py <export.json>` on an app stats export |
+| Signaling server | `server/signaling-server.js` smoke test (two local WebSocket clients) |
+
+## Proven live (2026-12-12, production Netlify)
+
+- Signaling full loop via curl: create → request-join → pre-approval send
+  rejected (403) → third join rejected (409) → approve → relay → end
+  deletes room (404 after).
+- `/turn` returns STUN config with `turn:false` (TURN not configured).
+
+## Simulated / local only — never report these as device results
+
+- App behaviour in the jsdom harness (mount, contacts migration, threads,
+  crypto round-trips).
+- Quality-lab scenarios (synthetic samples).
+- Captions worker logic (no WASM module compiled in this environment).
+
+## Untested — requires physical devices / services not yet configured
+
+- Two real devices on the private-call path (any browser combination).
+- Android Chrome and iPhone Safari specifics; Snapchat/Instagram in-app
+  browser escape on a real phone.
+- TURN relay (no coturn deployed), TURN/TLS 443 relay-only mode.
+- Wi-Fi → cellular handover and ICE-restart recovery on a live call.
+- Matrix acceptance path (docs/MESSAGING.md) — no homeserver configured.
+- LiveKit group calling — not implemented; feature-flag design only.
+- Captions on-device latency/CPU — no WASM build, no device benchmarks.
+- Any 4K claim: nothing in this repo has decoded a real 3840×2160 call.
+
+## Device test matrix to run before the next release
+
+Two isolated browser profiles + a third unauthorized user; camera denied;
+no microphone; audio-only join; relay-only ICE; network drop mid-call;
+camera switch; screen-share start/stop; mobile keyboard over the call UI;
+end-call cleanup (camera/mic indicators off); offline message retry
+(exactly one copy after reconnect); expired invite; revoked device;
+group removal; blocked contact; duplicate contact names.

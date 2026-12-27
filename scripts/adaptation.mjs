@@ -1,1 +1,81 @@
-Ly8gQ2xhcml0eSBhZGFwdGl2ZS1xdWFsaXR5IHBvbGljeSDigJQgc2hhcmVkLCBkZXBlbmRlbmN5LWZyZWUuCi8vCi8vIFRoZSBicm93c2VyIGFwcCBpbXBsZW1lbnRzIHRoaXMgc2FtZSBwb2xpY3kgYWdhaW5zdCBsaXZlIGdldFN0YXRzKCkKLy8gc2FtcGxlczsgdGhpcyBtb2R1bGUgZXhpc3RzIHNvIHRoZSBwb2xpY3kgaXMgdW5pdC10ZXN0YWJsZSBhbmQgdHVuYWJsZQovLyBhZ2FpbnN0IG1lYXN1cmVtZW50cyAobnBtIHRlc3QgLyBucG0gcnVuIGxhYjphZGFwdGF0aW9uKSBpbnN0ZWFkIG9mIGxpdmluZyBhcwovLyBmb2xrbG9yZSBpbnNpZGUgdGhlIFVJLgovLwovLyBQb2xpY3kgKGZyb20gdGhlIHByb2R1Y3Qgc3BlYyk6Ci8vICAgLSBTYW1wbGUgZXZlcnkgMiBzZWNvbmRzLgovLyAgIC0gQSBzYW1wbGUgaXMgQkFEIHdoZW4gdGhlIGJyb3dzZXIgcmVwb3J0cyBxdWFsaXR5TGltaXRhdGlvblJlYXNvbgovLyAgICAgImJhbmR3aWR0aCIgb3IgImNwdSIsIE9SIHBhY2tldCBsb3NzID4gOCUsIE9SIG91dGJvdW5kIGZwcyBmYWxscwovLyAgICAgYmVsb3cgNjAlIG9mIHRoZSB0YXJnZXQgZnBzLgovLyAgIC0gMyBjb25zZWN1dGl2ZSBCQUQgc2FtcGxlcyAgLT4gc3RlcCBET1dOIG9uZSBsYWRkZXIgcnVuZy4KLy8gICAtIDIwIGNvbnNlY3V0aXZlIHNlY29uZHMgb2Ygbm9uLWJhZCBzYW1wbGVzICgxMCBzYW1wbGVzKSAtPiBzdGVwIFVQCi8vICAgICBvbmUgcnVuZywgbmV2ZXIgYWJvdmUgdGhlIHVzZXIncyBjaG9zZW4gcHJlc2V0IHJ1bmcuCi8vICAgLSBBdWRpbyBpcyBuZXZlciBzdGVwcGVkIGRvd24gKHRoaXMgcG9saWN5IG9ubHkgcmV0dXJucyB2aWRlbyBydW5ncykuCi8vICAgLSBNYW51YWwgcHJlc2V0cyBhcmUgbmV2ZXIgYXV0by1jaGFuZ2VkIGJ5IHRoaXMgcG9saWN5OyBpdCBvbmx5IHJ1bnMKLy8gICAgIHVuZGVyICJBdXRvIi4KCmV4cG9ydCBjb25zdCBMQURERVIgPSBbCiAgLy8gcnVuZyAwID0gaGlnaGVzdC4gc2NhbGUgPSBzZW5kZXIgc2NhbGVSZXNvbHV0aW9uRG93bkJ5IGZvciB0aGF0IHJ1bmcuCiAgeyBuYW1lOiAiNEsgMjE2MHAiLCB3aWR0aDogMzg0MCwgaGVpZ2h0OiAyMTYwLCBmcHM6IDMwLCBtYXhCaXRyYXRlOiAxNl8wMDBfMDAwLCBzY2FsZTogMSB9LAogIHsgbmFtZTogIlFIRCAxNDQwcCIsIHdpZHRoOiAyNTYwLCBoZWlnaHQ6IDE0NDAsIGZwczogMzAsIG1heEJpdHJhdGU6IDlfMDAwXzAwMCwgc2NhbGU6IDEuNSB9LAogIHsgbmFtZTogIkZ1bGwgSEQgMTA4MHAiLCB3aWR0aDogMTkyMCwgaGVpZ2h0OiAxMDgwLCBmcHM6IDMwLCBtYXhCaXRyYXRlOiA1XzAwMF8wMDAsIHNjYWxlOiAyIH0sCiAgeyBuYW1lOiAiSEQgNzIwcCIsIHdpZHRoOiAxMjgwLCBoZWlnaHQ6IDcyMCwgZnBzOiAzMCwgbWF4Qml0cmF0ZTogMl81MDBfMDAwLCBzY2FsZTogMyB9LAogIHsgbmFtZTogIlNEIDQ4MHAiLCB3aWR0aDogODU0LCBoZWlnaHQ6IDQ4MCwgZnBzOiAzMCwgbWF4Qml0cmF0ZTogMV8wMDBfMDAwLCBzY2FsZTogNC41IH0sCiAgeyBuYW1lOiAiTG93IDM2MHAiLCB3aWR0aDogNjQwLCBoZWlnaHQ6IDM2MCwgZnBzOiAzMCwgbWF4Qml0cmF0ZTogNjAwXzAwMCwgc2NhbGU6IDYgfSwKXTsKCmV4cG9ydCBjb25zdCBTQU1QTEVfTVMgPSAyMDAwOwpleHBvcnQgY29uc3QgQkFEX1NUUkVBS19UT19TVEVQX0RPV04gPSAzOwpleHBvcnQgY29uc3QgR09PRF9TQU1QTEVTX1RPX1NURVBfVVAgPSAxMDsgLy8gMTAgeCAycyA9IDIwIHN0YWJsZSBzZWNvbmRzCmV4cG9ydCBjb25zdCBMT1NTX0JBRF9USFJFU0hPTEQgPSAwLjA4OwpleHBvcnQgY29uc3QgRlBTX0JBRF9SQVRJTyA9IDAuNjsKCmV4cG9ydCBmdW5jdGlvbiBpc0JhZFNhbXBsZShzYW1wbGUsIHRhcmdldEZwcykgewogIGlmICghc2FtcGxlKSByZXR1cm4gZmFsc2U7IC8vIG1pc3NpbmcgZGF0YSBpcyAiVW5hdmFpbGFibGUiLCBub3QgYmFkCiAgaWYgKHNhbXBsZS5xdWFsaXR5TGltaXRhdGlvblJlYXNvbiA9PT0gImJhbmR3aWR0aCIgfHwKICAgICAgc2FtcGxlLnF1YWxpdHlMaW1pdGF0aW9uUmVhc29uID09PSAiY3B1IikgcmV0dXJuIHRydWU7CiAgaWYgKHR5cGVvZiBzYW1wbGUucGFja2V0TG9zc1JhdGlvID09PSAibnVtYmVyIiAmJgogICAgICBzYW1wbGUucGFja2V0TG9zc1JhdGlvID4gTE9TU19CQURfVEhSRVNIT0xEKSByZXR1cm4gdHJ1ZTsKICBpZiAodHlwZW9mIHNhbXBsZS5mcmFtZXNQZXJTZWNvbmQgPT09ICJudW1iZXIiICYmIHRhcmdldEZwcyA+IDAgJiYKICAgICAgc2FtcGxlLmZyYW1lc1BlclNlY29uZCA8IHRhcmdldEZwcyAqIEZQU19CQURfUkFUSU8pIHJldHVybiB0cnVlOwogIHJldHVybiBmYWxzZTsKfQoKZXhwb3J0IGNsYXNzIEFkYXB0YXRpb25Db250cm9sbGVyIHsKICAvKiogQHBhcmFtIHtudW1iZXJ9IGNlaWxpbmdSdW5nIGluZGV4IGludG8gTEFEREVSIG9mIHRoZSB1c2VyJ3MgcHJlc2V0ICovCiAgY29uc3RydWN0b3IoY2VpbGluZ1J1bmcgPSAwKSB7CiAgICB0aGlzLmNlaWxpbmcgPSBjZWlsaW5nUnVuZzsKICAgIHRoaXMucnVuZyA9IGNlaWxpbmdSdW5nOwogICAgdGhpcy5iYWRTdHJlYWsgPSAwOwogICAgdGhpcy5nb29kU3RyZWFrID0gMDsKICB9CgogIC8qKgogICAqIEZlZWQgb25lIDItc2Vjb25kIHNhbXBsZS4gUmV0dXJucyB7YWN0aW9uLCBydW5nfSB3aGVyZSBhY3Rpb24gaXMKICAgKiAiZG93biIgfCAidXAiIHwgIm5vbmUiLgogICAqLwogIGZlZWQoc2FtcGxlLCB0YXJnZXRGcHMgPSAzMCkgewogICAgaWYgKGlzQmFkU2FtcGxlKHNhbXBsZSwgdGFyZ2V0RnBzKSkgewogICAgICB0aGlzLmJhZFN0cmVhayArPSAxOwogICAgICB0aGlzLmdvb2RTdHJlYWsgPSAwOwogICAgICBpZiAodGhpcy5iYWRTdHJlYWsgPj0gQkFEX1NUUkVBS19UT19TVEVQX0RPV04gJiYKICAgICAgICAgIHRoaXMucnVuZyA8IExBRERFUi5sZW5ndGggLSAxKSB7CiAgICAgICAgdGhpcy5ydW5nICs9IDE7CiAgICAgICAgdGhpcy5iYWRTdHJlYWsgPSAwOwogICAgICAgIHJldHVybiB7IGFjdGlvbjogImRvd24iLCBydW5nOiB0aGlzLnJ1bmcgfTsKICAgICAgfQogICAgICByZXR1cm4geyBhY3Rpb246ICJub25lIiwgcnVuZzogdGhpcy5ydW5nIH07CiAgICB9CiAgICB0aGlzLmdvb2RTdHJlYWsgKz0gMTsKICAgIHRoaXMuYmFkU3RyZWFrID0gMDsKICAgIGlmICh0aGlzLmdvb2RTdHJlYWsgPj0gR09PRF9TQU1QTEVTX1RPX1NURVBfVVAgJiYgdGhpcy5ydW5nID4gdGhpcy5jZWlsaW5nKSB7CiAgICAgIHRoaXMucnVuZyAtPSAxOwogICAgICB0aGlzLmdvb2RTdHJlYWsgPSAwOwogICAgICByZXR1cm4geyBhY3Rpb246ICJ1cCIsIHJ1bmc6IHRoaXMucnVuZyB9OwogICAgfQogICAgcmV0dXJuIHsgYWN0aW9uOiAibm9uZSIsIHJ1bmc6IHRoaXMucnVuZyB9OwogIH0KfQo=
+// Clarity adaptive-quality policy — shared, dependency-free.
+//
+// The browser app implements this same policy against live getStats()
+// samples; this module exists so the policy is unit-testable and tunable
+// against measurements (npm test / npm run lab:adaptation) instead of living as
+// folklore inside the UI.
+//
+// Policy (from the product spec):
+//   - Sample every 2 seconds.
+//   - A sample is BAD when the browser reports qualityLimitationReason
+//     "bandwidth" or "cpu", OR packet loss > 8%, OR outbound fps falls
+//     below 60% of the target fps.
+//   - 3 consecutive BAD samples  -> step DOWN one ladder rung.
+//   - 20 consecutive seconds of non-bad samples (10 samples) -> step UP
+//     one rung, never above the user's chosen preset rung.
+//   - Audio is never stepped down (this policy only returns video rungs).
+//   - Manual presets are never auto-changed by this policy; it only runs
+//     under "Auto".
+
+export const LADDER = [
+  // rung 0 = highest. scale = sender scaleResolutionDownBy for that rung.
+  { name: "4K 2160p", width: 3840, height: 2160, fps: 30, maxBitrate: 16_000_000, scale: 1 },
+  { name: "QHD 1440p", width: 2560, height: 1440, fps: 30, maxBitrate: 9_000_000, scale: 1.5 },
+  { name: "Full HD 1080p", width: 1920, height: 1080, fps: 30, maxBitrate: 5_000_000, scale: 2 },
+  { name: "HD 720p", width: 1280, height: 720, fps: 30, maxBitrate: 2_500_000, scale: 3 },
+  { name: "SD 480p", width: 854, height: 480, fps: 30, maxBitrate: 1_000_000, scale: 4.5 },
+  { name: "Low 360p", width: 640, height: 360, fps: 30, maxBitrate: 600_000, scale: 6 },
+];
+
+export const SAMPLE_MS = 2000;
+export const BAD_STREAK_TO_STEP_DOWN = 3;
+export const GOOD_SAMPLES_TO_STEP_UP = 10; // 10 x 2s = 20 stable seconds
+export const LOSS_BAD_THRESHOLD = 0.08;
+export const FPS_BAD_RATIO = 0.6;
+
+export function isBadSample(sample, targetFps) {
+  if (!sample) return false; // missing data is "Unavailable", not bad
+  if (sample.qualityLimitationReason === "bandwidth" ||
+      sample.qualityLimitationReason === "cpu") return true;
+  if (typeof sample.packetLossRatio === "number" &&
+      sample.packetLossRatio > LOSS_BAD_THRESHOLD) return true;
+  if (typeof sample.framesPerSecond === "number" && targetFps > 0 &&
+      sample.framesPerSecond < targetFps * FPS_BAD_RATIO) return true;
+  return false;
+}
+
+export class AdaptationController {
+  /** @param {number} ceilingRung index into LADDER of the user's preset */
+  constructor(ceilingRung = 0) {
+    this.ceiling = ceilingRung;
+    this.rung = ceilingRung;
+    this.badStreak = 0;
+    this.goodStreak = 0;
+  }
+
+  /**
+   * Feed one 2-second sample. Returns {action, rung} where action is
+   * "down" | "up" | "none".
+   */
+  feed(sample, targetFps = 30) {
+    if (isBadSample(sample, targetFps)) {
+      this.badStreak += 1;
+      this.goodStreak = 0;
+      if (this.badStreak >= BAD_STREAK_TO_STEP_DOWN &&
+          this.rung < LADDER.length - 1) {
+        this.rung += 1;
+        this.badStreak = 0;
+        return { action: "down", rung: this.rung };
+      }
+      return { action: "none", rung: this.rung };
+    }
+    this.goodStreak += 1;
+    this.badStreak = 0;
+    if (this.goodStreak >= GOOD_SAMPLES_TO_STEP_UP && this.rung > this.ceiling) {
+      this.rung -= 1;
+      this.goodStreak = 0;
+      return { action: "up", rung: this.rung };
+    }
+    return { action: "none", rung: this.rung };
+  }
+}

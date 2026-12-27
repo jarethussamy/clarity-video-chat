@@ -1,13 +1,16 @@
 import { digest, inviteKey, openPacket, safetyCode, seal, token } from './crypto.mjs'
 import { Media } from './media.mjs'
-import { sendHints, preferVideo, tune, sampleVideo } from './quality.mjs'
+import { sendHints, preferVideo, tune, sampleVideo, profiles } from './quality.mjs'
+import { AdaptationController, LADDER } from '../scripts/adaptation.mjs'
+import { readContacts, writeContacts } from './contacts-store.mjs'
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 const roomPath = '/api/room'
 const empty = {
   phase: 'home', error: '', warning: '', invite: '', expires: 0, guest: '',
   remote: null, remoteState: {}, stats: null, peerVideo: null, safety: '', started: 0,
-  messages: [], unread: 0, manual: '', manualReply: '', ready: false, loop: false, recipient: null
+  messages: [], unread: 0, manual: '', manualReply: '', ready: false, loop: false, recipient: null,
+  sec: 'securing', identityWarning: '', adaptNotice: '', adaptRung: '', rejoin: null
 }
 const safeName = s => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 40) || 'Guest'
 const offline = 'Call links are unavailable on this site. Try again or pair with codes in Settings.'
@@ -148,6 +151,7 @@ export class Call {
   host(recipient) {
     const s = this.begin({ host: true })
     if (!s) return
+    s.contactId = recipient?.id || null
     this.run(s, async () => {
       s.key = await inviteKey(s.secret)
       const { id } = await this.action(s, 'create', { proof: await digest('join/' + s.secret) })
@@ -236,12 +240,7 @@ export class Call {
     pc.onconnectionstatechange = () => {
       if (this.session !== s) return
       if (pc.connectionState === 'connected') this.connected(s)
-      if (pc.connectionState === 'failed') this.finish(relayError, true)
-      if (pc.connectionState === 'disconnected') {
-        this.set({ phase: 'reconnecting' })
-        clearTimeout(s.disconnect)
-        s.disconnect = setTimeout(() => { if (this.session === s) this.finish('Connection lost. Start a new call.', true) }, 15000)
-      }
+      if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') this.onIceTrouble(s)
     }
     if (s.host) this.bindChannel(s, pc.createDataChannel('clarity-v2'))
     else {
@@ -262,6 +261,90 @@ export class Call {
     if (!s.host && !s.manual) this.watch(s)
     return desc
   }
+  // Bounded ICE restart: at most 3 restartIce() attempts with backoff
+  // (1s, then checks at 2s/4s/8s). restartIce does not touch media tracks,
+  // so mute/camera choices survive. If the transport never comes back the
+  // call ends and a Rejoin action is surfaced for the host's contact
+  // instead of looping forever.
+  onIceTrouble(s) {
+    if (this.session !== s) return
+    if (s.iceRestarting) return
+    s.iceRestarting = true
+    s.iceAttempts = 0
+    this.set({ phase: 'reconnecting' })
+    const attempt = () => {
+      if (this.session !== s) return
+      if (s.pc?.connectionState === 'connected') return
+      if (s.iceAttempts >= 3) {
+        const recipient = this.state.recipient
+        this.finish('Connection lost after several retries. Start a new call to try again.', true)
+        if (recipient) this.set({ rejoin: recipient })
+        return
+      }
+      s.iceAttempts += 1
+      try { s.pc?.restartIce() } catch { /* Older browser: the give-up path still applies. */ }
+      s.restartTimer = setTimeout(attempt, s.iceAttempts === 1 ? 2000 : s.iceAttempts === 2 ? 4000 : 8000)
+    }
+    s.restartTimer = setTimeout(attempt, 1000)
+  }
+  // Feed live stats through the shared adaptation policy. The monitor
+  // ticks every 1200ms; the controller is fed at its own 2s cadence.
+  // Only runs under the Auto preset; audio is never stepped down.
+  adaptStep(s, stats) {
+    if (s.loop || this.media.options.profile !== 'auto') { s.adapt = null; return }
+    if (!s.adapt) { s.adapt = new AdaptationController(0); s.lastAdaptFeed = 0 }
+    const now = Date.now()
+    if (now - (s.lastAdaptFeed || 0) < 2000) return
+    s.lastAdaptFeed = now
+    const sample = {
+      qualityLimitationReason: stats?.limitation ?? undefined,
+      packetLossRatio: stats?.packetLossPct != null ? stats.packetLossPct / 100 : undefined,
+      framesPerSecond: stats?.sent?.fps ?? undefined
+    }
+    const { action, rung } = s.adapt.feed(sample, profiles[this.media.options.profile].fps)
+    if (action === 'down') {
+      this.applyRung(rung)
+      this.set({ adaptNotice: 'Video reduced to keep voices clear.', adaptRung: LADDER[rung].name })
+    } else if (action === 'up') {
+      this.applyRung(rung)
+      this.set({ adaptNotice: '', adaptRung: LADDER[rung].name })
+    }
+  }
+  async applyRung(rungIndex) {
+    const sender = this.media.senders.video
+    if (!sender?.track) return
+    const rung = LADDER[rungIndex]
+    try {
+      const params = sender.getParameters()
+      if (!params.encodings?.length) return
+      for (const layer of params.encodings) {
+        layer.maxBitrate = rung.maxBitrate
+        layer.scaleResolutionDownBy = rung.scale
+      }
+      params.degradationPreference = 'balanced'
+      await sender.setParameters(params)
+    } catch { /* Browser-managed bitrate. */ }
+  }
+  // The user compared the safety codes out-of-band and they matched.
+  confirmCodes() {
+    const s = this.session
+    if (!s || !this.state.safety) return
+    s.codesConfirmed = true
+    this.set({ sec: 'verified', identityWarning: '' })
+  }
+  // Persist this call's DTLS fingerprint as the contact's verified one.
+  markVerified() {
+    const s = this.session
+    if (!s?.contactId || !this.state.safety) return false
+    const contacts = readContacts()
+    if (!contacts) return false
+    try {
+      writeContacts(localStorage, contacts.map(c => c.id === s.contactId
+        ? { ...c, identityVerified: true, verifiedFingerprint: this.state.safety } : c))
+    } catch { return false }
+    this.set({ sec: 'verified', identityWarning: '' })
+    return true
+  }
   watch(s) {
     clearTimeout(s.connectTimeout)
     if (this.session !== s || s.connected) return
@@ -275,6 +358,10 @@ export class Call {
     clearTimeout(s.disconnect)
     clearTimeout(s.connectTimeout)
     clearTimeout(s.timeout)
+    clearTimeout(s.restartTimer)
+    s.iceRestarting = false
+    s.iceAttempts = 0
+    s.everConnected = true
     if (s.connected) return this.set({ phase: 'live' })
     s.connected = true
     this.discardRoom(s)
@@ -284,8 +371,20 @@ export class Call {
     await tune(this.media.senders.video, this.media.options)
     try {
       const safety = await safetyCode(s.pc)
-      if (this.session === s) this.set({ safety })
-    } catch { /* Never invent a fingerprint. */ }
+      if (this.session === s) {
+        let identityWarning = ''
+        if (s.contactId && safety) {
+          const contact = readContacts()?.find(c => c.id === s.contactId)
+          if (contact?.identityVerified && contact.verifiedFingerprint && contact.verifiedFingerprint !== safety) {
+            identityWarning = 'The safety code for this contact has changed since you verified it. Check with them through another channel before trusting this call.'
+          }
+        }
+        this.set({ safety, sec: s.codesConfirmed ? 'verified' : 'unverified', identityWarning })
+      }
+    } catch {
+      // Never invent a fingerprint: without one, protection is unavailable.
+      if (this.session === s) this.set({ sec: 'unavailable' })
+    }
   }
   monitor(s) {
     const history = {}
@@ -296,6 +395,7 @@ export class Call {
         this.samples.push(stats)
         if (this.samples.length > 3600) this.samples.shift()
         this.set({ stats })
+        this.adaptStep(s, stats)
         const frame = stats.received
         this.send({ type: 'received', width: frame?.width || 0, height: frame?.height || 0, fps: frame?.fps || 0 })
       } catch { /* Stats are optional. */ }
@@ -368,7 +468,7 @@ export class Call {
       this.send({ type: 'bye' })
       s.stop.abort()
       this.discardRoom(s)
-      for (const timer of [s.timeout, s.disconnect, s.connectTimeout, s.stats]) clearTimeout(timer)
+      for (const timer of [s.timeout, s.disconnect, s.connectTimeout, s.stats, s.restartTimer]) clearTimeout(timer)
       this.channel?.close()
       this.channel = null
       s.pc?.close()

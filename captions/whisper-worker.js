@@ -1,1 +1,85 @@
-LyoqCiAqIENsYXJpdHkgY2FwdGlvbnMgd29ya2VyLgogKgogKiBSdW5zIGluc2lkZSBhIFdlYiBXb3JrZXIuIExvYWRzIHRoZSBzZWxmLWJ1aWx0IHdoaXNwZXIuY3BwIFdBU00gbW9kdWxlCiAqIChzZWUgUkVBRE1FLm1kIGluIHRoaXMgZm9sZGVyKSBwbHVzIHRoZSBwaW5uZWQgbW9kZWwgZmlsZSwgdGhlbiBhY2NlcHRzCiAqIGJvdW5kZWQgY2h1bmtzIG9mIHJlbW90ZS1jYWxsIGF1ZGlvIChGbG9hdDMyLCBhbnkgc2FtcGxlIHJhdGUpIG92ZXIKICogcG9zdE1lc3NhZ2UsIHJlc2FtcGxlcyB0byBtb25vIDE2IGtIeiwgcnVucyBpbmZlcmVuY2UsIGFuZCBwb3N0cyBiYWNrCiAqIGludGVyaW0gY2FwdGlvbiB0ZXh0LiBOb3RoaW5nIGlzIHBlcnNpc3RlZDsgY2xvc2luZyB0aGUgd29ya2VyIGRpc2NhcmRzCiAqIGV2ZXJ5dGhpbmcuCiAqCiAqIFByb3RvY29sOgogKiAgIGluIDoge3R5cGU6ImluaXQiLCBtb2R1bGVVcmwsIG1vZGVsVXJsfQogKiAgICAgICAge3R5cGU6ImF1ZGlvIiwgc2FtcGxlczpGbG9hdDMyQXJyYXksIHNhbXBsZVJhdGU6bnVtYmVyfQogKiAgICAgICAge3R5cGU6InN0b3AifQogKiAgIG91dDoge3R5cGU6InJlYWR5In0gfCB7dHlwZToiY2FwdGlvbiIsIHRleHQsIGZpbmFsOmJvb2xlYW59CiAqICAgICAgICB7dHlwZToiZXJyb3IiLCBtZXNzYWdlfSB8IHt0eXBlOiJzdG9wcGVkIn0KICoKICogSWYgdGhlIG1vZHVsZSBvciBtb2RlbCBmYWlscyB0byBsb2FkLCB0aGUgd29ya2VyIHJlcG9ydHMgImVycm9yIiBhbmQgdGhlCiAqIGNhbGwgVUkgZGlzYWJsZXMgY2FwdGlvbnMg4oCUIGEgY2FsbCBtdXN0IG5ldmVyIGRlcGVuZCBvbiB0aGlzIHdvcmtlci4KICovCgpjb25zdCBSSU5HX1NFQ09ORFMgPSA4OyAgICAgICAgICAgICAgIC8vIGJvdW5kZWQgYnVmZmVyOiBtYXggOHMgb2YgYXVkaW8KY29uc3QgVEFSR0VUX1JBVEUgPSAxNjAwMDsKbGV0IHdoaXNwZXIgPSBudWxsOwpsZXQgcmluZyA9IG5ldyBGbG9hdDMyQXJyYXkoVEFSR0VUX1JBVEUgKiBSSU5HX1NFQ09ORFMpOwpsZXQgcmluZ0xlbiA9IDA7CmxldCBidXN5ID0gZmFsc2U7CgpmdW5jdGlvbiByZXNhbXBsZVRvMTZrKHNhbXBsZXMsIHNhbXBsZVJhdGUpIHsKICBpZiAoc2FtcGxlUmF0ZSA9PT0gVEFSR0VUX1JBVEUpIHJldHVybiBzYW1wbGVzOwogIGNvbnN0IHJhdGlvID0gc2FtcGxlUmF0ZSAvIFRBUkdFVF9SQVRFOwogIGNvbnN0IG91dCA9IG5ldyBGbG9hdDMyQXJyYXkoTWF0aC5mbG9vcihzYW1wbGVzLmxlbmd0aCAvIHJhdGlvKSk7CiAgZm9yIChsZXQgaSA9IDA7IGkgPCBvdXQubGVuZ3RoOyBpKyspIHsKICAgIC8vIFNpbXBsZSBhcmVhLWF2ZXJhZ2UgZG93bnNhbXBsZSAoYWRlcXVhdGUgZm9yIHNwZWVjaCBjYXB0aW9uaW5nKS4KICAgIGNvbnN0IHN0YXJ0ID0gTWF0aC5mbG9vcihpICogcmF0aW8pOwogICAgY29uc3QgZW5kID0gTWF0aC5taW4oc2FtcGxlcy5sZW5ndGgsIE1hdGguZmxvb3IoKGkgKyAxKSAqIHJhdGlvKSk7CiAgICBsZXQgc3VtID0gMDsKICAgIGZvciAobGV0IGogPSBzdGFydDsgaiA8IGVuZDsgaisrKSBzdW0gKz0gc2FtcGxlc1tqXTsKICAgIG91dFtpXSA9IHN1bSAvIE1hdGgubWF4KDEsIGVuZCAtIHN0YXJ0KTsKICB9CiAgcmV0dXJuIG91dDsKfQoKc2VsZi5vbm1lc3NhZ2UgPSBhc3luYyAoZSkgPT4gewogIGNvbnN0IG1zZyA9IGUuZGF0YSB8fCB7fTsKICB0cnkgewogICAgaWYgKG1zZy50eXBlID09PSAiaW5pdCIpIHsKICAgICAgaWYgKCFtc2cubW9kdWxlVXJsIHx8ICFtc2cubW9kZWxVcmwpIHRocm93IG5ldyBFcnJvcigibW9kdWxlL21vZGVsIFVSTCBtaXNzaW5nIik7CiAgICAgIC8vIFRoZSB3aGlzcGVyLmNwcCBXQVNNIGJ1aWxkIGV4cG9zZXMgYSBmYWN0b3J5IGZ1bmN0aW9uIG9uIGltcG9ydC4KICAgICAgaW1wb3J0U2NyaXB0cyhtc2cubW9kdWxlVXJsKTsKICAgICAgY29uc3QgZmFjdG9yeSA9IHNlbGYuV2hpc3BlckZhY3RvcnkgfHwgc2VsZi5Nb2R1bGU7CiAgICAgIGlmICghZmFjdG9yeSkgdGhyb3cgbmV3IEVycm9yKCJ3aGlzcGVyIG1vZHVsZSBkaWQgbm90IGV4cG9zZSBhIGZhY3RvcnkiKTsKICAgICAgd2hpc3BlciA9IGF3YWl0IGZhY3RvcnkoeyBsb2NhdGVGaWxlOiAocCkgPT4gbmV3IFVSTChwLCBtc2cubW9kdWxlVXJsKS5ocmVmIH0pOwogICAgICBjb25zdCBtb2RlbEJ5dGVzID0gYXdhaXQgKGF3YWl0IGZldGNoKG1zZy5tb2RlbFVybCkpLmFycmF5QnVmZmVyKCk7CiAgICAgIGNvbnN0IG9rID0gd2hpc3Blci5GUwogICAgICAgID8gKHdoaXNwZXIuRlMud3JpdGVGaWxlKCJtb2RlbC5iaW4iLCBuZXcgVWludDhBcnJheShtb2RlbEJ5dGVzKSksIHRydWUpCiAgICAgICAgOiBmYWxzZTsKICAgICAgaWYgKCFvaykgdGhyb3cgbmV3IEVycm9yKCJjb3VsZCBub3Qgc3RhZ2UgbW9kZWwgaW4gbW9kdWxlIEZTIik7CiAgICAgIHNlbGYucG9zdE1lc3NhZ2UoeyB0eXBlOiAicmVhZHkiIH0pOwogICAgfSBlbHNlIGlmIChtc2cudHlwZSA9PT0gImF1ZGlvIikgewogICAgICBpZiAoIXdoaXNwZXIgfHwgYnVzeSkgcmV0dXJuOyAvLyBkcm9wIHJhdGhlciB0aGFuIHF1ZXVlIHVuYm91bmRlZGx5CiAgICAgIGNvbnN0IG1vbm8gPSByZXNhbXBsZVRvMTZrKG1zZy5zYW1wbGVzLCBtc2cuc2FtcGxlUmF0ZSB8fCBUQVJHRVRfUkFURSk7CiAgICAgIGNvbnN0IHRha2UgPSBNYXRoLm1pbihtb25vLmxlbmd0aCwgcmluZy5sZW5ndGggLSByaW5nTGVuKTsKICAgICAgcmluZy5zZXQobW9uby5zdWJhcnJheSgwLCB0YWtlKSwgcmluZ0xlbik7CiAgICAgIHJpbmdMZW4gKz0gdGFrZTsKICAgICAgaWYgKHJpbmdMZW4gPj0gVEFSR0VUX1JBVEUgKiAyKSB7IC8vIHJ1biBvbiA+PTJzIHdpbmRvd3MKICAgICAgICBidXN5ID0gdHJ1ZTsKICAgICAgICBjb25zdCB3aW5kb3cgPSByaW5nLnNsaWNlKDAsIHJpbmdMZW4pOwogICAgICAgIHJpbmdMZW4gPSAwOwogICAgICAgIC8vIHdoaXNwZXJfZnVsbCBpcyBleHBvc2VkIGJ5IHRoZSBtb2R1bGUgYnVpbGQgYXMgYHRyYW5zY3JpYmVgLgogICAgICAgIGNvbnN0IHRleHQgPSB0eXBlb2Ygd2hpc3Blci50cmFuc2NyaWJlID09PSAiZnVuY3Rpb24iCiAgICAgICAgICA/IHdoaXNwZXIudHJhbnNjcmliZSgibW9kZWwuYmluIiwgd2luZG93KQogICAgICAgICAgOiAiIjsKICAgICAgICBidXN5ID0gZmFsc2U7CiAgICAgICAgaWYgKHRleHQpIHNlbGYucG9zdE1lc3NhZ2UoeyB0eXBlOiAiY2FwdGlvbiIsIHRleHQ6IFN0cmluZyh0ZXh0KS50cmltKCksIGZpbmFsOiBmYWxzZSB9KTsKICAgICAgfQogICAgfSBlbHNlIGlmIChtc2cudHlwZSA9PT0gInN0b3AiKSB7CiAgICAgIHJpbmdMZW4gPSAwOwogICAgICBzZWxmLnBvc3RNZXNzYWdlKHsgdHlwZTogInN0b3BwZWQiIH0pOwogICAgfQogIH0gY2F0Y2ggKGVycikgewogICAgYnVzeSA9IGZhbHNlOwogICAgc2VsZi5wb3N0TWVzc2FnZSh7IHR5cGU6ICJlcnJvciIsIG1lc3NhZ2U6IFN0cmluZyhlcnIgJiYgZXJyLm1lc3NhZ2UgfHwgZXJyKSB9KTsKICB9Cn07Cg==
+/**
+ * Clarity captions worker.
+ *
+ * Runs inside a Web Worker. Loads the self-built whisper.cpp WASM module
+ * (see README.md in this folder) plus the pinned model file, then accepts
+ * bounded chunks of remote-call audio (Float32, any sample rate) over
+ * postMessage, resamples to mono 16 kHz, runs inference, and posts back
+ * interim caption text. Nothing is persisted; closing the worker discards
+ * everything.
+ *
+ * Protocol:
+ *   in : {type:"init", moduleUrl, modelUrl}
+ *        {type:"audio", samples:Float32Array, sampleRate:number}
+ *        {type:"stop"}
+ *   out: {type:"ready"} | {type:"caption", text, final:boolean}
+ *        {type:"error", message} | {type:"stopped"}
+ *
+ * If the module or model fails to load, the worker reports "error" and the
+ * call UI disables captions — a call must never depend on this worker.
+ */
+
+const RING_SECONDS = 8;               // bounded buffer: max 8s of audio
+const TARGET_RATE = 16000;
+let whisper = null;
+let ring = new Float32Array(TARGET_RATE * RING_SECONDS);
+let ringLen = 0;
+let busy = false;
+
+function resampleTo16k(samples, sampleRate) {
+  if (sampleRate === TARGET_RATE) return samples;
+  const ratio = sampleRate / TARGET_RATE;
+  const out = new Float32Array(Math.floor(samples.length / ratio));
+  for (let i = 0; i < out.length; i++) {
+    // Simple area-average downsample (adequate for speech captioning).
+    const start = Math.floor(i * ratio);
+    const end = Math.min(samples.length, Math.floor((i + 1) * ratio));
+    let sum = 0;
+    for (let j = start; j < end; j++) sum += samples[j];
+    out[i] = sum / Math.max(1, end - start);
+  }
+  return out;
+}
+
+self.onmessage = async (e) => {
+  const msg = e.data || {};
+  try {
+    if (msg.type === "init") {
+      if (!msg.moduleUrl || !msg.modelUrl) throw new Error("module/model URL missing");
+      // The whisper.cpp WASM build exposes a factory function on import.
+      importScripts(msg.moduleUrl);
+      const factory = self.WhisperFactory || self.Module;
+      if (!factory) throw new Error("whisper module did not expose a factory");
+      whisper = await factory({ locateFile: (p) => new URL(p, msg.moduleUrl).href });
+      const modelBytes = await (await fetch(msg.modelUrl)).arrayBuffer();
+      const ok = whisper.FS
+        ? (whisper.FS.writeFile("model.bin", new Uint8Array(modelBytes)), true)
+        : false;
+      if (!ok) throw new Error("could not stage model in module FS");
+      self.postMessage({ type: "ready" });
+    } else if (msg.type === "audio") {
+      if (!whisper || busy) return; // drop rather than queue unboundedly
+      const mono = resampleTo16k(msg.samples, msg.sampleRate || TARGET_RATE);
+      const take = Math.min(mono.length, ring.length - ringLen);
+      ring.set(mono.subarray(0, take), ringLen);
+      ringLen += take;
+      if (ringLen >= TARGET_RATE * 2) { // run on >=2s windows
+        busy = true;
+        const window = ring.slice(0, ringLen);
+        ringLen = 0;
+        // whisper_full is exposed by the module build as `transcribe`.
+        const text = typeof whisper.transcribe === "function"
+          ? whisper.transcribe("model.bin", window)
+          : "";
+        busy = false;
+        if (text) self.postMessage({ type: "caption", text: String(text).trim(), final: false });
+      }
+    } else if (msg.type === "stop") {
+      ringLen = 0;
+      self.postMessage({ type: "stopped" });
+    }
+  } catch (err) {
+    busy = false;
+    self.postMessage({ type: "error", message: String(err && err.message || err) });
+  }
+};

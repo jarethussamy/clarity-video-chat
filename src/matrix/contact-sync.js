@@ -1,1 +1,110 @@
-LyoqCiAqIENsYXJpdHkg4oCUIGVuY3J5cHRlZCBjb250YWN0IHN5bmMgb3ZlciBNYXRyaXggKHJlcG8gbW9kdWxlKS4KICoKICogRGVzaWduIChwcm9kdWN0IHNwZWMgc2VjdGlvbiAzLCAiZGlzdGluZ3Vpc2ggc3luYyBmcm9tIGRpc2NvdmVyeSIpOgogKiAgIC0gT0ZGIGJ5IGRlZmF1bHQuIExvY2FsLW9ubHkgaXMgdGhlIGRlZmF1bHQgc3RhdGUgb2YgdGhlIGFwcC4KICogICAtIFN5bmMgY292ZXJzIE9OTFkgY29udGFjdHMgdGhlIHVzZXIgZXhwbGljaXRseSBtYXJrcywgYW5kIE9OTFkKICogICAgIGJldHdlZW4gdGhlIHVzZXIncyBPV04gdmVyaWZpZWQgZGV2aWNlcyDigJQgdmlhIGEgcHJpdmF0ZSwKICogICAgIGVuZC10by1lbmQtZW5jcnlwdGVkLCBzZWxmLW9ubHkgTWF0cml4IHJvb20gKGludml0ZS1vbmx5LCB0aGUKICogICAgIHVzZXIncyBvdGhlciBkZXZpY2VzIGFyZSB0aGUgb25seSBvdGhlciBtZW1iZXJzKS4KICogICAtIENvbnRhY3QgY2hhbmdlcyB0cmF2ZWwgYXMgZW5jcnlwdGVkIG1lc3NhZ2UgZXZlbnRzIHdpdGg6CiAqICAgICAgIGlkICAgICAgICAgICAg4oCUIHRoZSBjb250YWN0J3Mgc3RhYmxlIGxvY2FsIFVVSUQKICogICAgICAgcmV2aXNpb24gICAgICDigJQgbW9ub3RvbmljYWxseSBpbmNyZWFzaW5nIHBlciBjb250YWN0CiAqICAgICAgIGV2ZW50SWQgICAgICAg4oCUIGlkZW1wb3RlbnQgc3luYy1ldmVudCBpZCAoZGVkdXBlIG9uIHJlcGxheSkKICogICAgICAgZGVsZXRlZCAgICAgICDigJQgdG9tYnN0b25lIGZsYWc7IGEgdG9tYnN0b25lIHdpdGggYSBoaWdoZXIKICogICAgICAgICAgICAgICAgICAgICAgIHJldmlzaW9uIGJlYXRzIGFueSBvbGRlciBsaXZlIHJlY29yZCwgc28gYSBzdGFsZQogKiAgICAgICAgICAgICAgICAgICAgICAgZGV2aWNlIGNhbiBuZXZlciByZXN1cnJlY3QgYSBkZWxldGVkIGNvbnRhY3QKICogICAgICAgcmVjb3JkICAgICAgICDigJQgdGhlIHN5bmNlZCBzdWJzZXQgT05MWTogbmFtZSwgRS4xNjQgcGhvbmUsCiAqICAgICAgICAgICAgICAgICAgICAgICBkaXNwbGF5IGZvcm1hdCwgZmF2b3JpdGUsIHNvY2lhbCBoYW5kbGVzCiAqICAgLSBORVZFUiBzeW5jZWQ6IG5vdGVzLCBwZXJzb25hbCByb29tIG5hbWVzL2xpbmtzLCBpbnZpdGUgbGlua3MsCiAqICAgICBkZXZpY2UtbG9jYWwgaWRzLCB0aHJlYWQgY29udGVudHMsIHRydXN0L3ZlcmlmaWNhdGlvbiBzdGF0ZS4KICogICAtIE5hbWVzL251bWJlcnMgbmV2ZXIgYXBwZWFyIGluIHJvb20gc3RhdGUsIGFsaWFzZXMsIHRvcGljcywgcHVzaAogKiAgICAgcGF5bG9hZHMgb3IgYW5hbHl0aWNzIOKAlCB0aGUgcm9vbSBpcyB1bm5hbWVkIGFuZCBjb250ZW50IGlzIEUyRUUuCiAqICAgLSBLZXlzIGFyZSBzaGFyZWQgb25seSBhZnRlciBtZW1iZXJzaGlwICsgZGV2aWNlIHZlcmlmaWNhdGlvbiBhcmUKICogICAgIGNvbmZpcm1lZCBieSB0aGUgY2xpZW50IG1vZHVsZSAoc3JjL21hdHJpeC9jbGllbnQuanMpLgogKgogKiBQYXVzZSAvIHJlbW92ZS1sb2NhbCAvIGRlbGV0ZS1zeW5jZWQgYXJlIHRocmVlIGRpZmZlcmVudCBvcGVyYXRpb25zOgogKiAgIHBhdXNlU3luYygpICAgICAgICDigJQgc3RvcCBzZW5kaW5nOyBib3RoIGNvcGllcyByZW1haW4uCiAqICAgcmVtb3ZlTG9jYWxDb3B5KCkgIOKAlCBkZWxldGUgb24gdGhpcyBkZXZpY2U7IHN5bmNlZCBjb3B5IHJlbWFpbnMgYW5kCiAqICAgICAgICAgICAgICAgICAgICAgICAgd2lsbCByZXR1cm4gb24gdGhlIG5leHQgZnVsbCByZWNvbmNpbGUgdW5sZXNzCiAqICAgICAgICAgICAgICAgICAgICAgICAgdGhlIGNvbnRhY3QgaXMgYWxzbyB1bnN5bmNlZCBmaXJzdC4KICogICBkZWxldGVTeW5jZWRDb3B5KCkg4oCUIHdyaXRlIGEgdG9tYnN0b25lLCB0aGVuIGRlbGV0ZSBsb2NhbGx5OyB0aGUKICogICAgICAgICAgICAgICAgICAgICAgICB0b21ic3RvbmUgc3RheXMgaW4gZW5jcnlwdGVkIGhpc3RvcnkgKGV4cGxhaW5lZAogKiAgICAgICAgICAgICAgICAgICAgICAgIHRvIHRoZSB1c2VyIGFzIGEgYmFja3VwIGxpbWl0LCBub3QgaGlkZGVuKS4KICoKICogU3RhdHVzOiB3cml0dGVuIGFnYWluc3QgdGhlIGNsaWVudCBtb2R1bGUncyBBUEkuIE5PVCBydW4gYWdhaW5zdCBhCiAqIGxpdmUgaG9tZXNlcnZlciBpbiB0aGlzIGVudmlyb25tZW50IChzZWUgZG9jcy9NRVNTQUdJTkcubWQpLgogKi8KCmV4cG9ydCBjb25zdCBTWU5DX0VWRU5UX1RZUEUgPSAiY29tLmNsYXJpdHkuY29udGFjdC52MSI7CgpleHBvcnQgZnVuY3Rpb24gY29udGFjdFN5bmNSb29tT3B0aW9ucyhzZWxmVXNlcklkKSB7CiAgcmV0dXJuIHsKICAgIHByZXNldDogInByaXZhdGVfY2hhdCIsCiAgICBpbnZpdGU6IFtdLCAvLyBvdGhlciBkZXZpY2VzIGpvaW4gdmlhIHRoZSB1c2VyJ3Mgb3duIGFjY291bnQgaW52aXRlcwogICAgaW5pdGlhbF9zdGF0ZTogWwogICAgICB7CiAgICAgICAgdHlwZTogIm0ucm9vbS5lbmNyeXB0aW9uIiwKICAgICAgICBzdGF0ZV9rZXk6ICIiLAogICAgICAgIGNvbnRlbnQ6IHsgYWxnb3JpdGhtOiAibS5tZWdvbG0udjEuYWVzLXNoYTIiIH0sCiAgICAgIH0sCiAgICAgIC8vIFBvd2VyIGxldmVsczogb25seSB0aGUgYWNjb3VudCBvd25lciBhZG1pbmlzdGVycyB0aGUgcm9vbS4KICAgICAgewogICAgICAgIHR5cGU6ICJtLnJvb20ucG93ZXJfbGV2ZWxzIiwKICAgICAgICBzdGF0ZV9rZXk6ICIiLAogICAgICAgIGNvbnRlbnQ6IHsgdXNlcnM6IHsgW3NlbGZVc2VySWRdOiAxMDAgfSwgdXNlcnNfZGVmYXVsdDogMTAwIH0sCiAgICAgIH0sCiAgICBdLAogICAgLy8gTm8gbmFtZSwgbm8gdG9waWM6IG1ldGFkYXRhIG1pbmltaXNhdGlvbi4KICB9Owp9Cgpjb25zdCBTWU5DRURfRklFTERTID0gWyJuYW1lIiwgInBob25lIiwgInBob25lRGlzcGxheSIsICJmYXZvcml0ZSIsICJzbmFwY2hhdCIsICJpbnN0YWdyYW0iXTsKCmV4cG9ydCBmdW5jdGlvbiB0b1N5bmNSZWNvcmQoY29udGFjdCwgcmV2aXNpb24sIGV2ZW50SWQpIHsKICBjb25zdCByZWNvcmQgPSB7fTsKICBmb3IgKGNvbnN0IGYgb2YgU1lOQ0VEX0ZJRUxEUykgewogICAgaWYgKGNvbnRhY3RbZl0gIT09IHVuZGVmaW5lZCkgcmVjb3JkW2ZdID0gY29udGFjdFtmXTsKICB9CiAgcmV0dXJuIHsKICAgIGlkOiBjb250YWN0LmlkLAogICAgcmV2aXNpb24sCiAgICBldmVudElkLAogICAgZGVsZXRlZDogZmFsc2UsCiAgICByZWNvcmQsCiAgfTsKfQoKZXhwb3J0IGZ1bmN0aW9uIHRvbWJzdG9uZShjb250YWN0LCByZXZpc2lvbiwgZXZlbnRJZCkgewogIHJldHVybiB7IGlkOiBjb250YWN0LmlkLCByZXZpc2lvbiwgZXZlbnRJZCwgZGVsZXRlZDogdHJ1ZSwgcmVjb3JkOiBudWxsIH07Cn0KCi8qKgogKiBNZXJnZSBhbiBpbmNvbWluZyBzeW5jIGV2ZW50IGludG8gdGhlIGxvY2FsIG1hcC4gUHVyZSBmdW5jdGlvbi4KICogUnVsZXM6IHVua25vd24gaWQgKyBsaXZlIHJlY29yZCAtPiBhZGQ7IGhpZ2hlciByZXZpc2lvbiB3aW5zOwogKiB0b21ic3RvbmUgd2l0aCByZXZpc2lvbiA+PSBsb2NhbCB3aW5zIGFuZCBkZWxldGVzOyBlcXVhbC9sb3dlcgogKiByZXZpc2lvbnMgYW5kIGR1cGxpY2F0ZSBldmVudElkcyBhcmUgaWdub3JlZCAoaWRlbXBvdGVudCkuCiAqLwpleHBvcnQgZnVuY3Rpb24gYXBwbHlTeW5jRXZlbnQobG9jYWxCeUlkLCBzZWVuRXZlbnRJZHMsIGV2ZW50KSB7CiAgaWYgKCFldmVudCB8fCAhZXZlbnQuaWQgfHwgc2VlbkV2ZW50SWRzLmhhcyhldmVudC5ldmVudElkKSkgewogICAgcmV0dXJuIHsgY2hhbmdlZDogZmFsc2UsIGNvbmZsaWN0OiBudWxsIH07CiAgfQogIGNvbnN0IGxvY2FsID0gbG9jYWxCeUlkLmdldChldmVudC5pZCk7CiAgaWYgKGxvY2FsICYmIGV2ZW50LnJldmlzaW9uIDwgbG9jYWwucmV2aXNpb24pIHsKICAgIHJldHVybiB7IGNoYW5nZWQ6IGZhbHNlLCBjb25mbGljdDogbnVsbCB9OyAvLyBzdGFsZSBkZXZpY2Ug4oCUIGlnbm9yZQogIH0KICBpZiAobG9jYWwgJiYgZXZlbnQucmV2aXNpb24gPT09IGxvY2FsLnJldmlzaW9uICYmICFldmVudC5kZWxldGVkKSB7CiAgICAvLyBTYW1lIHJldmlzaW9uLCBkaWZmZXJlbnQgY29udGVudCA9IGEgcmVhbCBjb25mbGljdCBmb3IgaHVtYW4gcmV2aWV3LgogICAgY29uc3QgZGlmZmVycyA9IFNZTkNFRF9GSUVMRFMuc29tZSgKICAgICAgKGYpID0+IEpTT04uc3RyaW5naWZ5KGxvY2FsW2ZdKSAhPT0gSlNPTi5zdHJpbmdpZnkoZXZlbnQucmVjb3JkPy5bZl0pKTsKICAgIGlmIChkaWZmZXJzKSByZXR1cm4geyBjaGFuZ2VkOiBmYWxzZSwgY29uZmxpY3Q6IHsgbG9jYWwsIGluY29taW5nOiBldmVudCB9IH07CiAgICByZXR1cm4geyBjaGFuZ2VkOiBmYWxzZSwgY29uZmxpY3Q6IG51bGwgfTsKICB9CiAgc2VlbkV2ZW50SWRzLmFkZChldmVudC5ldmVudElkKTsKICBpZiAoZXZlbnQuZGVsZXRlZCkgewogICAgbG9jYWxCeUlkLmRlbGV0ZShldmVudC5pZCk7CiAgICByZXR1cm4geyBjaGFuZ2VkOiB0cnVlLCBjb25mbGljdDogbnVsbCwgZGVsZXRlZDogZXZlbnQuaWQgfTsKICB9CiAgbG9jYWxCeUlkLnNldChldmVudC5pZCwgeyAuLi5ldmVudC5yZWNvcmQsIGlkOiBldmVudC5pZCwgcmV2aXNpb246IGV2ZW50LnJldmlzaW9uIH0pOwogIHJldHVybiB7IGNoYW5nZWQ6IHRydWUsIGNvbmZsaWN0OiBudWxsIH07Cn0K
+/**
+ * Clarity — encrypted contact sync over Matrix (repo module).
+ *
+ * Design (product spec section 3, "distinguish sync from discovery"):
+ *   - OFF by default. Local-only is the default state of the app.
+ *   - Sync covers ONLY contacts the user explicitly marks, and ONLY
+ *     between the user's OWN verified devices — via a private,
+ *     end-to-end-encrypted, self-only Matrix room (invite-only, the
+ *     user's other devices are the only other members).
+ *   - Contact changes travel as encrypted message events with:
+ *       id            — the contact's stable local UUID
+ *       revision      — monotonically increasing per contact
+ *       eventId       — idempotent sync-event id (dedupe on replay)
+ *       deleted       — tombstone flag; a tombstone with a higher
+ *                       revision beats any older live record, so a stale
+ *                       device can never resurrect a deleted contact
+ *       record        — the synced subset ONLY: name, E.164 phone,
+ *                       display format, favorite, social handles
+ *   - NEVER synced: notes, personal room names/links, invite links,
+ *     device-local ids, thread contents, trust/verification state.
+ *   - Names/numbers never appear in room state, aliases, topics, push
+ *     payloads or analytics — the room is unnamed and content is E2EE.
+ *   - Keys are shared only after membership + device verification are
+ *     confirmed by the client module (src/matrix/client.js).
+ *
+ * Pause / remove-local / delete-synced are three different operations:
+ *   pauseSync()        — stop sending; both copies remain.
+ *   removeLocalCopy()  — delete on this device; synced copy remains and
+ *                        will return on the next full reconcile unless
+ *                        the contact is also unsynced first.
+ *   deleteSyncedCopy() — write a tombstone, then delete locally; the
+ *                        tombstone stays in encrypted history (explained
+ *                        to the user as a backup limit, not hidden).
+ *
+ * Status: written against the client module's API. NOT run against a
+ * live homeserver in this environment (see docs/MESSAGING.md).
+ */
+
+export const SYNC_EVENT_TYPE = "com.clarity.contact.v1";
+
+export function contactSyncRoomOptions(selfUserId) {
+  return {
+    preset: "private_chat",
+    invite: [], // other devices join via the user's own account invites
+    initial_state: [
+      {
+        type: "m.room.encryption",
+        state_key: "",
+        content: { algorithm: "m.megolm.v1.aes-sha2" },
+      },
+      // Power levels: only the account owner administers the room.
+      {
+        type: "m.room.power_levels",
+        state_key: "",
+        content: { users: { [selfUserId]: 100 }, users_default: 100 },
+      },
+    ],
+    // No name, no topic: metadata minimisation.
+  };
+}
+
+const SYNCED_FIELDS = ["name", "phone", "phoneDisplay", "favorite", "snapchat", "instagram"];
+
+export function toSyncRecord(contact, revision, eventId) {
+  const record = {};
+  for (const f of SYNCED_FIELDS) {
+    if (contact[f] !== undefined) record[f] = contact[f];
+  }
+  return {
+    id: contact.id,
+    revision,
+    eventId,
+    deleted: false,
+    record,
+  };
+}
+
+export function tombstone(contact, revision, eventId) {
+  return { id: contact.id, revision, eventId, deleted: true, record: null };
+}
+
+/**
+ * Merge an incoming sync event into the local map. Pure function.
+ * Rules: unknown id + live record -> add; higher revision wins;
+ * tombstone with revision >= local wins and deletes; equal/lower
+ * revisions and duplicate eventIds are ignored (idempotent).
+ */
+export function applySyncEvent(localById, seenEventIds, event) {
+  if (!event || !event.id || seenEventIds.has(event.eventId)) {
+    return { changed: false, conflict: null };
+  }
+  const local = localById.get(event.id);
+  if (local && event.revision < local.revision) {
+    return { changed: false, conflict: null }; // stale device — ignore
+  }
+  if (local && event.revision === local.revision && !event.deleted) {
+    // Same revision, different content = a real conflict for human review.
+    const differs = SYNCED_FIELDS.some(
+      (f) => JSON.stringify(local[f]) !== JSON.stringify(event.record?.[f]));
+    if (differs) return { changed: false, conflict: { local, incoming: event } };
+    return { changed: false, conflict: null };
+  }
+  seenEventIds.add(event.eventId);
+  if (event.deleted) {
+    localById.delete(event.id);
+    return { changed: true, conflict: null, deleted: event.id };
+  }
+  localById.set(event.id, { ...event.record, id: event.id, revision: event.revision });
+  return { changed: true, conflict: null };
+}

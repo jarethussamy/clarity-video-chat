@@ -4,6 +4,7 @@ import { Call } from './call.mjs'
 import { parseInvite, token } from './crypto.mjs'
 import { formatSize, resolution } from './quality.mjs'
 import { Contacts } from './contacts.jsx'
+import { Messages } from './messages.jsx'
 import { Settings, QualitySelector, Stats, Chat } from './settings.jsx'
 import { Icon, Button, Modal, ShareLink, Privacy, Warning, Group, Help } from './ui.jsx'
 import './app.css'
@@ -21,15 +22,19 @@ function Clock({ from, until }) {
   return <time>{Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,'0')}</time>
 }
 
+const SEC_TEXT = { securing: 'Securing call…', unverified: 'Encrypted • identity unverified',
+  verified: 'Verified', unavailable: 'Protection unavailable' }
 function Header({ s, nav, tab, open }) {
   const idle = ['home','ended'].includes(s.phase)
+  const livePhase = ['live','reconnecting'].includes(s.phase)
+  const pillText = s.loop ? 'Video test' : livePhase ? (SEC_TEXT[s.sec] || SEC_TEXT.securing) : SEC_TEXT.securing
   return <header class="top"><div class="top-inner">
     <div class="brand"><img src="./clarity.svg" alt="" width="42" height="38"/>Clarity</div>
     {idle ? <nav aria-label="Main">
-      {['Calls','Contacts'].map((page,i) => <button onClick={() => nav(page)} aria-current={tab === page ? 'page' : undefined}>
-        <Icon size={19} name={i ? 'UsersRound' : 'Video'}/>{page}</button>)}
-    </nav> : s.phase === 'live' && <button class="status" onClick={() => open(s.loop ? 'stats' : 'privacy')}>
-      <Icon size={17} name={s.loop ? 'MonitorPlay' : 'LockKeyhole'}/>{s.loop ? 'Video test' : 'Encrypted'} <Clock from={s.started}/></button>}
+      {[['Messages','MessageCircle'],['Calls','Video'],['Contacts','UsersRound']].map(([page, icon]) => <button onClick={() => nav(page)} aria-current={tab === page ? 'page' : undefined}>
+        <Icon size={19} name={icon}/>{page}</button>)}
+    </nav> : <button class="status" onClick={() => open(s.loop ? 'stats' : 'privacy')}>
+      <Icon size={17} name={s.loop ? 'MonitorPlay' : 'LockKeyhole'}/>{pillText} {s.phase === 'live' && <Clock from={s.started}/>}</button>}
     <div class="tools"><Button label="Help" icon="CircleQuestionMark" size={22} onClick={() => open('help')}/>
       <Button label="Settings" icon="Settings" size={22} onClick={() => open('settings')}/></div>
   </div></header>
@@ -151,7 +156,8 @@ function Live({ s, open, end }) {
       {s.sharing && <button class="plain danger" onClick={() => call.media.disable('screen')}>Stop sharing</button>}
       <QualitySelector media={call.media} state={s} compact/>
     </div>
-    <Warning>{s.warning}</Warning>
+    {s.adaptNotice && <p role="status">{s.adaptNotice}</p>}
+    <Warning>{s.identityWarning || s.warning}</Warning>
   </main>
 }
 
@@ -242,6 +248,7 @@ function Lobby({ s, invite, parse, host, group, cancel, open }) {
     {s.phase === 'ended' && <>
       <h1>{s.failed ? 'Unable to connect' : 'Call ended'}</h1>
       <p>{s.note}</p><button class="primary full" onClick={cancel}>Back to calls</button>
+      {s.rejoin && <button class="secondary full" onClick={() => host(s.rejoin)}>Call {s.rejoin.name || s.rejoin.phoneDisplay || 'them'} again</button>}
       {s.failed && <button class="text-action" onClick={() => open('settings')}>Devices & pairing codes</button>}
     </>}
     {pending && <button class="text-action danger" onClick={cancel}><Icon name="PhoneOff" size={18}/>{s.phase === 'admit' ? 'Decline and close link' : 'Cancel call'}</button>}
@@ -269,13 +276,15 @@ function App() {
       else setInvite(parsed)
     } catch (err) { call.set({ error: err.message }) }
   }
+  const returnTo = useRef('Calls')
   function cancel() {
     close()
     setInvite(null)
-    setTab('Calls')
+    setTab(returnTo.current)
     call.finish()
   }
-  function host(person) {
+  function host(person, from = 'Calls') {
+    returnTo.current = from
     setTab('Calls')
     setInvite(null)
     call.host(person)
@@ -311,7 +320,8 @@ function App() {
   const common = { s, call, close, open: setModal }
   return <div class={'app ' + (live ? 'in-call' : '')}>
     <Header s={s} tab={tab} nav={navigate} open={setModal}/>
-    {tab === 'Contacts' && !call.session ? <Contacts call={host} group={group}/> : live ?
+    {tab === 'Contacts' && !call.session ? <Contacts call={p => host(p, 'Contacts')} group={group}/> :
+      tab === 'Messages' && !call.session ? <Messages call={p => host(p, 'Messages')}/> : live ?
       <Live s={s} open={setModal} end={cancel}/> :
       <main class="home">
         <div class="lobby">
@@ -324,7 +334,8 @@ function App() {
       </main>}
     {modal && <Modal key={modal} title={modalTitles[modal]} close={close}>
       {modal === 'settings' && <Settings {...common}/>}
-      {modal === 'privacy' && <Privacy safety={s.safety}/>}
+      {modal === 'privacy' && <Privacy safety={s.safety} sec={s.sec} identityWarning={s.identityWarning}
+        canMark={!!call.session?.contactId} onCodesMatch={() => call.confirmCodes()} onMarkVerified={() => call.markVerified()}/>}
       {modal === 'group' && <Group url={room} leave={() => { call.media.release(); close() }}/>}
       {modal === 'help' && <Help/>}
       {modal === 'stats' && <Stats {...common}/>}

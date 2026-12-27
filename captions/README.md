@@ -1,1 +1,58 @@
-IyBDbGFyaXR5IGxvY2FsIGNhcHRpb25zIOKAlCB3aGlzcGVyLmNwcCBXZWJBc3NlbWJseQoKT3B0aW9uYWwsIG9uLWRldmljZSBsaXZlIGNhcHRpb25zIGZvciBjYWxscy4gQXVkaW8gbmV2ZXIgbGVhdmVzIHRoZSBkZXZpY2UsCm5vdGhpbmcgaXMgdXBsb2FkZWQsIGFuZCBubyB0cmFuc2NyaXB0IGlzIHNhdmVkIGFueXdoZXJlLgoKIyMgUGlubmVkIG1vZGVsICh2ZXJpZnkgYmVmb3JlIHRydXN0aW5nIGFueSBtaXJyb3IpCgotIFNvdXJjZTogaHR0cHM6Ly9odWdnaW5nZmFjZS5jby9nZ2VyZ2Fub3Yvd2hpc3Blci5jcHAKLSBSZXBvc2l0b3J5IHJldmlzaW9uOiBgNTM1OTg2MWM3MzllOTU1ZTc5ZDlhMzAzYmNiYzcwZmI5ODg5NThiMWAKLSBNb2RlbCBmaWxlOiBgZ2dtbC10aW55LXE1XzEuYmluYCAocXVhbnRpemVkLCBtdWx0aWxpbmd1YWwsIHRpbnkpCi0gU2l6ZTogMzIsMTUyLDY3MyBieXRlcyAofjMwLjcgTWlCKQotIFNIQS0yNTY6IGA4MTg3MTA1NjhkYTNjYTE1Njg5ZTMxYTc0MzE5N2I1MjAwMDc4NzJmZjk1NzYyMzdiZGE5N2JkMWI0NjljM2Q3YAotIExpY2Vuc2U6IHRoZSB3aGlzcGVyLmNwcCBjb2RlIGlzIE1JVDsgdGhlIFdoaXNwZXIgbW9kZWwgd2VpZ2h0cyBhcmUgTUlUCiAgKE9wZW5BSSkuIFJlLWNoZWNrIGJvdGggYmVmb3JlIHJlZGlzdHJpYnV0aW5nIHRoZSBtb2RlbCBmaWxlLgoKRG93bmxvYWQgYW5kIHZlcmlmeSAoc2VsZi1ob3N0IHRoZSBmaWxlOyB0aGUgYXBwIG5ldmVyIGZldGNoZXMgaXQgZnJvbSBhCnRoaXJkIHBhcnR5IGF0IHJ1bnRpbWUpOgoKYGBgc2gKY3VybCAtTCAtbyBnZ21sLXRpbnktcTVfMS5iaW4gXAogIGh0dHBzOi8vaHVnZ2luZ2ZhY2UuY28vZ2dlcmdhbm92L3doaXNwZXIuY3BwL3Jlc29sdmUvNTM1OTg2MWM3MzllOTU1ZTc5ZDlhMzAzYmNiYzcwZmI5ODg5NThiMS9nZ21sLXRpbnktcTVfMS5iaW4Kc2hhMjU2c3VtIGdnbWwtdGlueS1xNV8xLmJpbiAgICMgbXVzdCBwcmludCA4MTg3MTA1NjhkYTNjYTE1Njg5ZTMxYTc0MzE5N2I1MjAwMDc4NzJmZjk1NzYyMzdiZGE5N2JkMWI0NjljM2Q3CmBgYAoKIyMgQnVpbGQgdGhlIFdBU00gbW9kdWxlCgpSZXF1aXJlcyB0aGUgRW1zY3JpcHRlbiBTREsgKGVtc2RrKS4gVGhpcyBlbnZpcm9ubWVudCAoTXVzZSdzIFZNKSBkb2VzIE5PVApoYXZlIGVtY2MgaW5zdGFsbGVkLCBzbyB0aGUgbW9kdWxlIGhhcyBub3QgYmVlbiBjb21waWxlZCBoZXJlIOKAlCBDSSBidWlsZHMgaXQKKHNlZSAuZ2l0aHViL3dvcmtmbG93cy9jaS55bWwsIGpvYiBgY2FwdGlvbnMtd2FzbWApLgoKYGBgc2gKZ2l0IGNsb25lIGh0dHBzOi8vZ2l0aHViLmNvbS9nZ21sLW9yZy93aGlzcGVyLmNwcCAmJiBjZCB3aGlzcGVyLmNwcApta2RpciBidWlsZC13YXNtICYmIGNkIGJ1aWxkLXdhc20KZW1jbWFrZSBjbWFrZSAuLiAtRFdISVNQRVJfV0FTTT1PTgptYWtlIC1qCiMgUHJvZHVjZXMgdGhlIEpTL1dBU00gcGFpciB0aGUgd29ya2VyIGV4cGVjdHM7IGNvcHkgdGhlbSBuZXh0IHRvCiMgd2hpc3Blci13b3JrZXIuanMgYW5kIHRoZSBtb2RlbCwgdGhlbiBzZXQgVklURV9DQVBUSU9OU19NT0RVTEVfVVJMLgpgYGAKCkEgc2luZ2xlLXRocmVhZGVkIGJ1aWxkIGlzIHRoZSBkZWZhdWx0IHRhcmdldDogaXQgd29ya3Mgd2l0aG91dApjcm9zcy1vcmlnaW4gaXNvbGF0aW9uLiBJZiB0aGUgZGVwbG95bWVudCBzZXJ2ZXMgQ09PUC9DT0VQIGhlYWRlcnMsIHRoZQptdWx0aS10aHJlYWRlZCBidWlsZCBpcyBmYXN0ZXIg4oCUIGJlbmNobWFyayBvbiBhIG1pZC1yYW5nZSBwaG9uZSBiZWZvcmUKY2hvb3NpbmcgaXQgKHNlZSBkb2NzL0NBUFRJT05TLm1kIGZvciB0aGUgbGF0ZW5jeS9DUFUgbm90ZXMpLgoKIyMgTmF0aXZlIHRlc3QKCmBuYXRpdmUvdGVzdF9jYXB0aW9ucy5jcHBgIGxpbmtzIHdoaXNwZXIuY3BwIGRpcmVjdGx5IGFuZCB0cmFuc2NyaWJlcyBhCmNvbnNlbnRlZCBzcGVlY2ggZml4dHVyZSwgc28gQ0kgY2FuIGNvbXBhcmUgbmF0aXZlIHZzIFdBU00gb3V0cHV0IG9uIHRoZQpzYW1lIGF1ZGlvLiBCdWlsZDoKCmBgYHNoCmNtYWtlIC1TIGNhcHRpb25zL25hdGl2ZSAtQiBidWlsZC1uYXRpdmUgJiYgY21ha2UgLS1idWlsZCBidWlsZC1uYXRpdmUKLi9idWlsZC1uYXRpdmUvdGVzdF9jYXB0aW9ucyBmaXh0dXJlcy9jb25zZW50ZWQtc3BlZWNoLTE2ay53YXYgZ2dtbC10aW55LXE1XzEuYmluCmBgYAoKTm8gZml4dHVyZSBzaGlwcyBpbiB0aGlzIHJlcG86IHJlY29yZGluZyBvbmUgcmVxdWlyZXMgYSByZWFsIHBlcnNvbidzCmNvbnNlbnQsIHNvIHRoZSB0ZXN0IFNLSVBTIChleGl0IGNvZGUgMCB3aXRoIGEgbm90aWNlKSB3aGVuIHRoZSBmaXh0dXJlIGlzCmFic2VudCByYXRoZXIgdGhhbiBpbnZlbnRpbmcgYXVkaW8uCg==
+# Clarity local captions — whisper.cpp WebAssembly
+
+Optional, on-device live captions for calls. Audio never leaves the device,
+nothing is uploaded, and no transcript is saved anywhere.
+
+## Pinned model (verify before trusting any mirror)
+
+- Source: https://huggingface.co/ggerganov/whisper.cpp
+- Repository revision: `5359861c739e955e79d9a303bcbc70fb988958b1`
+- Model file: `ggml-tiny-q5_1.bin` (quantized, multilingual, tiny)
+- Size: 32,152,673 bytes (~30.7 MiB)
+- SHA-256: `818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7`
+- License: the whisper.cpp code is MIT; the Whisper model weights are MIT
+  (OpenAI). Re-check both before redistributing the model file.
+
+Download and verify (self-host the file; the app never fetches it from a
+third party at runtime):
+
+```sh
+curl -L -o ggml-tiny-q5_1.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-tiny-q5_1.bin
+sha256sum ggml-tiny-q5_1.bin   # must print 818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7
+```
+
+## Build the WASM module
+
+Requires the Emscripten SDK (emsdk). This environment (Muse's VM) does NOT
+have emcc installed, so the module has not been compiled here — CI builds it
+(see .github/workflows/ci.yml, job `captions-wasm`).
+
+```sh
+git clone https://github.com/ggml-org/whisper.cpp && cd whisper.cpp
+mkdir build-wasm && cd build-wasm
+emcmake cmake .. -DWHISPER_WASM=ON
+make -j
+# Produces the JS/WASM pair the worker expects; copy them next to
+# whisper-worker.js and the model, then set VITE_CAPTIONS_MODULE_URL.
+```
+
+A single-threaded build is the default target: it works without
+cross-origin isolation. If the deployment serves COOP/COEP headers, the
+multi-threaded build is faster — benchmark on a mid-range phone before
+choosing it (see docs/CAPTIONS.md for the latency/CPU notes).
+
+## Native test
+
+`native/test_captions.cpp` links whisper.cpp directly and transcribes a
+consented speech fixture, so CI can compare native vs WASM output on the
+same audio. Build:
+
+```sh
+cmake -S captions/native -B build-native && cmake --build build-native
+./build-native/test_captions fixtures/consented-speech-16k.wav ggml-tiny-q5_1.bin
+```
+
+No fixture ships in this repo: recording one requires a real person's
+consent, so the test SKIPS (exit code 0 with a notice) when the fixture is
+absent rather than inventing audio.
