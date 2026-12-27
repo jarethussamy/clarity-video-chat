@@ -1,0 +1,21 @@
+# Local test homeserver for Clarity development ONLY.
+# Not for production: registration is open, data is disposable, and the
+# server name is "localhost" so accounts look like @alice:localhost.
+#
+# Usage:  ./setup.sh        (generates the config, starts Synapse)
+# Then:   ./make-users.sh   (creates @alice and @bob test accounts)
+# Stop:   docker compose down        Wipe: docker compose down -v
+
+services:
+  synapse:
+    image: matrixdotorg/synapse:v1.120.0
+    environment:
+      SYNAPSE_SERVER_NAME: localhost
+      SYNAPSE_REPORT_STATS: "no"
+    ports:
+      - "8008:8008"
+    volumes:
+      - synapse-data:/data
+
+volumes:
+  synapse-data:
