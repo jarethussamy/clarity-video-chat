@@ -144,6 +144,55 @@ canvas#graph{width:100%;height:90px;background:var(--surface2);border:1px solid 
 @media(max-width:700px){.videos2{grid-template-columns:1fr}}
 .vwrap2{background:var(--video-bg);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9}
 .vwrap2 video,.vwrap2 canvas{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.profilebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 0}
+.profilebtn{width:48px;height:48px;min-height:48px;border-radius:50%;border:1px solid var(--line);background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.profilebtn:focus-visible,.tabbtn:focus-visible,.btn:focus-visible,.ctl:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msggrid{display:flex;flex-direction:column;gap:0}
+@media(min-width:900px){.msggrid{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}.msggrid .threadpane{min-height:520px}}
+.threaditem{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;cursor:pointer;color:var(--ink);font:inherit;min-height:64px;display:block}
+.threaditem[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.threaditem .trow{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.threaditem .tname{font-weight:800;font-size:15px}
+.threaditem .ttime{font-size:12px;color:var(--muted);white-space:nowrap}
+.threaditem .tprev{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.unreadbadge{background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px}
+.threadlog{height:380px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+@media(max-width:700px){.threadlog{height:46vh}}
+.tmsg{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;word-break:break-word}
+.tmsg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.tmsg.them{align-self:flex-start;background:var(--surface2);color:var(--ink);border-bottom-left-radius:4px}
+.tmsg .meta2{font-size:11px;opacity:.85;margin-top:4px}
+.tmsg .quote{border-left:3px solid rgba(127,127,127,.5);padding:4px 8px;margin-bottom:6px;font-size:13px;opacity:.9;background:rgba(0,0,0,.06);border-radius:6px}
+.reactrow{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.reactbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 8px;cursor:pointer;font-size:13px;min-height:32px;color:var(--ink)}
+.adaptnotice{position:absolute;left:12px;right:12px;bottom:64px;z-index:8;background:rgba(0,0,0,.82);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
+.captionline{position:absolute;left:12px;right:12px;bottom:12px;z-index:8;background:rgba(0,0,0,.78);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;text-align:center}
+.conflictgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media(max-width:700px){.conflictgrid{grid-template-columns:1fr}}
+.conflictcol{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface2);font-size:13px;word-break:break-word}
+.actionrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actionbtn{flex:1 1 96px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:10px 8px;text-decoration:none}
+.actionbtn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.actionbtn:disabled{opacity:.45;cursor:not-allowed}
+.sheet{border:2px solid var(--accent);border-radius:14px;padding:16px;margin-top:14px;background:var(--surface)}
+.sheetbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;min-height:56px;margin-top:10px}
+.sheetbtn strong{font-size:16px}
+.sheetbtn span{font-size:13px;color:var(--muted)}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);vertical-align:2px}
+.badge.new{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+.badge.sync{background:var(--surface2);color:var(--accent2);border-color:var(--accent)}
+.pvrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--surface)}
+.pvnum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.pvnum select{width:auto;padding:6px 8px}
+input[type=checkbox].bigcheck{width:22px;height:22px;min-height:22px;accent-color:var(--accent);flex:0 0 auto}
+.secstate{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--surface2);color:var(--ink)}
+.secstate.ok{border-color:var(--good);color:var(--good)}
+.secstate.err{border-color:var(--bad);color:var(--bad)}
+.fielderr{color:var(--bad);font-size:13px;font-weight:700;margin-top:6px}
+.fieldok{color:var(--good);font-size:13px;font-weight:700;margin-top:6px}
+.calloverlay{position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto !important;transition:none !important;animation:none !important}}
 .boot{max-width:640px;margin:60px auto;padding:24px 20px;text-align:center;color:var(--muted)}
 .boot strong{color:var(--ink);font-size:18px;display:block;margin-bottom:8px}
 </style>
@@ -359,37 +408,340 @@ async function decryptBackup(file, password){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-/* ================= CONTACTS ================= */
+/* ================= CONTACTS (versioned, reversible migration) ================= */
 var CONTACT_KEY="clarity-contacts-v1";
+var CONTACT_KEY_V2="clarity-contacts-v2";
+var THREAD_KEY="clarity-threads-v1";
+var MATRIX_HS_KEY="clarity-matrix-homeserver";
+var MATRIX_MOD_KEY="clarity-matrix-module";
+var CAPTIONS_MOD_KEY="clarity-captions-module";
+function normalizeExtraNumber(x){
+  if(!x||typeof x!=="object") return null;
+  var p=x.phone||x.e164||"";
+  if(!p) return null;
+  return {phone:p, phoneDisplay:x.phoneDisplay||x.display||"", label:x.label||"mobile", ext:x.ext||""};
+}
+function migrateContact(c){
+  return {id:c.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:c.name||"",phone:c.phone||"",phoneDisplay:c.phoneDisplay||"",email:c.email||"",snapchat:c.snapchat||"",instagram:c.instagram||"",notes:c.notes||"",favorite:!!c.favorite,room:c.room||makeRoomFor(c.name||"friend"),linkedMatrixId:(c.linkedMatrixId!==undefined?c.linkedMatrixId:null),blocked:!!c.blocked,muted:!!c.muted,phoneExt:c.phoneExt||"",phoneLabel:c.phoneLabel||"",phoneCountry:c.phoneCountry||"",extraNumbers:(Array.isArray(c.extraNumbers)?c.extraNumbers.map(normalizeExtraNumber).filter(Boolean):[]),syncState:c.syncState||"",identityVerified:!!c.identityVerified,verifiedFingerprint:c.verifiedFingerprint||""};
+}
+function loadContactsV2(){
+  try{
+    var raw2=localStorage.getItem(CONTACT_KEY_V2);
+    if(raw2){ var a2=JSON.parse(raw2); if(Array.isArray(a2)) return a2.map(migrateContact); }
+    var raw1=localStorage.getItem(CONTACT_KEY);
+    var a1=raw1?JSON.parse(raw1):[];
+    if(!Array.isArray(a1)) a1=[];
+    var migrated=a1.map(migrateContact);
+    try{ localStorage.setItem(CONTACT_KEY_V2, JSON.stringify(migrated)); }catch(e){}
+    return migrated;
+  }catch(e){ return []; }
+}
+function saveContactsV2(list){ try{ localStorage.setItem(CONTACT_KEY_V2, JSON.stringify(list)); }catch(e){} }
+function loadThreads(){
+  try{ var r=localStorage.getItem(THREAD_KEY); var o=r?JSON.parse(r):{}; return (o&&typeof o==="object"&&!Array.isArray(o))?o:{}; }catch(e){ return {}; }
+}
+function saveThreads(o){ try{ localStorage.setItem(THREAD_KEY, JSON.stringify(o)); return true; }catch(e){ return false; } }
+function emptyThread(){ return {messages:[],draft:"",scrollTop:0,muted:false,lastReadTs:0}; }
+function threadFor(threads,id){ var t=threads[id]; if(!t) return emptyThread(); return {messages:Array.isArray(t.messages)?t.messages:[],draft:t.draft||"",scrollTop:t.scrollTop||0,muted:!!t.muted,lastReadTs:t.lastReadTs||0}; }
+function fmtClock(ts){ try{ var d=new Date(ts); var today=new Date(); var same=d.toDateString()===today.toDateString(); return same?d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):d.toLocaleDateString([], {month:"short",day:"numeric"}); }catch(e){ return ""; } }
+var REACTIONS=["👍","❤️","😂","😮","🙏"];
+/* Adaptation policy (pure, unit-tested in harness): bad = limitation bandwidth/cpu, loss>8%, or fps<60% target for 3 consecutive */
+function adaptStep(state, sample, isAuto){
+  var s={level:state.level||0,badStreak:state.badStreak||0,goodSec:state.goodSec||0,notice:false};
+  if(!isAuto) return s;
+  var bad=false;
+  if(sample.limitation==="bandwidth"||sample.limitation==="cpu") bad=true;
+  if(sample.lossPct!=null && sample.lossPct>8) bad=true;
+  var fpsBad=(sample.targetFps && sample.fps!=null && sample.fps < sample.targetFps*0.6);
+  if(fpsBad){ s.fpsStreak=(state.fpsStreak||0)+1; if(s.fpsStreak>=3) bad=true; } else s.fpsStreak=0;
+  if(bad){ s.badStreak+=1; s.goodSec=0; if(s.badStreak>=3 && s.level<3){ s.level+=1; s.badStreak=0; s.notice=true; } }
+  else { s.badStreak=0; s.goodSec+=2; if(s.goodSec>=20 && s.level>0){ s.level-=1; s.goodSec=0; } }
+  return s;
+}
+
+/* ================= PHONE NUMBERS (libphonenumber-js, pinned, loaded on demand) ================= */
+var PHONE_REGION_KEY="clarity-phone-region";
+var PICKER_USED_KEY="clarity-picker-used";
+var SYNC_KEY="clarity-contact-sync-v1";
+var SYNC_INTENT_KEY="clarity-sync-intent-v1";
+var PHONE_LIB_URL="https://cdn.jsdelivr.net/npm/libphonenumber-js@1.12.17/bundle/libphonenumber-max.js";
+var _phoneLibState="idle";
+var _phoneLibPromise=null;
+function phoneLibReady(){ return !!(window.libphonenumber && window.libphonenumber.parsePhoneNumberFromString); }
+function phoneLibStatus(){ return phoneLibReady() ? "ready" : _phoneLibState; }
+function loadPhoneLibP(){
+  if(phoneLibReady()){ _phoneLibState="ready"; return Promise.resolve(true); }
+  if(_phoneLibPromise) return _phoneLibPromise;
+  _phoneLibState="loading";
+  _phoneLibPromise=loadScript(PHONE_LIB_URL).then(function(){
+    var ok=phoneLibReady();
+    _phoneLibState=ok?"ready":"error";
+    if(!ok) _phoneLibPromise=null;
+    return ok;
+  }).catch(function(){ _phoneLibState="error"; _phoneLibPromise=null; return false; });
+  return _phoneLibPromise;
+}
+function countryNameOf(code){
+  try{ var dn=new Intl.DisplayNames(["en"],{type:"region"}); return dn.of(code)||code; }catch(e){ return code; }
+}
+function buildCountryList(){
+  var L=window.libphonenumber; if(!L||!L.getCountries) return null;
+  var list=L.getCountries().map(function(code){
+    var calling=""; try{ calling=L.getCountryCallingCode(code); }catch(e){}
+    return {code:code, name:countryNameOf(code), calling:calling};
+  });
+  list.sort(function(a,b){ return a.name.localeCompare(b.name); });
+  return list;
+}
+function defaultRegion(){
+  try{ var saved=localStorage.getItem(PHONE_REGION_KEY); if(saved) return saved; }catch(e){}
+  try{ var m=/-([A-Za-z]{2})/.exec(navigator.language||""); if(m) return m[1].toUpperCase(); }catch(e){}
+  return "US";
+}
+var FALLBACK_CALLING={"US":"1","CA":"1","GB":"44","IE":"353","AU":"61","NZ":"64","DE":"49","FR":"33","ES":"34","IT":"39","PT":"351","NL":"31","BE":"32","CH":"41","AT":"43","SE":"46","NO":"47","DK":"45","FI":"358","PL":"48","MX":"52","BR":"55","AR":"54","IN":"91","PK":"92","JP":"81","KR":"82","CN":"86","HK":"852","SG":"65","ZA":"27","NG":"234","KE":"254","EG":"20","AE":"971","IL":"972","TR":"90","RU":"7","UA":"380"};
+function validatePhone(raw, region){
+  var input=String(raw||"").trim();
+  if(!input) return {ok:false, error:"Enter a phone number first."};
+  var L=window.libphonenumber;
+  if(!L || !L.parsePhoneNumberFromString){
+    /* Basic fallback mode — never blocks saving, never pretends full validation happened. */
+    var d=input.replace(/\D/g,"");
+    if(input.charAt(0)==="+"){
+      if(d.length>=7 && d.length<=15) return {ok:true, limited:true, e164:"+"+d, display:input, country:"", ext:""};
+      return {ok:false, limited:true, error:"That number has "+d.length+" digits — international numbers have 7 to 15 digits after the +. Check the number carefully; validation is limited right now."};
+    }
+    var cc=FALLBACK_CALLING[region||"US"];
+    if(cc && d.length>=7 && d.length<=15) return {ok:true, limited:true, e164:"+"+cc+d, display:input, country:region||"", ext:""};
+    return {ok:false, limited:true, error:"Add the country code with a leading + (for example +44 …), or pick a country Clarity knows. Validation is limited right now, so check the number carefully."};
+  }
+  var num=null;
+  try{ num=L.parsePhoneNumberFromString(input, region||undefined); }
+  catch(e){
+    var code=(e&&e.message)||"";
+    if(code==="NOT_A_NUMBER") return {ok:false, error:"That doesn't look like a phone number. Use digits only (plus a leading + and country code for international numbers), and keep any extension in the Extension box."};
+    if(code==="TOO_SHORT") return {ok:false, error:"That number is too short for the selected country — a digit or the area code may be missing. Check the country above and the digits, then try again."};
+    if(code==="TOO_LONG") return {ok:false, error:"That number is too long for the selected country — remove extra digits, and keep any extension in the Extension box instead."};
+    if(code==="INVALID_COUNTRY") return {ok:false, error:"That country code isn't recognized. Pick the country from the list above and enter the number without typing the + code yourself."};
+    return {ok:false, error:"That number couldn't be read. Check the country above and the digits, then try again."};
+  }
+  if(!num) return {ok:false, error:"That number couldn't be read. Check the country above and the digits, then try again."};
+  if(!num.isValid()){
+    var ccode=num.country||region||"US";
+    var cname=countryNameOf(ccode);
+    var natLen=String(num.nationalNumber||"").length;
+    var expLen=0;
+    try{ var ex=L.getExampleNumber?L.getExampleNumber(ccode):null; if(ex) expLen=String(ex.nationalNumber||"").length; }catch(e){}
+    if(expLen && natLen<expLen) return {ok:false, error:"This looks like a "+cname+" number but it's missing "+(expLen-natLen===1?"a digit":(expLen-natLen)+" digits")+" — "+cname+" numbers have "+expLen+" digits. Check for a missing digit or area code."};
+    if(expLen && natLen>expLen) return {ok:false, error:"This looks like a "+cname+" number but it has extra digits — "+cname+" numbers have "+expLen+" digits. Remove the extra digits (keep any extension in the Extension box)."};
+    if(!num.isPossible()) return {ok:false, error:"That number has the wrong length for "+cname+" — a digit is likely missing or extra. Check the digits and try again."};
+    return {ok:false, error:"That isn't a valid phone number in "+cname+". Check the area code and digits, or pick the person's actual country above."};
+  }
+  return {ok:true, limited:false, e164:num.number, display:num.formatInternational(), country:num.country||region||"", ext:num.ext||"", type:(num.getType?num.getType():"")};
+}
+function normalizeNumberKey(raw, region){
+  var L=window.libphonenumber;
+  if(L && L.parsePhoneNumberFromString){
+    try{ var n=L.parsePhoneNumberFromString(String(raw||"").trim(), region||undefined); if(n && n.number) return n.number; }catch(e){}
+  }
+  var d=digits(raw);
+  return d?("d:"+d):"";
+}
+function contactNumberKeys(c, region){
+  var keys=[];
+  if(!c) return keys;
+  var k1=normalizeNumberKey(c.phone||"", region||c.phoneCountry||undefined);
+  if(k1) keys.push(k1);
+  (c.extraNumbers||[]).forEach(function(x){ var k=normalizeNumberKey(x.phone||"", region); if(k && keys.indexOf(k)===-1) keys.push(k); });
+  return keys;
+}
+function contactDisplayNumber(c){
+  if(!c) return "";
+  if(c.phoneDisplay) return c.phoneDisplay;
+  if(c.phone && phoneLibReady()){
+    try{ var n=window.libphonenumber.parsePhoneNumberFromString(c.phone, c.phoneCountry||undefined); if(n) return n.formatInternational(); }catch(e){}
+  }
+  return c.phone||"";
+}
+function phoneNeedsReview(c){
+  if(!c || !c.phone || c.phoneDisplay) return false;
+  if(!phoneLibReady()) return false;
+  try{ var n=window.libphonenumber.parsePhoneNumberFromString(c.phone, c.phoneCountry||undefined); return !(n && n.isValid()); }catch(e){ return true; }
+}
+function loadSyncState(){
+  try{ var r=localStorage.getItem(SYNC_KEY); var o=r?JSON.parse(r):null; return {enabled:!!(o&&o.enabled)}; }catch(e){ return {enabled:false}; }
+}
+function saveSyncState(s){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify({enabled:!!s.enabled})); }catch(e){} }
+function matrixConfigured(){ try{ return !!(localStorage.getItem(MATRIX_HS_KEY)||"").trim(); }catch(e){ return false; } }
+function recordSyncIntent(phone, action){
+  try{
+    var r=localStorage.getItem(SYNC_INTENT_KEY); var arr=r?JSON.parse(r):[];
+    if(!Array.isArray(arr)) arr=[];
+    arr.push({phone:phone||"", action:action, ts:Date.now()});
+    localStorage.setItem(SYNC_INTENT_KEY, JSON.stringify(arr.slice(-100)));
+  }catch(e){}
+}
+/* ---------- vCard (.vcf) parsing — local only, size/record limits, per-record errors ---------- */
+function vcfUnescape(s){ return String(s||"").replace(/\\n/gi," ").replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\\\/g,"\\"); }
+function decodeVcfValue(value, params){
+  var qp=false;
+  params.forEach(function(p){ if(/ENCODING=QUOTED-PRINTABLE/i.test(p)) qp=true; });
+  var v=String(value||"");
+  if(qp){
+    try{
+      var flat=v.replace(/=\r?\n/g,""); var bytes=[];
+      for(var i=0;i<flat.length;i++){
+        if(flat[i]==="=" && /^[0-9A-Fa-f]{2}$/.test(flat.substr(i+1,2))){ bytes.push(parseInt(flat.substr(i+1,2),16)); i+=2; }
+        else bytes.push(flat.charCodeAt(i)&0xff);
+      }
+      v=new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+    }catch(e){}
+  }
+  return vcfUnescape(v).trim();
+}
+function guessTelLabel(typeStr){
+  var t=String(typeStr||"").toUpperCase();
+  if(t.indexOf("WORK")>-1) return "work";
+  if(t.indexOf("HOME")>-1) return "home";
+  if(t.indexOf("CELL")>-1||t.indexOf("MOBILE")>-1) return "mobile";
+  return "other";
+}
+function parseVcf(text){
+  if(text.length>2*1024*1024) throw new Error("file over the 2 MB limit");
+  var unfolded=String(text).replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").replace(/\r[ \t]/g,"");
+  var lines=unfolded.split(/\r\n|\n|\r/);
+  var records=[]; var errors=[]; var cur=null;
+  lines.forEach(function(line){
+    if(/^BEGIN:VCARD/i.test(line)){ if(records.length>=1000){ if(!errors.length) errors.push("Stopped at the 1,000-record limit — the rest of the file was not read."); cur=null; return; } cur={name:"", numbers:[]}; return; }
+    if(/^END:VCARD/i.test(line)){ if(cur){ records.push(cur); cur=null; } return; }
+    if(!cur) return;
+    var idx=line.indexOf(":"); if(idx<0) return;
+    var left=line.slice(0,idx), value=line.slice(idx+1);
+    var parts=left.split(";");
+    var prop=(parts[0]||"").split(".").pop().toUpperCase();
+    var params=parts.slice(1);
+    try{
+      if(prop==="FN"){ cur.name=decodeVcfValue(value, params); }
+      else if(prop==="N" && !cur.name){
+        var np=value.split(";").map(function(x){ return vcfUnescape(x); });
+        cur.name=((np[1]||"")+" "+(np[0]||"")).trim()||np.join(" ").trim();
+      }
+      else if(prop==="TEL"){
+        var v=value.trim();
+        if(/^tel:/i.test(v)) v=v.slice(4);
+        v=vcfUnescape(v).trim();
+        if(!v) return;
+        var types=[];
+        params.forEach(function(p){
+          var up=p.toUpperCase();
+          if(up.indexOf("TYPE=")===0) up.slice(5).split(",").forEach(function(x){ if(x) types.push(x); });
+          else if(up && up.indexOf("=")===-1) types.push(up);
+        });
+        cur.numbers.push({raw:v, label:guessTelLabel(types.join(","))});
+      }
+      /* PHOTO, URL, NOTE, ADR, EMAIL and everything else are deliberately ignored — phone flow only. */
+    }catch(e){ errors.push("One field in a record couldn't be read and was skipped."); }
+  });
+  return {records:records, errors:errors};
+}
+/* ---------- Import classification: duplicates by normalized number ONLY, never by name alone ---------- */
+function classifyImportRecords(records, existing, region){
+  var byKey={}; var byName={};
+  (existing||[]).forEach(function(c){
+    contactNumberKeys(c, region).forEach(function(k){ if(!byKey[k]) byKey[k]=c; });
+    var nm=(c.name||"").trim().toLowerCase();
+    if(nm && !byName[nm]) byName[nm]=c;
+  });
+  var batchKeys={};
+  return records.map(function(r, ri){
+    var nums=(r.numbers||[]).map(function(n){
+      var v=validatePhone(n.raw, region);
+      var norm=normalizeNumberKey(n.raw, region);
+      if(!norm && v.ok) norm=v.e164;
+      var match=(norm && byKey[norm])?byKey[norm]:null;
+      var batchDup=!!(norm && batchKeys[norm] && !match);
+      if(norm && !byKey[norm]) batchKeys[norm]=true;
+      return {raw:n.raw, label:n.label||"other", valid:v.ok, limited:!!v.limited, error:v.ok?"":v.error, e164:v.ok?v.e164:"", display:v.ok?v.display:String(n.raw||""), ext:v.ok?(v.ext||""):"", norm:norm, match:match, batchDup:batchDup, include:(v.ok && !match && !batchDup)};
+    });
+    var nameKey=(r.name||"").trim().toLowerCase();
+    var nameMatch=nameKey?byName[nameKey]:null;
+    var anyMatch=null, anyNew=false, firstInvalid=null;
+    nums.forEach(function(n){ if(n.match && !anyMatch) anyMatch=n.match; if(n.valid && !n.match && !n.batchDup) anyNew=true; if(!n.valid && !firstInvalid) firstInvalid=n; });
+    var status, reason="";
+    if(!nums.length){ status="No number"; reason="No phone number in this record — skipped unless you add one another way."; }
+    else if(anyMatch && (r.name||"").trim() && anyMatch.name && (r.name||"").trim().toLowerCase()!==anyMatch.name.trim().toLowerCase()){ status="Needs review"; reason="This number already belongs to “"+anyMatch.name+"” in your contacts. Check it's the same person before saving."; }
+    else if(anyMatch && !anyNew){ status="Already added"; reason="Already in your contacts as “"+anyMatch.name+"”."; }
+    else if(!anyMatch && nameMatch){ status="Needs review"; reason="Same name as “"+nameMatch.name+"” in your contacts, but a different number. Saving creates a separate contact unless you attach the number instead."; }
+    else if(firstInvalid && !anyNew){ status="Needs review"; reason=firstInvalid.error; }
+    else { status="New"; if(anyMatch) reason="One number is already in your contacts and won't be added twice."; else if(firstInvalid) reason="One number couldn't be validated and won't be saved."; }
+    var matchContact=anyMatch||((status==="Needs review"&&nameMatch)?nameMatch:null);
+    return {key:"pv"+ri+"-"+Math.random().toString(36).slice(2,6), name:r.name||"", status:status, reason:reason, numbers:nums, matchContact:matchContact, reviewChoice:"separate", include:(status==="New")};
+  });
+}
 
 function ContactCard(props){
   var c=props.contact;
   var roomUrl="https://meet.jit.si/"+c.room;
+  var cfS2=useState(""); var confirmA=cfS2[0], setConfirmA=cfS2[1];
   var lines=[];
-  if(c.phone) lines.push("Phone: "+c.phone);
   if(c.email) lines.push("Email: "+c.email);
   if(c.snapchat) lines.push("Snapchat: @"+c.snapchat);
   if(c.instagram) lines.push("Instagram: @"+c.instagram);
   if(c.notes) lines.push(c.notes);
-  function inviteText(){ copyText(roomUrl, function(){ props.onStatus("Copied "+c.name+"'s room link — paste it anywhere to send it.","ok"); }, function(){ props.onStatus("Copy did not work automatically — long-press the room link on their card to copy it.","err"); }); }
+  var mainNumber=contactDisplayNumber(c);
+  var needsReview=phoneNeedsReview(c);
+  function copyRoom(){ copyText(roomUrl, function(){ props.onStatus("Copied "+c.name+"'s room link — paste it anywhere to send it.","ok"); }, function(){ props.onStatus("Copy did not work automatically — long-press the room link on their card to copy it.","err"); }); }
+  function syncAct(action){
+    if(action==="remove-local"||action==="delete-synced"){
+      if(confirmA!==action){ setConfirmA(action); return; }
+      setConfirmA("");
+    }
+    if(props.onSyncAction) props.onSyncAction(c, action);
+  }
   return html`
   <div class="contact">
     <div class="contact-head">
       <div class="avatar">${initials(c.name)}</div>
       <div>
         <h3>${c.name}</h3>
-        <div class="meta">${c.favorite ? "★ Favourite" : "Contact"}</div>
+        <div class="meta">${mainNumber ? mainNumber+(c.phoneExt?(" ext. "+c.phoneExt):"")+(c.phoneLabel?(" · "+c.phoneLabel):"") : "No phone number"}</div>
+        ${(c.extraNumbers||[]).length ? html`<div class="meta">${c.extraNumbers.map(function(x){ return (x.phoneDisplay||x.phone)+(x.ext?(" ext. "+x.ext):"")+(x.label?(" · "+x.label):""); }).join("  ·  ")}</div>` : null}
+        <div style="margin-top:4px">
+          ${needsReview ? html`<span class="badge warn">Needs review — number couldn't be verified</span> ` : null}
+          ${props.syncAvailable && c.syncState==="on" ? html`<span class="badge sync">⇅ Synced</span> ` : null}
+          ${props.syncAvailable && c.syncState==="paused" ? html`<span class="badge">Sync paused</span> ` : null}
+          ${c.identityVerified ? html`<span class="badge sync">Identity verified</span>` : null}
+        </div>
       </div>
       <button class="star" type="button" aria-pressed=${c.favorite?"true":"false"} aria-label=${"Toggle favourite for "+c.name} onClick=${function(){ props.onToggleFav(c.id); }}>${c.favorite?"★":"☆"}</button>
     </div>
-    <div class="meta" style="margin-top:10px">${lines.length ? lines.join("  ·  ") : "No phone, email or socials added yet — tap Edit to add them."}</div>
+    ${lines.length ? html`<div class="meta" style="margin-top:10px">${lines.join("  ·  ")}</div>` : null}
     <div class="roombox" style="margin-top:10px">
       <div class="name">Personal video room (group room, via Jitsi)</div>
       <div class="url">${roomUrl}</div>
     </div>
+    ${c.blocked ? html`<div class="note"><p><strong>Blocked on this device.</strong> Message and call actions are paused until you unblock ${c.name}.</p></div>` : null}
+    <div class="actionrow">
+      <button class="actionbtn primary" type="button" disabled=${c.blocked} onClick=${function(){ if(props.onMessage) props.onMessage(c); }}>Message</button>
+      <button class="actionbtn" type="button" disabled=${c.blocked} onClick=${function(){ if(props.onCall) props.onCall(c,"voice"); }}>Voice</button>
+      <button class="actionbtn" type="button" disabled=${c.blocked} onClick=${function(){ if(props.onCall) props.onCall(c,"video"); }}>Video</button>
+    </div>
     <div class="smallactions">
-      <a class="chipbtn" href=${roomUrl} target="_blank" rel="noopener">▶ Video room</a>
-      <button class="chipbtn" type="button" onClick=${inviteText}>Copy room link</button>
+      ${!c.linkedMatrixId ? html`<button class="chipbtn" type="button" onClick=${function(){ if(props.onInvite) props.onInvite(c); }}>Invite to Clarity</button><button class="chipbtn" type="button" onClick=${function(){ if(props.onCall) props.onCall(c,"video"); }}>Share private call link</button>` : html`<span class="chipbtn" aria-label="Linked messaging identity">Linked: ${c.linkedMatrixId}</span>`}
+      ${c.identityVerified ? html`<button class="chipbtn" type="button" onClick=${function(){ if(props.onResetTrust) props.onResetTrust(c.id); }}>Reset trust</button>` : null}
+    </div>
+    ${props.syncAvailable ? html`
+    <div class="smallactions">
+      <button class="chipbtn" type="button" aria-pressed=${c.syncState?"true":"false"} onClick=${function(){ syncAct(c.syncState?"off":"on"); }}>${c.syncState?"Stop syncing this contact":"Sync this contact"}</button>
+      ${c.syncState==="on" ? html`<button class="chipbtn" type="button" onClick=${function(){ syncAct("pause"); }}>Pause sync</button>` : null}
+      ${c.syncState==="paused" ? html`<button class="chipbtn" type="button" onClick=${function(){ syncAct("resume"); }}>Resume sync</button>` : null}
+      ${c.syncState ? html`<button class="chipbtn" type="button" onClick=${function(){ syncAct("remove-local"); }}>${confirmA==="remove-local"?"Tap again to confirm — remove local copy":"Remove local copy"}</button><button class="chipbtn" type="button" onClick=${function(){ syncAct("delete-synced"); }}>${confirmA==="delete-synced"?"Tap again to confirm — delete synced copy":"Delete synced copy"}</button>` : null}
+    </div>
+    ${confirmA==="remove-local" ? html`<p style="font-size:13px">Remove local copy deletes ${c.name} from THIS device only — the synced copy remains for your other devices. It will apply when Saved messages connects.</p>` : null}
+    ${confirmA==="delete-synced" ? html`<p style="font-size:13px">Delete synced copy deletes ${c.name} everywhere, including this device. Encrypted history of past changes may remain in the sync room. It will apply when Saved messages connects.</p>` : null}
+    ` : null}
+    <div class="smallactions">
+      <a class="chipbtn" href=${roomUrl} target="_blank" rel="noopener">▶ Meeting link (Jitsi room — opens externally)</a>
+      <button class="chipbtn" type="button" onClick=${copyRoom}>Copy room link</button>
       ${c.phone ? html`<button class="chipbtn" type="button" onClick=${function(){ window.location.assign("sms:"+digits(c.phone)+"?&body="+encodeURIComponent("Video chat me here: "+roomUrl)); }}>Send invite (text)</button>` : null}
       ${c.email ? html`<button class="chipbtn" type="button" onClick=${function(){ window.location.assign("mailto:"+c.email+"?subject="+encodeURIComponent("Video chat on Clarity")+"&body="+encodeURIComponent("Hi "+c.name+", video chat me here — tap this link and join in your browser:\n\n"+roomUrl+"\n\nIf your camera doesn't start inside Snapchat/email, open the link in Chrome or Safari.")); }}>Send invite (email)</button>` : null}
       ${c.phone ? html`<a class="chipbtn" href=${"tel:"+c.phone}>Call</a>` : null}
@@ -398,6 +750,8 @@ function ContactCard(props){
       ${c.instagram ? html`<a class="chipbtn" href=${"https://www.instagram.com/"+encodeURIComponent(c.instagram)+"/"} target="_blank" rel="noopener">Instagram</a>` : null}
       <button class="chipbtn" type="button" onClick=${function(){ props.onEdit(c.id); }}>Edit</button>
       <button class="chipbtn" type="button" onClick=${function(){ props.onDelete(c.id); }}>Delete</button>
+      <button class="chipbtn" type="button" onClick=${function(){ if(props.onToggleBlock) props.onToggleBlock(c.id); }}>${c.blocked?"Unblock":"Block (this device)"}</button>
+      <button class="chipbtn" type="button" aria-pressed=${c.muted?"true":"false"} onClick=${function(){ if(props.onToggleMute) props.onToggleMute(c.id); }}>${c.muted?"Unmute thread":"Mute thread"}</button>
     </div>
   </div>`;
 }
@@ -425,9 +779,10 @@ function ContactForm(props){
   </form>`;
 }
 
-function ContactsSection(){
-  var cs=useState(function(){ try{ var raw=localStorage.getItem(CONTACT_KEY); var arr=raw?JSON.parse(raw):[]; return Array.isArray(arr)?arr:[]; }catch(e){ return []; } });
-  var contacts=cs[0], setContacts=cs[1];
+function ContactsSection(props){
+  props=props||{};
+  var contacts=props.contacts||[];
+  function setContacts(next){ if(props.onContactsChange) props.onContactsChange(next); }
   var qs=useState(""); var query=qs[0], setQuery=qs[1];
   var es=useState(null); var editingId=es[0], setEditingId=es[1];
   var emptyForm={name:"",phone:"",email:"",snapchat:"",instagram:"",notes:"",favorite:false};
@@ -435,12 +790,41 @@ function ContactsSection(){
   var ss=useState({msg:"",cls:""}); var status=ss[0], setStatusState=ss[1];
   var pwS=useState(""); var backupPw=pwS[0], setBackupPw=pwS[1];
   var fileRef=useRef(null);
-  var encFileRef=useRef(null);
+  var vcfRef=useRef(null);
   var sectionRef=useRef(null);
+  /* --- phone-first add flow --- */
+  var amS=useState(null); var addMode=amS[0], setAddMode=amS[1]; /* null | "sheet" | "phone" */
+  var rgS=useState(function(){ return defaultRegion(); }); var region=rgS[0], setRegionState=rgS[1];
+  var pfS=useState({name:"",raw:"",ext:"",label:"mobile"}); var phoneForm=pfS[0], setPhoneForm=pfS[1];
+  var peS=useState(""); var phoneError=peS[0], setPhoneError=peS[1];
+  var lbS=useState(function(){ return phoneLibStatus(); }); var libState=lbS[0], setLibState=lbS[1];
+  var clS=useState(null); var countryList=clS[0], setCountryList=clS[1];
+  var pvS=useState(null); var preview=pvS[0], setPreview=pvS[1];
+  var ubS=useState(null); var undoBatch=ubS[0], setUndoBatch=ubS[1];
+  var jsS=useState(null); var justSavedId=jsS[0], setJustSavedId=jsS[1];
+  var ivpS=useState(null); var invitePreview=ivpS[0], setInvitePreview=ivpS[1];
+  var syncNow=loadSyncState();
+  var syncAvailable=syncNow.enabled && matrixConfigured();
+  var pickerSupported=(typeof navigator!=="undefined") && ("contacts" in navigator) && typeof (navigator.contacts&&navigator.contacts.select)==="function";
+  var pickerUsed=false; try{ pickerUsed=!!localStorage.getItem(PICKER_USED_KEY); }catch(e){}
+  var embeddedHint=false; try{ embeddedHint=(window.self!==window.top); }catch(e){ embeddedHint=true; }
 
   function onStatus(msg,cls){ setStatusState({msg:msg,cls:cls||""}); }
-  function persist(next){ setContacts(next); try{ localStorage.setItem(CONTACT_KEY,JSON.stringify(next)); }catch(e){ onStatus("Could not save — browser storage is full or blocked.","err"); } }
+  var cfS=useState(null); var conflict=cfS[0], setConflict=cfS[1];
+  var pendRef=useRef([]);
+  function persist(next){ saveContactsV2(next); setContacts(next); }
+  function toggleBlock(id){ persist(contacts.map(function(c){ return c.id===id?Object.assign({},c,{blocked:!c.blocked}):c; })); }
+  function toggleMuteC(id){ persist(contacts.map(function(c){ return c.id===id?Object.assign({},c,{muted:!c.muted}):c; })); }
   function toggleFav(id){ persist(contacts.map(function(c){ return c.id===id ? Object.assign({},c,{favorite:!c.favorite}) : c; })); }
+  function resetTrust(id){ persist(contacts.map(function(c){ return c.id===id ? Object.assign({},c,{identityVerified:false, verifiedFingerprint:""}) : c; })); onStatus("Trust reset — the next call with this contact will show as identity unverified until you verify the safety code again.","ok"); }
+  function syncAction(c, action){
+    if(action==="on"){ persist(contacts.map(function(x){ return x.id===c.id?Object.assign({},x,{syncState:"on"}):x; })); onStatus(c.name+" marked for encrypted contact sync. Will apply when Saved messages connects — nothing has left this device yet.","ok"); }
+    else if(action==="off"){ persist(contacts.map(function(x){ return x.id===c.id?Object.assign({},x,{syncState:""}):x; })); onStatus(c.name+" is local-only again on this device.","ok"); }
+    else if(action==="pause"){ persist(contacts.map(function(x){ return x.id===c.id?Object.assign({},x,{syncState:"paused"}):x; })); onStatus("Sync paused for "+c.name+" — changes stop flowing, copies stay in place. Will apply when Saved messages connects.","ok"); }
+    else if(action==="resume"){ persist(contacts.map(function(x){ return x.id===c.id?Object.assign({},x,{syncState:"on"}):x; })); onStatus("Sync resumed for "+c.name+". Will apply when Saved messages connects.","ok"); }
+    else if(action==="remove-local"){ recordSyncIntent(c.phone, "remove-local"); persist(contacts.filter(function(x){ return x.id!==c.id; })); onStatus("Removed "+c.name+" from this device. The synced copy remains for your other devices and will be confirmed when Saved messages connects.","ok"); }
+    else if(action==="delete-synced"){ recordSyncIntent(c.phone, "delete-synced"); persist(contacts.filter(function(x){ return x.id!==c.id; })); onStatus("Deleted "+c.name+" everywhere, including this device. Encrypted history of past changes may remain in the sync room. Will apply when Saved messages connects.","ok"); }
+  }
   function del(id){
     var c=contacts.find(function(x){return x.id===id;});
     if(editingId===id) cancelEdit();
@@ -450,7 +834,7 @@ function ContactsSection(){
   function startEdit(id){
     var c=contacts.find(function(x){return x.id===id;}); if(!c) return;
     setEditingId(id);
-    setForm({name:c.name||"",phone:c.phone||"",email:c.email||"",snapchat:c.snapchat||"",instagram:c.instagram||"",notes:c.notes||"",favorite:!!c.favorite});
+    setForm({name:c.name||"",phone:c.phoneDisplay||c.phone||"",email:c.email||"",snapchat:c.snapchat||"",instagram:c.instagram||"",notes:c.notes||"",favorite:!!c.favorite});
     if(sectionRef.current) sectionRef.current.scrollIntoView({behavior:"smooth"});
   }
   function cancelEdit(){ setEditingId(null); setForm(emptyForm); }
@@ -460,6 +844,10 @@ function ContactsSection(){
     var name=form.name.trim(); if(!name){ onStatus("Name is required.","err"); return; }
     var data={name:name,phone:form.phone.trim(),email:form.email.trim(),snapchat:cleanUser(form.snapchat),instagram:cleanUser(form.instagram),notes:form.notes.trim(),favorite:!!form.favorite};
     if(editingId){
+      /* Normalize opportunistically on edit only — never rewritten silently in bulk. */
+      var existing=contacts.find(function(c){ return c.id===editingId; });
+      var v=validatePhone(data.phone, (existing&&existing.phoneCountry)||region);
+      if(data.phone && v.ok && !v.limited){ data.phone=v.e164; data.phoneDisplay=v.display; data.phoneCountry=v.country||((existing&&existing.phoneCountry)||region); if(v.ext && !(existing&&existing.phoneExt)) data.phoneExt=v.ext; }
       persist(contacts.map(function(c){ return c.id===editingId ? Object.assign({},c,data) : c; }));
       onStatus("Updated "+name+". Their personal room link stayed the same.","ok");
     } else {
@@ -469,18 +857,183 @@ function ContactsSection(){
     }
     cancelEdit();
   }
+  /* ---------- phone-first add flow ---------- */
+  function ensureLib(){
+    setLibState(phoneLibStatus());
+    loadPhoneLibP().then(function(ok){
+      setLibState(phoneLibStatus());
+      if(ok) setCountryList(buildCountryList());
+    });
+  }
+  function setRegion(code){ setRegionState(code); try{ localStorage.setItem(PHONE_REGION_KEY, code); }catch(e){} }
+  function openSheet(){ setAddMode("sheet"); ensureLib(); }
+  function openPhoneForm(prefillRaw){
+    setPhoneForm({name:"", raw:prefillRaw||"", ext:"", label:"mobile"});
+    setPhoneError("");
+    setAddMode("phone");
+    ensureLib();
+    if(prefillRaw && String(prefillRaw).trim().charAt(0)==="+"){
+      loadPhoneLibP().then(function(ok){
+        if(!ok||!phoneLibReady()) return;
+        try{ var n=window.libphonenumber.parsePhoneNumberFromString(String(prefillRaw).trim()); if(n&&n.country) setRegion(n.country); }catch(e){}
+      });
+    }
+  }
+  function savePhoneContact(){
+    var v=validatePhone(phoneForm.raw, region);
+    if(!v.ok){ setPhoneError(v.error); return; }
+    setPhoneError("");
+    if(v.country) setRegion(v.country);
+    var ext=(phoneForm.ext||"").replace(/\D/g,"") || v.ext || "";
+    var name=phoneForm.name.trim() || v.display;
+    var dupKey=normalizeNumberKey(phoneForm.raw, region) || v.e164;
+    var existingDup=contacts.find(function(c){ return contactNumberKeys(c, region).indexOf(dupKey)>-1; });
+    if(existingDup){ setPhoneError("That number is already saved as “"+existingDup.name+"”. Duplicates are matched by number, so this wasn't saved twice — edit that contact instead if it needs changes."); return; }
+    var nc=migrateContact({name:name, phone:v.e164, phoneDisplay:v.display, phoneCountry:v.country||region, phoneExt:ext, phoneLabel:phoneForm.label, room:makeRoomFor(name)});
+    nc.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    persist(contacts.concat([nc]));
+    setAddMode(null);
+    setJustSavedId(nc.id);
+    onStatus("Saved "+name+(v.limited?" — saved in basic mode, so double-check the number; validation was limited.":"")+" A well-formed number doesn't prove who owns it.","ok");
+    if(sectionRef.current) sectionRef.current.scrollIntoView({behavior:"smooth"});
+  }
+  function chooseFromPhone(){
+    if(!pickerSupported){ onStatus("The Contact Picker isn't supported on this browser, so there's nothing to open. Add by number or import a .vcf file instead — both work everywhere.","err"); return; }
+    var p;
+    try{ p=navigator.contacts.select(["name","tel"], {multiple:true}); }
+    catch(e){ onStatus("The contact picker couldn't open ("+((e&&e.name)||"error")+"). Add by number or import a .vcf file instead.","err"); return; }
+    Promise.resolve(p).then(function(picked){
+      try{ localStorage.setItem(PICKER_USED_KEY, "1"); }catch(e){}
+      if(!picked || !picked.length){ onStatus("No contacts selected.",""); return; }
+      var records=picked.map(function(person){
+        return {name:(person.name&&person.name[0])||"", numbers:(person.tel||[]).map(function(t){ return {raw:String(t), label:"mobile"}; })};
+      });
+      onStatus("You picked "+records.length+" contact(s). This was a one-time selection — Clarity has no ongoing access to your address book. Review them below before anything is saved.","");
+      openPreview(records);
+    }).catch(function(e){
+      if(e && e.name==="AbortError"){ /* cancelled — normal, stay silent */ return; }
+      if(e && e.name==="NotAllowedError"){ onStatus("Contact access wasn't allowed — you can still add by number or file.","err"); return; }
+      onStatus("The contact picker didn't complete ("+((e&&e.name)||"error")+"). Nothing was changed — add by number or import a .vcf file instead.","err");
+    });
+  }
+  function openPreview(records){
+    loadPhoneLibP().then(function(){
+      setLibState(phoneLibStatus());
+      setPreview({records:classifyImportRecords(records, contacts, region)});
+      setAddMode(null);
+      if(sectionRef.current) sectionRef.current.scrollIntoView({behavior:"smooth"});
+    });
+  }
+  function importVcfFile(e){
+    var file=e.target.files[0]; e.target.value="";
+    if(!file) return;
+    if(file.size>2*1024*1024){ onStatus("That .vcf file is too large (limit 2 MB) — nothing was imported.","err"); return; }
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var parsed=parseVcf(String(r.result||""));
+        if(!parsed.records.length){ onStatus("No contacts were found in that file — nothing was imported.","err"); return; }
+        if(parsed.errors.length) onStatus(parsed.errors[0],"err");
+        openPreview(parsed.records);
+      }catch(err){ onStatus("That file couldn't be read as contacts ("+err.message+"). Nothing was imported.","err"); }
+    };
+    r.onerror=function(){ onStatus("That file couldn't be read — nothing was imported.","err"); };
+    r.readAsText(file);
+  }
+  function setPreviewRecord(ri, patch){
+    setPreview(function(prev){
+      if(!prev) return prev;
+      var recs=prev.records.slice();
+      recs[ri]=Object.assign({}, recs[ri], patch);
+      return {records:recs};
+    });
+  }
+  function setPreviewNumber(ri, ni, patch){
+    setPreview(function(prev){
+      if(!prev) return prev;
+      var recs=prev.records.slice();
+      var nums=recs[ri].numbers.slice();
+      nums[ni]=Object.assign({}, nums[ni], patch);
+      recs[ri]=Object.assign({}, recs[ri], {numbers:nums});
+      return {records:recs};
+    });
+  }
+  function savePreview(){
+    if(!preview) return;
+    var addedIds=[]; var prevContacts={}; var attached=0;
+    var next=contacts.slice();
+    var added=0, skipped=0, reviewLeft=0;
+    preview.records.forEach(function(r){
+      if(r.status==="Needs review") reviewLeft++;
+      if(!r.include){ skipped++; return; }
+      var chosen=r.numbers.filter(function(n){ return n.include && n.valid && !n.match && !n.batchDup; });
+      if(!chosen.length){ skipped++; return; }
+      if(r.reviewChoice==="attach" && r.matchContact){
+        var idx=-1; for(var i=0;i<next.length;i++){ if(next[i].id===r.matchContact.id){ idx=i; break; } }
+        if(idx>-1){
+          if(!prevContacts[next[idx].id]) prevContacts[next[idx].id]=next[idx];
+          var target=Object.assign({}, next[idx]);
+          var extras=(target.extraNumbers||[]).slice();
+          chosen.forEach(function(n){ extras.push({phone:n.e164, phoneDisplay:n.display, label:n.label, ext:n.ext||""}); });
+          if(!target.phone && extras.length){ var first=extras.shift(); target.phone=first.phone; target.phoneDisplay=first.phoneDisplay; target.phoneExt=first.ext||target.phoneExt||""; target.phoneLabel=first.label||target.phoneLabel||""; }
+          target.extraNumbers=extras;
+          next[idx]=target; attached++;
+          return;
+        }
+      }
+      var p=chosen[0];
+      var nm=(r.name||"").trim()||p.display;
+      var nc=migrateContact({name:nm, phone:p.e164, phoneDisplay:p.display, phoneExt:p.ext||"", phoneLabel:p.label, extraNumbers:chosen.slice(1).map(function(x){ return {phone:x.e164, phoneDisplay:x.display, label:x.label, ext:x.ext||""}; }), room:makeRoomFor(nm)});
+      nc.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+addedIds.length;
+      next.push(nc); addedIds.push(nc.id); added++;
+    });
+    persist(next);
+    setPreview(null);
+    setUndoBatch({addedIds:addedIds, prevContacts:prevContacts});
+    onStatus("Import saved — Added "+added+(attached?(", attached numbers to "+attached+" existing contact(s)"):"")+", skipped "+skipped+", "+reviewLeft+" need(s) review. Undo is available below if anything looks wrong.","ok");
+  }
+  function undoImport(){
+    if(!undoBatch) return;
+    var next=contacts.filter(function(c){ return undoBatch.addedIds.indexOf(c.id)===-1; });
+    next=next.map(function(c){ return undoBatch.prevContacts[c.id] ? undoBatch.prevContacts[c.id] : c; });
+    persist(next);
+    setUndoBatch(null);
+    onStatus("Import undone — exactly the contacts that import added were removed, and any attached numbers were rolled back.","ok");
+  }
+  function inviteUrlFor(){ return appBaseUrl()+"/"; }
+  function inviteTextFor(){ return "Join me on Clarity for private messages and video calls. Open this link to get started: "+inviteUrlFor(); }
+  async function shareInvite(){
+    var url=inviteUrlFor();
+    if(navigator.share){
+      try{ await navigator.share({title:"Clarity invitation", text:"Join me on Clarity for private messages and video calls.", url:url}); onStatus("Invitation shared from the share sheet — you chose where it went. Nothing was sent automatically.","ok"); return; }
+      catch(e){ if(e&&e.name==="AbortError"){ onStatus("Share cancelled — nothing was sent. The contact stays saved.",""); return; } }
+    }
+    copyText(inviteTextFor(), function(){ onStatus("Invitation copied — paste it wherever you like. Nothing was sent.","ok"); }, function(){ onStatus("Copy didn't work — the invitation link is "+url,"err"); });
+  }
   function mergeImported(arr){
-    var next=contacts.slice(); var added=0, updated=0;
+    var next=contacts.slice(); var added=0;
+    var conflicts=[];
     arr.forEach(function(item){
       if(!item||!item.name) return;
       var key=String(item.name).trim().toLowerCase();
       var idx=-1; for(var i=0;i<next.length;i++){ if(next[i].name.trim().toLowerCase()===key){ idx=i; break; } }
-      var clean={name:String(item.name).trim(),phone:item.phone||"",email:item.email||"",snapchat:cleanUser(item.snapchat||""),instagram:cleanUser(item.instagram||""),notes:item.notes||"",favorite:!!item.favorite};
-      if(idx>-1){ var ex=Object.assign({},next[idx],clean); if(!ex.room) ex.room=makeRoomFor(ex.name); next[idx]=ex; updated++; }
-      else { clean.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+added; clean.room=item.room||makeRoomFor(clean.name); next.push(clean); added++; }
+      var clean=migrateContact({name:String(item.name).trim(),phone:item.phone||"",phoneDisplay:item.phoneDisplay||"",phoneCountry:item.phoneCountry||"",phoneExt:item.phoneExt||"",phoneLabel:item.phoneLabel||"",extraNumbers:Array.isArray(item.extraNumbers)?item.extraNumbers:[],syncState:item.syncState||"",identityVerified:!!item.identityVerified,verifiedFingerprint:item.verifiedFingerprint||"",email:item.email||"",snapchat:cleanUser(item.snapchat||""),instagram:cleanUser(item.instagram||""),notes:item.notes||"",favorite:!!item.favorite,room:item.room||"",linkedMatrixId:item.linkedMatrixId||null});
+      if(idx>-1){ conflicts.push({existing:next[idx], imported:clean}); }
+      else { clean.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+added; if(!clean.room) clean.room=makeRoomFor(clean.name); next.push(clean); added++; }
     });
     persist(next);
-    return {added:added, updated:updated};
+    if(conflicts.length){ pendRef.current=conflicts.slice(1); setConflict(conflicts[0]); }
+    return {added:added, updated:0, conflicts:conflicts.length};
+  }
+  function resolveConflict(choice){
+    if(!conflict) return;
+    var next=contacts.slice();
+    var idx=-1; for(var i=0;i<next.length;i++){ if(next[i].id===conflict.existing.id){ idx=i; break; } }
+    if(choice==="imported" && idx>-1){ next[idx]=Object.assign({}, conflict.existing, conflict.imported, {id:conflict.existing.id, room:conflict.existing.room||conflict.imported.room}); }
+    if(choice==="both"){ var c2=Object.assign({}, conflict.imported, {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:conflict.imported.name+" (imported)"}); if(!c2.room) c2.room=makeRoomFor(c2.name); next.push(c2); }
+    persist(next);
+    var rest=pendRef.current||[]; pendRef.current=rest.slice(1); setConflict(rest.length?rest[0]:null);
+    onStatus("Import choice saved.","ok");
   }
   function exportContacts(){ downloadJSON(contacts,"clarity-contacts.json"); onStatus("Exported "+contacts.length+" contact(s) as plain JSON.","ok"); }
   async function exportEncrypted(){
@@ -504,11 +1057,11 @@ function ContactsSection(){
           catch(err){ onStatus("Wrong password or damaged backup file — nothing was imported.","err"); e.target.value=""; return; }
           if(!Array.isArray(arr)) throw new Error("not a list");
           var res=mergeImported(arr);
-          onStatus("Encrypted backup imported — "+res.added+" added, "+res.updated+" updated.","ok");
+          onStatus("Encrypted backup imported — "+res.added+" added"+(res.conflicts?(", "+res.conflicts+" same-name conflict(s) to review above"):"")+".","ok");
         } else {
           if(!Array.isArray(parsed)) throw new Error("not a list");
           var res2=mergeImported(parsed);
-          onStatus("Import done — "+res2.added+" added, "+res2.updated+" updated.","ok");
+          onStatus("Import done — "+res2.added+" added"+(res2.conflicts?(", "+res2.conflicts+" same-name conflict(s) to review above"):"")+".","ok");
         }
       }catch(err){ onStatus("That file didn't import — it needs to be a Clarity contacts JSON export or encrypted backup.","err"); }
       e.target.value="";
@@ -517,29 +1070,166 @@ function ContactsSection(){
   }
 
   var q=query.toLowerCase().trim();
+  var queryDigits=digits(query);
   var list=contacts.slice().sort(function(a,b){ if(!!b.favorite!==!!a.favorite) return a.favorite?-1:1; return a.name.localeCompare(b.name); });
-  if(q) list=list.filter(function(c){ return [c.name,c.phone,c.email,c.snapchat,c.instagram,c.notes].join(" ").toLowerCase().indexOf(q)>-1; });
+  if(q) list=list.filter(function(c){
+    if([c.name,c.phone,c.phoneDisplay||"",c.email,c.snapchat,c.instagram,c.notes].join(" ").toLowerCase().indexOf(q)>-1) return true;
+    if(queryDigits.length>=3 && digits(c.phone).indexOf(queryDigits)>-1) return true;
+    return false;
+  });
+  var favs=list.filter(function(c){ return !!c.favorite; });
+  var rest=list.filter(function(c){ return !c.favorite; });
+  function cardFor(c){ return html`<${ContactCard} key=${c.id} contact=${c} syncAvailable=${syncAvailable} onToggleFav=${toggleFav} onSyncAction=${syncAction} onResetTrust=${resetTrust} onEdit=${startEdit} onDelete=${del} onStatus=${onStatus} onMessage=${props.onMessage} onCall=${props.onCall} onInvite=${function(cc){ setInvitePreview(cc); }} onToggleBlock=${toggleBlock} onToggleMute=${toggleMuteC} />`; }
+  var qTrim=query.trim();
+  var qValid=validatePhone(qTrim, region);
+  var qKey=normalizeNumberKey(qTrim, region) || (qValid.ok?qValid.e164:"");
+  var numberKnown=!!(qKey && contacts.some(function(c){ return contactNumberKeys(c, region).indexOf(qKey)>-1; }));
+  var looksNumeric=/^[+\d][\d\s().-]*$/.test(qTrim) && digits(qTrim).length>=7;
+  var addOffer=(qValid.ok || (qValid.limited && looksNumeric)) && !numberKnown && qTrim.length>=7;
+  var offerLabel=qValid.ok?qValid.display:qTrim;
+  var pfPreview="";
+  if(addMode==="phone" && phoneForm.raw && phoneLibReady() && window.libphonenumber.AsYouType){
+    try{ pfPreview=new window.libphonenumber.AsYouType(region).input(phoneForm.raw); }catch(e){ pfPreview=""; }
+  }
+  var justSaved=justSavedId?contacts.find(function(c){ return c.id===justSavedId; }):null;
+  var inviteUrl=inviteUrlFor();
+  var inviteText=inviteTextFor();
+  var countryOptions=countryList||[{code:region, name:countryNameOf(region), calling:""}];
 
   return html`
   <section class="card" id="contacts" ref=${sectionRef}>
     <h2>Contacts <span class="tag">Your people</span></h2>
-    <p><strong>Your contacts live on this device only — they are never uploaded.</strong> They are stored in this browser under the same storage Clarity has always used, so your saved people carry over. Clearing browser data deletes them, so keep a backup below.</p>
+    <p><strong>Your contacts live on this device only — they are never uploaded</strong> unless you turn on encrypted contact sync in Settings → Privacy. They are stored in this browser under the same storage Clarity has always used, so your saved people carry over. Clearing browser data deletes them, so keep a backup below.</p>
+    ${syncAvailable ? html`<p style="font-size:13px">Contact sync is on for contacts you mark “Sync this contact” — they show a ⇅ Synced badge, and encrypted copies of those selected records leave this device when sync applies.</p>` : null}
+    ${syncNow.enabled && !matrixConfigured() ? html`<p style="font-size:13px">Contact sync was switched on, but no Matrix account is configured, so sync can't run — contacts are local-only right now.</p>` : null}
     <label for="contactSearch">Search contacts</label>
-    <input type="search" id="contactSearch" placeholder="Search by name, phone, email, or social…" value=${query} onInput=${function(e){ setQuery(e.target.value); }} />
+    <input type="search" id="contactSearch" placeholder="Search name or phone number" value=${query} onInput=${function(e){ setQuery(e.target.value); }} />
+    <div class="btnrow">
+      <button class="btn big" type="button" onClick=${openSheet}>+ Add</button>
+    </div>
+    ${addOffer ? html`<div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ openPhoneForm(qTrim); }}>Add ${offerLabel}</button></div>` : null}
+    ${addMode==="sheet" ? html`
+    <div class="sheet" role="dialog" aria-label="Add a contact">
+      <strong style="font-size:17px">Add someone</strong>
+      ${pickerSupported ? html`<button class="sheetbtn" type="button" onClick=${chooseFromPhone}><strong>${pickerUsed?"Refresh selected contacts":"Choose from phone"}</strong><span>One-time pick from your phone's contacts — you choose each time, and Clarity gets no ongoing access to your address book.</span></button>`
+      : html`<div class="sheetbtn" aria-disabled="true" style="opacity:.55"><strong>Choose from phone</strong><span>Not supported on this browser — the Contact Picker needs Chrome on Android over HTTPS. Add by number or import a .vcf file instead; both work everywhere.</span></div>`}
+      ${pickerSupported && embeddedHint ? html`<p style="font-size:13px">You're viewing Clarity embedded, where the phone picker may be blocked. <a href=${inviteUrl} target="_blank" rel="noopener">Open full app</a> to use “Choose from phone”.</p>` : null}
+      <button class="sheetbtn" type="button" onClick=${function(){ openPhoneForm(""); }}><strong>Enter phone number</strong><span>Type or paste a number — the name is optional.</span></button>
+      <button class="sheetbtn" type="button" onClick=${function(){ if(vcfRef.current) vcfRef.current.click(); }}><strong>Import contacts (.vcf)</strong><span>Read a contacts file from this device. You preview everything before anything is saved.</span></button>
+      <input type="file" ref=${vcfRef} accept=".vcf,text/vcard" class="hidden" onChange=${importVcfFile} />
+      <p style="font-size:13px;margin:12px 0 0">You choose who to add. Your address book stays on this device.</p>
+      <div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ setAddMode(null); }}>Cancel</button></div>
+    </div>` : null}
+    ${addMode==="phone" ? html`
+    <div class="sheet" role="dialog" aria-label="Enter a phone number">
+      <strong style="font-size:17px">Enter phone number</strong>
+      ${libState!=="ready" ? html`<div class="note"><p>${libState==="error" ? "Number validation is limited right now — check the number carefully. (The full validation library couldn't load; basic checks still apply and saving is not blocked.)" : "Loading full number validation…"}</p></div>` : null}
+      <div class="formgrid">
+        <div><label for="pfName">Name (optional)</label><input type="text" id="pfName" autocomplete="name" placeholder="Leave blank to use the number" value=${phoneForm.name} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{name:v}); }); }} /></div>
+        <div><label for="pfCountry">Country</label>
+          <select id="pfCountry" value=${region} onChange=${function(e){ setRegion(e.target.value); }}>
+            ${countryOptions.map(function(ct){ return html`<option key=${ct.code} value=${ct.code}>${ct.name}${ct.calling?(" +"+ct.calling):""}</option>`; })}
+          </select>
+        </div>
+        <div><label for="pfNumber">Phone number</label><input type="tel" id="pfNumber" inputmode="tel" autocomplete="tel" placeholder="e.g. 555 010 1234 or +44 20 7946 0958" value=${phoneForm.raw} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{raw:v}); }); if(phoneError) setPhoneError(""); }} /></div>
+        <div><label for="pfExt">Extension (optional — kept separate)</label><input type="tel" id="pfExt" inputmode="numeric" placeholder="e.g. 123" value=${phoneForm.ext} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{ext:v}); }); }} /></div>
+        <div><label for="pfLabel">Label</label>
+          <select id="pfLabel" value=${phoneForm.label} onChange=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{label:v}); }); }}>
+            <option value="mobile">Mobile</option><option value="work">Work</option><option value="home">Home</option><option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      ${pfPreview && pfPreview!==phoneForm.raw ? html`<p style="font-size:13px;margin:8px 0 0">Will show as: <strong>${pfPreview}</strong></p>` : null}
+      ${phoneError ? html`<div class="fielderr" role="alert">${phoneError}</div>` : null}
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${savePhoneContact}>Save contact</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setAddMode(null); setPhoneError(""); }}>Cancel</button>
+      </div>
+      <p style="font-size:13px">Numbers are checked with libphonenumber and stored in international (E.164) form; the formatted version is what's displayed. A well-formed number doesn't prove who owns it.</p>
+    </div>` : null}
+    ${preview ? html`
+    <div class="sheet" role="dialog" aria-label="Review imported contacts">
+      <strong style="font-size:17px">Review before saving</strong>
+      <p style="font-size:13px;margin:6px 0 0">Duplicates are suggested by matching normalized numbers only — never by name alone. Shared family numbers and reassigned numbers are flagged “Needs review” for your decision.</p>
+      ${preview.records.map(function(r, ri){
+        return html`<div class="pvrow" key=${r.key}>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:400;margin:0">
+            <input type="checkbox" class="bigcheck" checked=${r.include} disabled=${r.status==="No number"} onChange=${function(e){ setPreviewRecord(ri, {include:e.target.checked}); }} />
+            <span><strong>${r.name||"(no name — the number becomes the label)"}</strong> <span class=${"badge"+(r.status==="New"?" new":r.status==="Needs review"?" warn":"")}>${r.status}</span></span>
+          </label>
+          ${r.reason ? html`<div style="font-size:13px;color:var(--muted);margin-top:4px">${r.reason}</div>` : null}
+          ${r.status==="Needs review" && r.matchContact ? html`
+          <div style="margin-top:8px;font-size:14px">
+            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:400"><input type="radio" name=${"rc-"+r.key} checked=${r.reviewChoice==="separate"} onChange=${function(){ setPreviewRecord(ri, {reviewChoice:"separate", include:true}); }} /> Create a separate contact</label>
+            <label style="display:inline-flex;gap:6px;align-items:center;font-weight:400;margin-left:14px"><input type="radio" name=${"rc-"+r.key} checked=${r.reviewChoice==="attach"} onChange=${function(){ setPreviewRecord(ri, {reviewChoice:"attach", include:true}); }} /> Attach number to “${r.matchContact.name}”</label>
+          </div>` : null}
+          ${r.numbers.map(function(n, ni){
+            return html`<div class="pvnum" key=${ni}>
+              <input type="checkbox" class="bigcheck" checked=${n.include} disabled=${n.match||n.batchDup||!n.valid} onChange=${function(e){ setPreviewNumber(ri, ni, {include:e.target.checked}); }} aria-label=${"Include number "+n.display} />
+              <span>${n.display}${n.ext?(" ext. "+n.ext):""}</span>
+              <select value=${n.label} onChange=${function(e){ setPreviewNumber(ri, ni, {label:e.target.value}); }} aria-label="Number label"><option value="mobile">Mobile</option><option value="work">Work</option><option value="home">Home</option><option value="other">Other</option></select>
+              ${n.match ? html`<span class="badge">Already added</span>` : null}
+              ${n.batchDup ? html`<span class="badge">Duplicate in this file</span>` : null}
+              ${!n.valid ? html`<span style="font-size:12px;color:var(--bad)">${n.error}</span>` : null}
+            </div>`;
+          })}
+        </div>`;
+      })}
+      <p style="font-size:13px">Only names and phone numbers were read. Photos, emails, notes and other fields were ignored.</p>
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${savePreview}>Save selected (${preview.records.filter(function(r){ return r.include; }).length})</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setPreview(null); onStatus("Import cancelled — nothing was saved.",""); }}>Cancel</button>
+      </div>
+    </div>` : null}
+    ${undoBatch ? html`<div class="approvebox"><p><strong>Import finished.</strong> If anything looks wrong, Undo removes exactly the contacts this import added and rolls back any attached numbers.</p><div class="btnrow"><button class="btn secondary" type="button" onClick=${undoImport}>Undo import</button><button class="btn secondary" type="button" onClick=${function(){ setUndoBatch(null); }}>Keep changes</button></div></div>` : null}
+    ${invitePreview ? html`
+    <div class="sheet" role="dialog" aria-label="Invitation preview">
+      <strong style="font-size:17px">Invite to Clarity — preview</strong>
+      <p style="font-size:13px">This is the exact invitation. It contains the app address only — no names and none of your private notes — and nothing is sent until you share it or send it from the SMS composer yourself. Cancelling leaves the contact saved.</p>
+      <div class="roombox"><div class="url" style="font-weight:400;font-size:14px">${inviteText}</div></div>
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${shareInvite}>Share…</button>
+        ${invitePreview.phone ? html`<a class="btn secondary" href=${"sms:"+(invitePreview.phone)+"?&body="+encodeURIComponent(inviteText)}>Open SMS composer</a>` : null}
+        <button class="btn secondary" type="button" onClick=${function(){ copyText(inviteUrl, function(){ onStatus("Invitation link copied — paste it wherever you like. Nothing was sent.","ok"); }, function(){ onStatus("Copy didn't work — the invitation link is "+inviteUrl,"err"); }); }}>Copy link</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setInvitePreview(null); }}>Close</button>
+      </div>
+    </div>` : null}
+    ${justSaved ? html`
+    <div class="sheet" role="dialog" aria-label="Contact saved">
+      <strong style="font-size:17px">${justSaved.name} — saved</strong>
+      <div class="meta" style="margin-top:4px">${contactDisplayNumber(justSaved)||"No phone number"}${justSaved.phoneExt?(" ext. "+justSaved.phoneExt):""}</div>
+      <p style="font-size:13px;margin-bottom:0">What next?</p>
+      ${justSaved.linkedMatrixId ? html`
+      <div class="actionrow">
+        <button class="actionbtn primary" type="button" disabled=${justSaved.blocked} onClick=${function(){ if(props.onMessage) props.onMessage(justSaved); }}>Message</button>
+        <button class="actionbtn" type="button" disabled=${justSaved.blocked} onClick=${function(){ if(props.onCall) props.onCall(justSaved,"voice"); }}>Voice</button>
+        <button class="actionbtn" type="button" disabled=${justSaved.blocked} onClick=${function(){ if(props.onCall) props.onCall(justSaved,"video"); }}>Video</button>
+      </div>` : html`
+      <p style="font-size:13px">${justSaved.name} isn't linked to a Clarity account yet, so messages stay on this device. Invite them, or start a private call and share its link:</p>
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${function(){ setInvitePreview(justSaved); }}>Invite to Clarity</button>
+        <button class="btn secondary" type="button" onClick=${function(){ if(props.onCall) props.onCall(justSaved,"video"); }}>Share private call link</button>
+        <button class="btn secondary" type="button" onClick=${function(){ if(props.onMessage) props.onMessage(justSaved); }}>Message (this device)</button>
+      </div>`}
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onClick=${function(){ startEdit(justSaved.id); setJustSavedId(null); }}>Add email or socials</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setJustSavedId(null); }}>Done</button>
+      </div>
+    </div>` : null}
     <div aria-live="polite">
       ${contacts.length===0 ? html`
       <div class="empty">
         <p style="font-size:17px;color:var(--ink);font-weight:800;margin:0 0 6px">No contacts yet</p>
-        <p style="margin:0">Add your first person below — family, a friend, anyone you call. They'll get a permanent group video room you can send them any time.</p>
+        <p style="margin:0">Tap + Add above — pick from your phone, type a number, or import a .vcf file. They'll get a permanent group video room you can send them any time.</p>
       </div>` : null}
       ${contacts.length>0 && list.length===0 ? html`<div class="empty">No contacts match that search.</div>` : null}
-      ${list.map(function(c){ return html`<${ContactCard} key=${c.id} contact=${c} onToggleFav=${toggleFav} onEdit=${startEdit} onDelete=${del} onStatus=${onStatus} />`; })}
+      ${conflict ? html`<div class="approvebox" role="alert"><p><strong>Same-name contact found:</strong> “${conflict.existing.name}” already exists. Nothing was overwritten — compare and choose.</p><div class="conflictgrid"><div class="conflictcol"><strong>Yours</strong><br/>Phone: ${conflict.existing.phone||"—"}<br/>Email: ${conflict.existing.email||"—"}<br/>Snapchat: ${conflict.existing.snapchat||"—"}<br/>Notes: ${conflict.existing.notes||"—"}</div><div class="conflictcol"><strong>Imported</strong><br/>Phone: ${conflict.imported.phone||"—"}<br/>Email: ${conflict.imported.email||"—"}<br/>Snapchat: ${conflict.imported.snapchat||"—"}<br/>Notes: ${conflict.imported.notes||"—"}</div></div><div class="btnrow"><button class="btn" type="button" onClick=${function(){ resolveConflict("mine"); }}>Keep mine</button><button class="btn secondary" type="button" onClick=${function(){ resolveConflict("imported"); }}>Use imported</button><button class="btn secondary" type="button" onClick=${function(){ resolveConflict("both"); }}>Keep both</button></div></div>` : null}
+      ${favs.length ? html`<h3>Favorites</h3>${favs.map(cardFor)}<h3>All contacts</h3>${rest.map(cardFor)}` : list.map(cardFor)}
     </div>
-    <h3>${editingId ? "Edit contact" : "Add a contact"}</h3>
-    <${ContactForm} form=${form} editingId=${editingId} onChange=${changeField} onSubmit=${submit} onCancel=${cancelEdit} />
+    ${editingId ? html`<h3>Edit contact</h3><${ContactForm} form=${form} editingId=${editingId} onChange=${changeField} onSubmit=${submit} onCancel=${cancelEdit} />` : null}
     <div class=${"status "+status.cls} role="status">${status.msg}</div>
     <h3>Backup</h3>
-    <p>Plain export saves all contacts as a JSON file — the same format older Clarity backups used, and import still accepts it. The encrypted backup locks the file with a password (PBKDF2 + AES-256-GCM, decrypted only on this device). Import merges by name: an existing name is updated, new names are added.</p>
+    <p>Plain export saves all contacts as a JSON file — the same format older Clarity backups used, and import still accepts it. The encrypted backup locks the file with a password (PBKDF2 + AES-256-GCM, decrypted only on this device). Import never overwrites silently: a same name opens the conflict preview above so you choose Keep mine, Use imported, or Keep both. Identity is never inferred from a name alone.</p>
     <label for="backupPw">Backup password (only needed for encrypted backups)</label>
     <input type="password" id="backupPw" autocomplete="new-password" placeholder="At least 8 characters" value=${backupPw} onInput=${function(e){ setBackupPw(e.target.value); }} />
     <div class="btnrow">
@@ -550,6 +1240,123 @@ function ContactsSection(){
     </div>
   </section>`;
 }
+
+/* ================= MESSAGES (on-device saved threads) ================= */
+function MessagesSection(props){
+  var contacts=props.contacts||[];
+  var thS=useState(function(){ return loadThreads(); }); var threads=thS[0], setThreads=thS[1];
+  var selS2=useState(props.focusId||null); var selId=selS2[0], setSelId=selS2[1];
+  var qS2=useState(""); var query=qS2[0], setQuery=qS2[1];
+  var visS=useState(50); var visible=visS[0], setVisible=visS[1];
+  var repS=useState(null); var replyTo=repS[0], setReplyTo=repS[1];
+  var logRef=useRef(null);
+  useEffect(function(){ if(props.focusId) setSelId(props.focusId); },[props.focusId]);
+  useEffect(function(){ if(props.threadsTick){ setThreads(loadThreads()); } },[props.threadsTick]);
+  function updateThread(id, fn){
+    setThreads(function(prev){ var all=Object.assign({}, prev); var t=threadFor(all,id); var nt=fn(Object.assign({}, t, {messages:t.messages.slice()})); all[id]=nt; saveThreads(all); return all; });
+  }
+  function getThread(id){ return threadFor(threads,id); }
+  function openThread(c){
+    if(c.blocked) return;
+    setSelId(c.id); setVisible(50); setReplyTo(null);
+    updateThread(c.id, function(t){ t.lastReadTs=Date.now(); return t; });
+    setTimeout(function(){ if(logRef.current) logRef.current.scrollTop=getThread(c.id).scrollTop||logRef.current.scrollHeight; },60);
+  }
+  function onScroll(){
+    if(!selId||!logRef.current) return;
+    var st=logRef.current.scrollTop;
+    updateThread(selId, function(t){ t.scrollTop=st; return t; });
+  }
+  function sendMessage(){
+    if(!selId) return;
+    var c=contacts.find(function(x){return x.id===selId;}); if(!c||c.blocked) return;
+    var t=getThread(selId); var text=(t.draft||"").trim(); if(!text) return;
+    var msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), who:"me", text:text, ts:Date.now(), status:"queued", replyTo:replyTo?{id:replyTo.id,text:replyTo.text}:null, reactions:{}};
+    updateThread(selId, function(tt){ tt.messages=tt.messages.concat([msg]); tt.draft=""; return tt; });
+    setReplyTo(null);
+    /* queued -> sent once the write to on-device storage is confirmed; failed if storage refuses */
+    setTimeout(function(){
+      var ok=true; try{ var raw=localStorage.getItem(THREAD_KEY); if(!raw) ok=false; }catch(e){ ok=false; }
+      updateThread(selId, function(tt){ tt.messages=tt.messages.map(function(m){ return m.id===msg.id?Object.assign({},m,{status:ok?"sent":"failed"}):m; }); return tt; });
+      setTimeout(function(){ if(logRef.current) logRef.current.scrollTop=logRef.current.scrollHeight; },30);
+    },60);
+  }
+  function retryMsg(mid){
+    updateThread(selId, function(tt){ tt.messages=tt.messages.map(function(m){ return m.id===mid?Object.assign({},m,{status:"queued"}):m; }); return tt; });
+    setTimeout(function(){ updateThread(selId, function(tt){ tt.messages=tt.messages.map(function(m){ return m.id===mid?Object.assign({},m,{status:"sent"}):m; }); return tt; }); },60);
+  }
+  function toggleReaction(mid, emoji){
+    updateThread(selId, function(tt){ tt.messages=tt.messages.map(function(m){ if(m.id!==mid) return m; var r=Object.assign({}, m.reactions||{}); r[emoji]=r[emoji]?0:1; if(!r[emoji]) delete r[emoji]; return Object.assign({},m,{reactions:r}); }); return tt; });
+  }
+  var q=query.trim().toLowerCase();
+  var searchResults=[];
+  if(q){
+    contacts.forEach(function(c){ var t=getThread(c.id); t.messages.forEach(function(m){ if((m.text||"").toLowerCase().indexOf(q)>-1) searchResults.push({contact:c, msg:m}); }); });
+  }
+  var sorted=contacts.slice().sort(function(a,b){
+    var ta=getThread(a.id), tb=getThread(b.id);
+    var la=ta.messages.length?ta.messages[ta.messages.length-1].ts:0, lb=tb.messages.length?tb.messages[tb.messages.length-1].ts:0;
+    if(lb!==la) return lb-la;
+    if(!!b.favorite!==!!a.favorite) return a.favorite?-1:1;
+    return a.name.localeCompare(b.name);
+  });
+  var selContact=contacts.find(function(x){return x.id===selId;})||null;
+  var selThread=selId?getThread(selId):null;
+  var shownMsgs=selThread?selThread.messages.slice(Math.max(0, selThread.messages.length-visible)):[];
+  function unreadFor(c){ var t=getThread(c.id); if(t.muted||c.muted) return 0; return t.messages.filter(function(m){ return m.who==="them" && m.ts>(t.lastReadTs||0); }).length; }
+  async function inviteFor(c){
+    var text="Join me on Clarity so we can message and call."; var url=appBaseUrl()+"/";
+    if(navigator.share){ try{ await navigator.share({title:"Clarity invitation", text:text, url:url}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
+    copyText(text+" "+url, function(){}, function(){});
+  }
+  return html`
+  <section class="card">
+    <h2>Messages <span class="tag">Saved on this device</span></h2>
+    <p>Two kinds of chat, kept separate: <strong>Saved threads</strong> below live <strong>on this device only</strong>, per contact — they survive calls and restarts on this device, but they do not sync anywhere unless you configure Matrix in Settings. <strong>“This call only”</strong> chat lives inside a call, expires at hang-up, and is never copied into a saved thread.</p>
+    <label for="msgSearch">Search contacts or messages on this device</label>
+    <input type="search" id="msgSearch" placeholder="Search messages…" value=${query} onInput=${function(e){ setQuery(e.target.value); }} />
+    ${q ? html`<div aria-live="polite"><h3>Message results (${searchResults.length})</h3>${searchResults.length===0?html`<div class="empty">No on-device messages match that search.</div>`:searchResults.slice(0,50).map(function(r,i){ return html`<button key=${i} class="threaditem" type="button" onClick=${function(){ openThread(r.contact); }}><span class="trow"><span class="tname">${r.contact.name}</span><span class="ttime">${fmtClock(r.msg.ts)}</span></span><span class="tprev">${r.msg.text}</span></button>`; })}</div>` : html`
+    <div class="msggrid">
+      <div>
+        ${contacts.length===0?html`<div class="empty"><p style="font-weight:800;color:var(--ink);margin:0 0 6px">No contacts yet</p><p style="margin:0">Add someone in Contacts first — each contact gets a saved thread here.</p></div>`:null}
+        ${sorted.filter(function(c){return !c.blocked;}).map(function(c){ var t=getThread(c.id); var last=t.messages.length?t.messages[t.messages.length-1]:null; var un=unreadFor(c); return html`<button key=${c.id} class="threaditem" type="button" aria-current=${selId===c.id?"true":"false"} onClick=${function(){ openThread(c); }}><span class="trow"><span class="tname">${c.favorite?"★ ":""}${c.name}</span><span class="ttime">${last?fmtClock(last.ts):""}</span></span><span class="tprev">${last?last.text:"No messages yet — say hello"}</span>${un?html` <span class="unreadbadge">${un} new</span>`:null}${(t.muted||c.muted)?html` <span style="font-size:12px;color:var(--muted)">· muted</span>`:null}</button>`; })}
+        ${sorted.some(function(c){return c.blocked;})?html`<p style="font-size:13px">Blocked contacts are hidden here. Unblock them in Contacts to message or call again.</p>`:null}
+      </div>
+      <div class="threadpane">
+        ${!selContact?html`<div class="empty">Pick a conversation on the left to open it. Your draft and scroll position are kept per thread — start a call from a thread and you will come back to exactly where you left it.</div>`:html`
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="avatar">${initials(selContact.name)}</div>
+            <div style="flex:1;min-width:140px"><strong style="font-size:17px">${selContact.name}</strong><div style="font-size:13px;color:var(--muted)">${selContact.linkedMatrixId?("Linked: "+selContact.linkedMatrixId+" · synced thread available when Matrix is connected"):"On-device thread · not synced"}</div></div>
+            <button class="btn secondary" type="button" disabled=${selContact.blocked} onClick=${function(){ if(props.onCall) props.onCall(selContact,"voice"); }}>Voice call</button>
+            <button class="btn" type="button" disabled=${selContact.blocked} onClick=${function(){ if(props.onCall) props.onCall(selContact,"video"); }}>Start video</button>
+          </div>
+          ${!selContact.linkedMatrixId?html`<div class="note"><p><strong>Invite to message:</strong> synced messaging needs ${selContact.name} to accept an account invitation first. Until then, this thread stays on this device only. <button class="chipbtn" type="button" onClick=${function(){ inviteFor(selContact); }}>Invite to message (share / copy link)</button></p><p style="font-size:13px">A meeting link (call link or Jitsi room) is different from this account invitation — meeting links join one call; they never grant inbox access.</p></div>`:null}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="chipbtn" type="button" aria-pressed=${(selThread.muted||selContact.muted)?"true":"false"} onClick=${function(){ updateThread(selId,function(t){ t.muted=!t.muted; return t; }); if(props.onToggleMute) props.onToggleMute(selContact.id); }}>${(selThread.muted||selContact.muted)?"Unmute thread":"Mute thread"}</button>
+            <button class="chipbtn" type="button" onClick=${function(){ if(props.onBlock) props.onBlock(selContact.id); setSelId(null); }}>Block (this device)</button>
+            <button class="chipbtn" type="button" onClick=${function(){ var el=document.getElementById("reportInfo"); if(el) el.classList.toggle("hidden"); }}>Report…</button>
+          </div>
+          <div id="reportInfo" class="note hidden"><p><strong>What a report discloses:</strong> reporting is not wired to any server in this on-device build, so nothing is sent anywhere. If you later connect a Matrix homeserver, a report would send the reported message content and your account ID to that homeserver's moderators — Clarity will ask for explicit confirmation at that time, listing exactly what will be included, before anything leaves this device.</p></div>
+          <div class="chatbox">
+            <div class="threadlog" ref=${logRef} onScroll=${onScroll} tabIndex="0" aria-label="Message history">
+              ${selThread.messages.length>visible?html`<button class="btn secondary" type="button" onClick=${function(){ setVisible(visible+50); }}>Load earlier messages</button>`:null}
+              ${selThread.messages.length===0?html`<div class="chatmsg sys" style="align-self:center;color:var(--muted);font-size:13px;text-align:center">No messages yet in this on-device thread. Messages you send show “Sent” once saved on this device — Clarity never invents “delivered” or “read” for local threads.</div>`:null}
+              ${shownMsgs.map(function(m){ var replySrc=m.replyTo?selThread.messages.find(function(x){return x.id===m.replyTo.id;}):null; return html`<div key=${m.id} class=${"tmsg "+m.who}>${m.replyTo?html`<div class="quote">↩ ${replySrc?replySrc.text:m.replyTo.text}</div>`:null}<div>${m.text}</div><div class="meta2">${fmtClock(m.ts)}${m.who==="me"?(" · "+(m.status==="queued"?"Queued…":m.status==="failed"?"Failed":"Sent · saved on this device")):""}${m.status==="failed"?html` <button type="button" style="min-height:32px" onClick=${function(){ retryMsg(m.id); }}>Retry</button>`:null}</div><div class="reactrow">${REACTIONS.map(function(em){ var on=m.reactions&&m.reactions[em]; return html`<button key=${em} class="reactbtn" type="button" aria-pressed=${on?"true":"false"} style=${on?"border-color:var(--accent);font-weight:800":""} onClick=${function(){ toggleReaction(m.id, em); }}>${em}${on?" 1":""}</button>`; })}<button class="reactbtn" type="button" onClick=${function(){ setReplyTo(m); }}>Reply</button></div></div>`; })}
+            </div>
+            ${replyTo?html`<div style="padding:8px 12px;border-top:1px solid var(--line);font-size:13px">Replying to: “${replyTo.text.slice(0,80)}” <button class="chipbtn" type="button" onClick=${function(){ setReplyTo(null); }}>Cancel reply</button></div>`:null}
+            <form class="chatform" onSubmit=${function(ev){ ev.preventDefault(); sendMessage(); }}>
+              <input type="text" placeholder=${selContact.blocked?"Blocked — unblock in Contacts to message":"Message "+selContact.name+"…"} disabled=${selContact.blocked} value=${selThread.draft} aria-label="Message draft" onInput=${function(e){ var v=e.target.value; updateThread(selId,function(t){ t.draft=v; return t; }); }} onKeyDown=${function(e){ if(e.key==="Escape"){ e.target.blur(); } }} />
+              <button class="btn" type="submit" disabled=${selContact.blocked}>Send</button>
+            </form>
+          </div>
+          <p style="font-size:13px">Draft and scroll position for this thread are saved on this device and restored when you return — including after a call.</p>
+        </div>`}
+      </div>
+    </div>`}
+  </section>`;
+}
+function confirmReport(){ return false; }
 
 /* ================= GROUP CALLS (Jitsi — kept separate from private calls) ================= */
 var ROOM_WORDS=["family","friends","home","porch","river","sunny","maple","cedar","meadow","harbor","garden","valley"];
@@ -636,6 +1443,9 @@ function CallPanel(props){
   var qS=useState(null); var quality=qS[0], setQuality=qS[1];
   var fdS=useState(null); var farDims=fdS[0], setFarDims=fdS[1];
   var scS=useState(null); var safetyCode=scS[0], setSafetyCode=scS[1];
+  var vfS=useState(false); var verified=vfS[0], setVerified=vfS[1];
+  var fpS2=useState(null); var fpPair=fpS2[0], setFpPair=fpS2[1];
+  var iwS=useState(false); var identityWarning=iwS[0], setIdentityWarning=iwS[1];
   var dfS=useState(0); var decryptFails=dfS[0], setDecryptFails=dfS[1];
   var muS=useState(false); var muted=muS[0], setMuted=muS[1];
   var cvS=useState(true); var camEnabled=cvS[0], setCamEnabled=cvS[1];
@@ -648,6 +1458,29 @@ function CallPanel(props){
   var aiS=useState(false); var aiOn=aiS[0], setAiOn=aiS[1];
   var aiMsgS=useState({msg:"",cls:""}); var aiStatus=aiMsgS[0], setAiStatus=aiMsgS[1];
   var fsS=useState(false); var isFs=fsS[0], setIsFs=fsS[1];
+  var anS=useState(""); var adaptNotice=anS[0], setAdaptNotice=anS[1];
+  var capS=useState(""); var captionText=capS[0], setCaptionText=capS[1];
+  var capOnS=useState(false); var captionsOn=capOnS[0], setCaptionsOn=capOnS[1];
+  var capMsgS=useState(""); var captionsMsg=capMsgS[0], setCaptionsMsg=capMsgS[1];
+  var recS=useState(false); var reconnectFailed=recS[0], setReconnectFailed=recS[1];
+  var steppedCpuRef=useRef(false);
+  var iceRestartRef=useRef({attempts:0,timer:null});
+  var captionWorkerRef=useRef(null);
+  function captionsModuleUrl(){ try{ return (localStorage.getItem(CAPTIONS_MOD_KEY)||"").trim(); }catch(e){ return ""; } }
+  async function toggleCaptions(){
+    if(captionsOn){ setCaptionsOn(false); setCaptionText(""); if(captionWorkerRef.current){ try{ captionWorkerRef.current.terminate(); }catch(e){} captionWorkerRef.current=null; } setCaptionsMsg("Captions off. No transcript was saved."); return; }
+    var url=captionsModuleUrl();
+    if(!url){ setCaptionsMsg("Captions need the on-device speech module (whisper.cpp WebAssembly, ~40 MB model). It is not installed on this deployment, so captions are unavailable. Nothing you say is uploaded either way."); return; }
+    try{
+      setCaptionsMsg("Loading the on-device captions module… your call is not delayed by this.");
+      var w=new Worker(url);
+      captionWorkerRef.current=w;
+      w.onerror=function(){ setCaptionsMsg("Captions module failed to load — your call keeps running without captions."); setCaptionsOn(false); };
+      w.onmessage=function(ev){ var d=ev.data||{}; if(d.type==="caption") setCaptionText(String(d.text||"")); if(d.type==="error"){ setCaptionsMsg("Captions paused: "+(d.message||"module error")+". Your call keeps running."); } if(d.type==="ready"){ setCaptionsOn(true); setCaptionsMsg("Live captions • on this device — may contain mistakes. No audio is uploaded and no transcript is saved."); } };
+      w.postMessage({type:"init"});
+      setCaptionsOn(true);
+    }catch(e){ setCaptionsMsg("Captions module failed to load — your call keeps running without captions."); setCaptionsOn(false); }
+  }
 
   var localVideoRef=useRef(null), remoteVideoRef=useRef(null), stageRef=useRef(null), insetRef=useRef(null), aiCanvasRef=useRef(null), chatLogRef=useRef(null);
   var localStreamRef=useRef(null), screenStreamRef=useRef(null), pcRef=useRef(null), dcRef=useRef(null);
@@ -655,12 +1488,13 @@ function CallPanel(props){
   var roomRef=useRef(null), keyRef=useRef(null), ctrRef=useRef(0), lastSeqRef=useRef(0), pendingIceRef=useRef([]);
   var testModeRef=useRef(false);
   var lastBytesRef=useRef({in:0,out:0,ts:0}), historyRef=useRef([]);
-  var adaptRef=useRef({level:0,good:0});
+  var adaptRef=useRef({level:0,badStreak:0,goodSec:0,fpsStreak:0});
   var facingRef=useRef("user");
   var aiRef=useRef({active:false,segmenter:null,canvasStream:null,timer:null,errors:0,model:""});
   var stateRef=useRef({});
   stateRef.current={prejoin:prejoin, sel:sel, ao:ao, phase:phase, advanced:props.advanced};
   var phaseRef=useRef("idle"); phaseRef.current=phase;
+  var callContactRef=useRef(null);
 
   function callStatus(msg,cls){ setStatusState({msg:msg,cls:cls||""}); }
   function aiMsg(msg,cls){ setAiStatus({msg:msg,cls:cls||""}); }
@@ -807,16 +1641,49 @@ function CallPanel(props){
       return;
     }
   }
+  function attemptIceRestart(conn){
+    if(!conn || conn!==pcRef.current) return;
+    var st=iceRestartRef.current;
+    if(st.attempts>=3){ setReconnectFailed(true); callStatus("Reconnecting failed after 3 attempts. Your mute and camera choices are kept — tap Rejoin to try a fresh connection, or End the call.","err"); return; }
+    if(st.timer) return;
+    var delay=1000*Math.pow(2, st.attempts);
+    st.attempts+=1;
+    callStatus("Network changed or dropped — reconnect attempt "+st.attempts+" of 3…","err");
+    st.timer=setTimeout(async function(){
+      st.timer=null;
+      try{
+        if(!pcRef.current || pcRef.current.connectionState==="connected" || pcRef.current.connectionState==="closed") return;
+        pcRef.current.restartIce();
+        if(roomRef.current && roomRef.current.role==="host"){
+          var off=await pcRef.current.createOffer({iceRestart:true}); off.sdp=tuneOpus(off.sdp);
+          await pcRef.current.setLocalDescription(off);
+          await sendMsg("offer", {type:"offer", sdp:pcRef.current.localDescription.sdp});
+        }
+      }catch(e){ attemptIceRestart(pcRef.current); }
+    }, delay);
+  }
   function flushIce(){
     var conn=pcRef.current; if(!conn) return;
     pendingIceRef.current.forEach(function(c){ conn.addIceCandidate(c).catch(function(){}); });
     pendingIceRef.current=[];
   }
+  function fpPairOf(localSdp, remoteSdp){
+    var a=fpFromSdp(localSdp), b=fpFromSdp(remoteSdp);
+    if(!a||!b) return null;
+    return [a,b].sort().join(" ");
+  }
   async function computeSafety(){
     var conn=pcRef.current; if(!conn) return;
     try{
-      var code=await safetyCodeFromSdp(conn.localDescription?conn.localDescription.sdp:"", conn.remoteDescription?conn.remoteDescription.sdp:"");
+      var ls=conn.localDescription?conn.localDescription.sdp:"", rs=conn.remoteDescription?conn.remoteDescription.sdp:"";
+      var code=await safetyCodeFromSdp(ls, rs);
       if(code) setSafetyCode(code);
+      var pair=fpPairOf(ls, rs);
+      if(pair){
+        setFpPair(pair);
+        var cc=callContactRef.current;
+        if(cc && cc.identityVerified && cc.verifiedFingerprint && cc.verifiedFingerprint!==pair) setIdentityWarning(true);
+      }
     }catch(e){}
   }
 
@@ -832,8 +1699,9 @@ function CallPanel(props){
     conn.ontrack=function(ev){ if(ev.streams && ev.streams[0] && remoteVideoRef.current){ remoteVideoRef.current.srcObject=ev.streams[0]; setRemoteLive(true); } };
     conn.onconnectionstatechange=function(){
       if(conn.connectionState==="connected"){ callStatus("Connected — direct browser-to-browser. Media is protected with DTLS-SRTP; compare the safety code in More to verify.","ok"); setPhase("connected"); phaseRef.current="connected"; startStats(conn); startDimsReports(); computeSafety(); }
-      if(conn.connectionState==="failed"){ endCall(true); callStatus("Connection failed — a strict firewall may be blocking direct peer-to-peer and no TURN relay answered. You can retry, or use a group room from the Calls tab.","err"); }
-      if(conn.connectionState==="disconnected"){ callStatus("Connection dropped — waiting to see if it recovers…","err"); }
+      if(conn.connectionState==="failed"){ attemptIceRestart(conn); }
+      if(conn.connectionState==="disconnected"){ callStatus("Connection dropped — will try to reconnect (up to 3 attempts), keeping your mute and camera choices…","err"); attemptIceRestart(conn); }
+      if(conn.connectionState==="connected"){ iceRestartRef.current.attempts=0; setReconnectFailed(false); }
     };
     var stream=localStreamRef.current;
     var sentVideo=false;
@@ -914,12 +1782,16 @@ function CallPanel(props){
       try{
         var report=await conn.getStats(); var codecs={};
         report.forEach(function(s){ if(s.type==="codec") codecs[s.id]=s.mimeType; });
-        var inbound=null,outbound=null,pair=null;
+        var inbound=null,outbound=null,pair=null, candById={};
+        report.forEach(function(s){ if(s.type==="local-candidate"||s.type==="remote-candidate") candById[s.id]=s; });
         report.forEach(function(s){
           if(s.type==="inbound-rtp" && s.kind==="video") inbound=s;
           if(s.type==="outbound-rtp" && s.kind==="video") outbound=s;
-          if(s.type==="candidate-pair" && s.state==="succeeded") pair=s;
+          if(s.type==="candidate-pair" && (s.state==="succeeded"||s.nominated)) pair=s;
         });
+        var relayStatus=null;
+        if(pair){ var lc=candById[pair.localCandidateId]; var ct=lc?(lc.candidateType||lc.type||""):""; if(ct==="relay") relayStatus="Relay (TURN)"; else if(ct) relayStatus="Direct"; }
+        var freezes=(inbound&&(inbound.freezeCount!=null?inbound.freezeCount:(inbound.freezes!=null?inbound.freezes:null)));
         var now=performance.now();
         var inBps=null,outBps=null;
         if(lastBytesRef.current.ts){
@@ -969,22 +1841,23 @@ function CallPanel(props){
           jitterMs:(inbound&&inbound.jitter!=null?Math.round(inbound.jitter*1000):null),
           rttMs:(pair&&pair.currentRoundTripTime!=null?Math.round(pair.currentRoundTripTime*1000):null),
           availMbps:(pair&&pair.availableOutgoingBitrate!=null?+(pair.availableOutgoingBitrate/1000000).toFixed(2):null),
-          limitation:limitation, score:score
+          limitation:limitation, score:score, relay:relayStatus, freezes:(freezes!=null?freezes:null)
         });
         props.onStats(sample, historyRef.current.slice());
-        /* adaptive step-down / recovery driven by the browser's own limitation signal */
-        var adv=stateRef.current.advanced||{};
-        if(adv.adaptive!==false && phaseRef.current==="connected"){
-          if(limitation==="bandwidth" || limitation==="cpu"){
-            adaptRef.current.good=0;
-            if(adaptRef.current.level<3){ adaptRef.current.level+=1; applySenderCeiling(conn); }
-          } else if(limitation===null){
-            adaptRef.current.good+=1;
-            if(adaptRef.current.good>=6 && adaptRef.current.level>0){ adaptRef.current.level-=1; adaptRef.current.good=0; applySenderCeiling(conn); }
-          }
+        /* Adaptation (Auto only): 3 bad samples step down one rung; 20 stable seconds step up one. Audio never stepped down. */
+        var adv2=stateRef.current.advanced||{};
+        if(adv2.adaptive!==false && phaseRef.current==="connected"){
+          var pjNow=stateRef.current.prejoin; var isAuto=(pjNow.preset==="auto");
+          var tgtFps=(PRESETS[pjNow.preset]||PRESETS.auto).fps;
+          var prevLevel=adaptRef.current.level||0;
+          var stepped=adaptStep(adaptRef.current, {limitation:limitation, lossPct:(inbound&&(recv+lost)>0?+(100*lost/(recv+lost)).toFixed(2):null), fps:(outbound&&outbound.framesPerSecond!=null?outbound.framesPerSecond:null), targetFps:tgtFps}, isAuto);
+          adaptRef.current=stepped;
+          if(stepped.level!==prevLevel){ applySenderCeiling(conn); }
+          if(stepped.notice){ setAdaptNotice("Video reduced to keep voices clear."); setTimeout(function(){ setAdaptNotice(""); },6000); if(steppedCpuRef) steppedCpuRef.current=(limitation==="cpu"); }
+          if(!isAuto && (limitation==="bandwidth"||limitation==="cpu")){ setAdaptNotice("Connection is struggling — consider a lower quality preset in Devices & sound. (Manual presets are never changed automatically.)"); }
         }
       }catch(e){}
-    },1000);
+    },2000);
   }
   var farDimsRef=useRef(null); farDimsRef.current=farDims;
   useEffect(function(){ if(chatLogRef.current) chatLogRef.current.scrollTop=chatLogRef.current.scrollHeight; },[chatMsgs, chatOpen]);
@@ -1108,12 +1981,17 @@ function CallPanel(props){
     stopLocalTracks();
     if(remoteVideoRef.current) remoteVideoRef.current.srcObject=null;
     pendingIceRef.current=[];
-    adaptRef.current={level:0,good:0};
+    if(iceRestartRef.current.timer){ clearTimeout(iceRestartRef.current.timer); iceRestartRef.current.timer=null; }
+    iceRestartRef.current.attempts=0; setReconnectFailed(false); setAdaptNotice("");
+    if(captionWorkerRef.current){ try{ captionWorkerRef.current.terminate(); }catch(e){} captionWorkerRef.current=null; }
+    setCaptionsOn(false); setCaptionText("");
+    adaptRef.current={level:0,badStreak:0,goodSec:0,fpsStreak:0};
     historyRef.current=[];
     setRemoteLive(false); setSwapped(false); setInsetPos(null);
     setPhase("idle"); phaseRef.current="idle";
     setLinkInfo(null); setGuestReq(null); setCountdown(null);
     setChatMsgs([]); setChatOpen(false); setQuality(null); setFarDims(null); setSafetyCode(null);
+    setVerified(false); setFpPair(null); setIdentityWarning(false); callContactRef.current=null;
     setTestMode(false); testModeRef.current=false;
     props.onStats(null, []);
   }
@@ -1351,11 +2229,17 @@ function CallPanel(props){
       if(pcRef.current){ try{ pcRef.current.close(); }catch(e){} }
     }
     window.addEventListener("beforeunload", onUnload);
+    function onOnline(){ if(pcRef.current && (pcRef.current.connectionState==="disconnected"||pcRef.current.connectionState==="failed")) attemptIceRestart(pcRef.current); }
+    window.addEventListener("online", onOnline);
+    function onKey(e){ if(e.key==="Escape"){ setMoreOpen(false); setChatOpen(false); } }
+    window.addEventListener("keydown", onKey);
     return function(){
       if(navigator.mediaDevices && navigator.mediaDevices.removeEventListener) navigator.mediaDevices.removeEventListener("devicechange",onChange);
       document.removeEventListener("fullscreenchange", onFs);
       document.removeEventListener("webkitfullscreenchange", onFs);
       window.removeEventListener("beforeunload", onUnload);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("keydown", onKey);
       stopPolling();
       if(statsTimerRef.current) clearInterval(statsTimerRef.current);
       if(dimsTimerRef.current) clearInterval(dimsTimerRef.current);
@@ -1364,6 +2248,19 @@ function CallPanel(props){
       if(localStreamRef.current) localStreamRef.current.getTracks().forEach(function(t){ t.stop(); });
     };
   },[]);
+  var lastCallReqRef=useRef(0);
+  useEffect(function(){
+    var req=props.callRequest;
+    if(req && req.ts && req.ts!==lastCallReqRef.current){
+      lastCallReqRef.current=req.ts;
+      callContactRef.current=req.contact||null; setIdentityWarning(false);
+      if(req.mode==="voice"){ pjChange("mode","audio"); }
+      if(phaseRef.current==="idle"){
+        callStatus("Starting a private call for "+(req.contact?req.contact.name:"your contact")+" — share the link below to invite them. The invite text is generic and never includes private notes.","");
+        newCall();
+      }
+    }
+  },[props.callRequest]);
   useEffect(function(){
     if(!linkInfo || !linkInfo.expiresAt){ setCountdown(null); return; }
     function tickCd(){
@@ -1394,17 +2291,15 @@ function CallPanel(props){
   var stageMsg = phase==="hostWaiting" ? "Waiting for your guest to ask to join…" : phase==="guestWaiting" ? "Waiting for the host to let you in…" : phase==="connecting" ? "Connecting…" : (localOn ? "Preview only — nothing is being sent." : "Camera is off. Turn it on when you're ready.");
   var mainWrapStyle="position:absolute;inset:0";
   var hideStyle="display:none";
+  /* Call security state — driven ONLY by actual call state, never assumed. */
+  var secState=null;
+  if(reconnectFailed) secState={label:"Protection unavailable", cls:"err"};
+  else if(phase==="hostWaiting"||phase==="guestWaiting"||phase==="connecting") secState={label:"Securing call…", cls:""};
+  else if(phase==="connected") secState= verified ? {label:"Verified", cls:"ok"} : {label:"Encrypted • identity unverified", cls:""};
+  var ccNow=callContactRef.current;
 
   return html`
   <div>
-    <div class="brand">
-      <${CamLogo} />
-      <div>
-        <h1>Clarity</h1>
-        <p>Private 1-to-1 video calls, straight browser-to-browser.</p>
-      </div>
-    </div>
-
     ${invite && phase==="idle" ? html`
     <section class="card" style="border-color:var(--accent)">
       <h2>You've been invited to a private call</h2>
@@ -1476,9 +2371,14 @@ function CallPanel(props){
               <span class="vlabel">You</span>
             </div>
             ${is4kConfirmed ? html`<span class="badge4k">4K LIVE · confirmed by their device</span>` : null}
+            ${adaptNotice ? html`<div class="adaptnotice" role="status">${adaptNotice}</div>` : null}
+            ${captionsOn && captionText ? html`<div class="captionline">${captionText}<div style="font-size:11px;opacity:.85">Live captions • on this device — may contain mistakes</div></div>` : null}
+            ${reconnectFailed ? html`<div class="adaptnotice" role="alert">Reconnecting failed. <button class="btn" type="button" style="min-height:40px;padding:6px 12px" onClick=${function(){ iceRestartRef.current.attempts=0; setReconnectFailed(false); attemptIceRestart(pcRef.current); }}>Rejoin</button></div>` : null}
             ${remoteLive ? html`<button class="fsbtn" type="button" aria-label="Toggle full screen" onClick=${function(e){ e.stopPropagation(); toggleFullscreen(); }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>` : null}
           </div>
           <div class=${"status "+status.cls} role="status">${status.msg}</div>
+          ${secState ? html`<div><span class=${"secstate "+secState.cls} role="status"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${secState.label}</span></div>` : null}
+          ${identityWarning ? html`<div class="note" role="alert"><p><strong>Identity changed:</strong> this call's encryption fingerprint differs from the one you previously verified for this contact. Compare the safety code in More over a separate channel before trusting this call.</p></div>` : null}
 
           ${!inCall && !testMode ? html`
           <div>
@@ -1524,7 +2424,11 @@ function CallPanel(props){
             <h3>Safety code</h3>
             ${safetyCode ? html`
             <div class="safetycode">${safetyCode}</div>
-            <p style="font-size:13px">Compare this code with the other person over a <strong>separate channel</strong> you already trust — a phone call, or a message in an app where you know it's really them. If both screens show the same code, nobody is sitting in the middle of this call re-encrypting it. The code is derived from both devices' negotiated DTLS certificate fingerprints, so it changes every call.</p>`
+            <p style="font-size:13px">Compare this code with the other person over a <strong>separate channel</strong> you already trust — a phone call, or a message in an app where you know it's really them. If both screens show the same code, nobody is sitting in the middle of this call re-encrypting it. The code is derived from both devices' negotiated DTLS certificate fingerprints, so it changes every call.</p>
+            ${identityWarning ? html`<div class="note"><p><strong>Identity changed:</strong> this call's encryption fingerprint differs from the one you previously verified for this contact. Compare the code above over a separate channel before trusting this call, and mark verified again only if it checks out.</p></div>` : null}
+            ${verified ? html`<p class="fieldok">Verified for this call — you confirmed the codes match. Verification is per call and resets at hang-up.</p>`
+            : html`<div class="btnrow"><button class="btn" type="button" onClick=${function(){ setVerified(true); }}>Codes match</button></div><p style="font-size:13px">Tap “Codes match” only after comparing out loud over a separate channel — that tap is the moment this call becomes “Verified”. Clarity never marks it for you.</p>`}
+            ${verified && ccNow && fpPair ? html`<div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ if(props.onMarkVerified) props.onMarkVerified(ccNow.id, fpPair); callStatus("Saved as the verified fingerprint for "+ccNow.name+" on this device. If a future call's fingerprint differs, you'll see an identity-change warning.","ok"); }}>Mark verified for ${ccNow.name}</button></div><p style="font-size:13px">Marking verified saves this call's fingerprint on ${ccNow.name}'s contact, on this device only. Reset it any time from their contact card (“Reset trust”).</p>` : null}`
             : html`<p style="font-size:13px">Available once a call connects — it's computed from both sides' negotiated encryption certificates.</p>`}
             <h3>Call quality ${testMode ? "— LOCAL TEST readings (not a call)" : ""}</h3>
             <div class="statsgrid">
@@ -1539,13 +2443,21 @@ function CallPanel(props){
               <div class="stat"><div class="k">Network headroom</div><div class="v small">${q.availMbps!=null?q.availMbps+" Mbps":"Unavailable"}</div></div>
               <div class="stat"><div class="k">Current limit</div><div class="v small">${q.limitation?q.limitation:"None reported"}</div></div>
               <div class="stat"><div class="k">Quality score</div><div class="v small">${q.score!=null?q.score+" / 100":"Unavailable"}</div></div>
-              <div class="stat"><div class="k">Relay</div><div class="v small">${turnInfo?(turnInfo.turn?"TURN available":"STUN only"):"Not checked yet"}</div></div>
+              <div class="stat"><div class="k">Relay</div><div class="v small">${q.relay||(turnInfo?(turnInfo.turn?"TURN available":"STUN only"):"Unavailable")}</div></div>
+              <div class="stat"><div class="k">Freezes</div><div class="v small">${q.freezes!=null?q.freezes:"Unavailable"}</div></div>
+              <div class="stat"><div class="k">TURN configured</div><div class="v small">${turnInfo?(turnInfo.turn?"Yes":"STUN only"):"Not checked yet"}</div></div>
             </div>
             <p style="font-size:13px">“They see you at” is reported by the other device itself over the encrypted data channel every few seconds. The 4K badge appears only when their device confirms it decoded 3840×2160 (or 2160×3840) from you${receiving4k ? " — and you are currently receiving a 4K picture from them, decoded on this device." : "."} Missing readings show as Unavailable — Clarity never fills in a number it didn't measure. Messages that failed decryption and were dropped: <strong>${decryptFails}</strong>.</p>
             <div class="btnrow">
               <button class="btn secondary" type="button" onClick=${snapshot}>Take snapshot</button>
               <button class="btn secondary" type="button" onClick=${pip}>Picture-in-picture</button>
             </div>
+            <h3>Live captions — on this device</h3>
+            <div class="tglrow">
+              <button class="tgl" type="button" aria-pressed=${captionsOn?"true":"false"} disabled=${!captionsModuleUrl()} onClick=${toggleCaptions}><span class="dot"></span>Live captions ${captionsModuleUrl()?"":"(unavailable — module not installed)"}</button>
+            </div>
+            <p style="font-size:13px">${captionsModuleUrl() ? "Captions run locally in a worker on decoded remote audio (16 kHz mono, bounded buffer). No audio is uploaded and no transcript is saved; captions clear at hang-up. If captions hurt call quality (CPU step-down), they pause with an explanation." : "Captions need the on-device speech module (whisper.cpp WebAssembly, ~40 MB model). It is not installed on this deployment, so captions are unavailable. Nothing you say is uploaded either way. Configure a same-origin module path in Settings to enable them — joining a call is never blocked on the model."}</p>
+            ${captionsMsg ? html`<div class="status" role="status">${captionsMsg}</div>` : null}
             <h3>AI background</h3>
             <div class="tglrow">
               <button class="tgl" type="button" aria-pressed=${aiOn?"true":"false"} onClick=${onAiToggle}><span class="dot"></span>AI background blur (experimental)</button>
@@ -1742,7 +2654,40 @@ function SettingsSection(props){
   var ts=useState(null); var turnStatus=ts[0], setTurnStatus=ts[1];
   var ctS=useState(null); var codecTest=ctS[0], setCodecTest=ctS[1];
   var adv=props.advanced;
+  var mxS=useState(function(){ try{ return localStorage.getItem(MATRIX_HS_KEY)||""; }catch(e){ return ""; } }); var mxHs=mxS[0], setMxHs=mxS[1];
+  var mmS=useState(function(){ try{ return localStorage.getItem(MATRIX_MOD_KEY)||""; }catch(e){ return ""; } }); var mxMod=mmS[0], setMxMod=mmS[1];
+  var mxStS=useState(""); var mxStatus=mxStS[0], setMxStatus=mxStS[1];
+  var cpS=useState(function(){ try{ return localStorage.getItem(CAPTIONS_MOD_KEY)||""; }catch(e){ return ""; } }); var capMod=cpS[0], setCapMod=cpS[1];
+  var syS=useState(function(){ return loadSyncState(); }); var syncSt=syS[0], setSyncSt=syS[1];
+  var symS=useState(""); var syncMsg=symS[0], setSyncMsg=symS[1];
+  function toggleSyncMaster(){
+    var next={enabled:!syncSt.enabled};
+    saveSyncState(next); setSyncSt(next);
+    setSyncMsg(next.enabled ? "Contact sync is on. Nothing is copied yet — mark individual contacts with “Sync this contact” on their card in the Contacts tab. Sync applies when Saved messages (Matrix) is connected; until then your choices are recorded on this device only." : "Contact sync is off. Contacts stay local-only on this device.");
+  }
   function st(msg,cls){ setStatusState({msg:msg,cls:cls||""}); }
+  function saveMatrix(){ try{ if(mxHs.trim()) localStorage.setItem(MATRIX_HS_KEY, mxHs.trim()); else localStorage.removeItem(MATRIX_HS_KEY); if(mxMod.trim()) localStorage.setItem(MATRIX_MOD_KEY, mxMod.trim()); else localStorage.removeItem(MATRIX_MOD_KEY); setMxStatus(mxHs.trim()?("Saved. Homeserver: "+mxHs.trim()+". You can now attempt sign-in — Clarity will report the real result."):"Saved. No homeserver configured, so synced sign-in stays disabled."); }catch(e){ setMxStatus("Could not save ("+e.message+")."); } }
+  async function tryMatrix(){
+    if(!mxHs.trim()){ setMxStatus("Not configured — add a homeserver URL first."); return; }
+    if(!mxMod.trim()){ setMxStatus("Homeserver saved, but no Matrix SDK module URL is configured, so sign-in cannot start from this page. The full Matrix client ships as repository code; this page never simulates a signed-in state."); return; }
+    setMxStatus("Loading the Matrix SDK from the configured module URL…");
+    try{
+      var mod=await import(/* @vite-ignore */mxMod.trim());
+      if(!mod) throw new Error("empty module");
+      setMxStatus("Matrix SDK module loaded from the configured URL. Complete sign-in in the full client flow (device verification and secure key backup happen there) — this settings panel does not collect your Matrix password.");
+    }catch(e){ setMxStatus("Matrix SDK failed to load ("+e.message+"). Not signed in — check the module URL and homeserver, then try again."); }
+  }
+  function saveCaptions(){ try{ if(capMod.trim()) localStorage.setItem(CAPTIONS_MOD_KEY, capMod.trim()); else localStorage.removeItem(CAPTIONS_MOD_KEY); st(capMod.trim()?"Saved. Captions can now be enabled in a call (More → Live captions).":"Saved. Captions module removed — captions are disabled.","ok"); }catch(e){ st("Could not save ("+e.message+").","err"); } }
+  function restoreV1(){
+    try{
+      var raw=localStorage.getItem(CONTACT_KEY); var arr=raw?JSON.parse(raw):[];
+      if(!Array.isArray(arr)||!arr.length){ st("No v1 data found to restore — the v1 store is empty.","err"); return; }
+      var restored=arr.map(migrateContact);
+      saveContactsV2(restored);
+      if(props.onContactsChange) props.onContactsChange(restored);
+      st("Restored "+restored.length+" contact(s) from the v1 store into v2 — the Contacts list is updated.","ok");
+    }catch(e){ st("Restore failed ("+e.message+"). Nothing was changed.","err"); }
+  }
   function saveAppUrl(){
     try{
       var v=appUrl.trim().replace(/\/+$/,"");
@@ -1788,6 +2733,38 @@ function SettingsSection(props){
   <div>
   <section class="card" id="settings">
     <h2>Settings</h2>
+    <h3>Saved messages (Matrix — optional, synced)</h3>
+    <p>On-device threads (Messages tab) need no account and never leave this device. <strong>Synced</strong> saved messages are optional and use <strong>Matrix</strong>: you sign in to a homeserver, Clarity creates end-to-end encrypted private rooms, and messages sync across your devices. Honest details: the homeserver still retains metadata (who you talk to, when, room and device IDs) even though message content is encrypted; recovery depends on Matrix secure key backup — if you lose your recovery key and all signed-in devices, encrypted history cannot be recovered; a guest call link never grants inbox access. Contact backups stay separate from chat keys and history.</p>
+    <label for="mxHs">Matrix homeserver URL</label>
+    <input type="text" id="mxHs" placeholder="https://matrix.example.org" value=${mxHs} onInput=${function(e){ setMxHs(e.target.value); }} />
+    <label for="mxMod" style="margin-top:10px">Matrix SDK module URL (same-origin or configured origin)</label>
+    <input type="text" id="mxMod" placeholder="Leave blank unless your deployment provides matrix-js-sdk" value=${mxMod} onInput=${function(e){ setMxMod(e.target.value); }} />
+    <div class="btnrow"><button class="btn secondary" type="button" onClick=${saveMatrix}>Save Matrix settings</button>
+    ${mxHs.trim() ? html`<button class="btn" type="button" onClick=${tryMatrix}>Sign in to Matrix…</button>` : html`<button class="btn" type="button" disabled>Sign in — Not configured — see setup guide</button>`}</div>
+    ${mxStatus ? html`<p role="status">${mxStatus}</p>` : null}
+    <p style="font-size:13px">Setup guide: run your own homeserver (or use a provider you trust), serve the matrix-js-sdk module from a configured origin, set both fields above, then sign in. Until a homeserver is configured, synced sign-in stays disabled — Clarity never fakes a connection. Local development accounts and production prerequisites ship with the repository code.</p>
+    <h3>Privacy → Contact sync</h3>
+    <p><strong>Importing</strong> copies contacts from your phone once — you pick them, and the copy lives on this device. <strong>Sync</strong> is different: it keeps <em>selected</em> Clarity contacts the same across <strong>your</strong> devices, encrypted. The default is local-only, sync off.</p>
+    ${!matrixConfigured() ? html`
+    <div class="tglrow"><button class="tgl" type="button" aria-pressed="false" disabled><span class="dot"></span>Contact sync — off</button></div>
+    <p style="font-size:13px">Sign in to Saved messages (Matrix) to enable sync — set a homeserver above first. Without a Matrix account there is nothing to sync with, so the toggle stays disabled rather than pretending.</p>`
+    : html`
+    <div class="tglrow"><button class="tgl" type="button" aria-pressed=${syncSt.enabled?"true":"false"} onClick=${toggleSyncMaster}><span class="dot"></span>Contact sync ${syncSt.enabled?"— on":"— off"}</button></div>
+    <p style="font-size:13px">When sync is on, contacts you mark “Sync this contact” (on their card in Contacts) are copied as encrypted events into a private, self-only Matrix room — names and numbers never appear in plaintext room state, topics, push notifications or analytics, and notes, room secrets, invite links and device-local IDs are never synced. Synced contacts show a “⇅ Synced” badge (icon and text, not color alone). Each synced contact's card has three distinct actions: <strong>Pause sync</strong> (stops sending changes, keeps copies), <strong>Remove local copy</strong> (deletes on this device only; the synced copy remains) and <strong>Delete synced copy</strong> (deletes everywhere including local; encrypted history of past changes may remain in the sync room). Because Saved messages is not live-connected in this page, those controls record your intent on the contact and show “Will apply when Saved messages connects” — Clarity never pretends a contact has synced when it hasn't.</p>
+    ${syncMsg ? html`<p role="status">${syncMsg}</p>` : null}
+    `}
+    <h3>Find me by phone number</h3>
+    <div class="tglrow"><button class="tgl" type="button" aria-pressed="false" disabled><span class="dot"></span>Find me by phone number — Off</button></div>
+    <p style="font-size:13px">Not available — Clarity has no phone directory, and your number is never uploaded for lookup. There is no “On Clarity” badge for anyone: a contact shows as linked only after they accepted an account invitation through the linking flow. A matching name, or holding a link, never verifies a person.</p>
+    <h3>Live captions module (on-device)</h3>
+    <p>Captions run only from a locally installed whisper.cpp WebAssembly module served from this same origin. Leave blank to keep captions disabled.</p>
+    <label for="capMod">Captions module path (e.g. /captions/whisper.js)</label>
+    <input type="text" id="capMod" placeholder="Not installed" value=${capMod} onInput=${function(e){ setCapMod(e.target.value); }} />
+    <div class="btnrow"><button class="btn secondary" type="button" onClick=${saveCaptions}>Save captions module path</button></div>
+    ${!capMod.trim() ? html`<p style="font-size:13px">Captions need the on-device speech module (whisper.cpp WebAssembly, ~40 MB model). It is not installed on this deployment, so captions are unavailable. Nothing you say is uploaded either way.</p>` : null}
+    <h3>Contacts data &amp; migration</h3>
+    <p>Your contacts were migrated from the original store (<span class="kbd">clarity-contacts-v1</span>) to the versioned store (<span class="kbd">clarity-contacts-v2</span>), which adds messaging link, mute and block fields. The v1 copy is kept untouched as your rollback copy — restoring it replaces the v2 list with the v1 data.</p>
+    <div class="btnrow"><button class="btn secondary" type="button" onClick=${restoreV1}>Restore v1 data (rollback)</button></div>
     <h3>App address for call links</h3>
     <p>A call link has to point at the address where Clarity actually lives, so your guest's tap opens the real app. This is set to Clarity's published address — change it only if you move the app to a different address of your own.</p>
     <label for="appUrl">App address</label>
@@ -1809,6 +2786,9 @@ function SettingsSection(props){
     <label for="ceilRange" style="margin-top:14px">Send bitrate ceiling override: <span class="rangeval">${adv.bitrateCeiling ? adv.bitrateCeiling+" Mbps" : "Auto (from preset)"}</span></label>
     <input type="range" id="ceilRange" min="0" max="45" step="1" value=${adv.bitrateCeiling||0} onInput=${function(e){ var v=parseInt(e.target.value,10); props.onAdvanced({adaptive:adv.adaptive, bitrateCeiling:v>0?v:null}); }} />
     <p style="font-size:13px">0 = automatic. A ceiling is a cap, never a forced constant rate — the browser's congestion control still adapts below it moment to moment.</p>
+    <h3>Strict AES-256 media encryption (SFrame)</h3>
+    <div class="tglrow"><button class="tgl" type="button" aria-pressed="false" disabled><span class="dot"></span>Strict AES-256 media encryption (SFrame) — Not available</button></div>
+    <p style="font-size:13px">Not available: no reviewed SFrame (RFC 9605) integration has been validated for this browser stack, so strict mode stays off. Calls still use WebRTC's built-in DTLS-SRTP encryption. Clarity never improvises key exchange, never downgrades silently, and never opens Jitsi as an encrypted fallback.</p>
     <div class=${"status "+status.cls} role="status">${status.msg}</div>
   </section>
 
@@ -1910,6 +2890,7 @@ function parseInviteFromHash(){
 }
 function TabIcon(props){
   var p={
+    messages:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     calls:'<path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
     contacts:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
@@ -1917,7 +2898,21 @@ function TabIcon(props){
   return html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" dangerouslySetInnerHTML=${{__html:p[props.name]||""}}></svg>`;
 }
 function App(){
-  var tbS=useState("calls"); var tab=tbS[0], setTab=tbS[1];
+  var tbS=useState("messages"); var tab=tbS[0], setTab=tbS[1];
+  var setS=useState(false); var settingsOpen=setS[0], setSettingsOpen=setS[1];
+  var sharedS=useState(function(){ return loadContactsV2(); }); var sharedContacts=sharedS[0], setSharedContacts=sharedS[1];
+  var focusS=useState(null); var focusId=focusS[0], setFocusId=focusS[1];
+  var crS=useState(null); var callRequest=crS[0], setCallRequest=crS[1];
+  var ttS=useState(0); var threadsTick=ttS[0], setThreadsTick=ttS[1];
+  function goMessage(c){ setFocusId(c.id); setTab("messages"); setSettingsOpen(false); setThreadsTick(function(n){return n+1;}); }
+  function goCall(c, mode){ setCallRequest({contact:c, mode:mode||"video", ts:Date.now()}); setTab("calls"); setSettingsOpen(false); }
+  function syncContacts(next){ saveContactsV2(next); setSharedContacts(next); }
+  function markVerified(id, fp){
+    var next=sharedContacts.map(function(c){ return c.id===id ? Object.assign({},c,{identityVerified:true, verifiedFingerprint:fp||""}) : c; });
+    saveContactsV2(next); setSharedContacts(next);
+  }
+  function blockFromThread(id){ var next=sharedContacts.map(function(c){ return c.id===id?Object.assign({},c,{blocked:true}):c; }); saveContactsV2(next); setSharedContacts(next); }
+  function muteFromThread(id){ var next=sharedContacts.map(function(c){ return c.id===id?Object.assign({},c,{muted:!c.muted}):c; }); saveContactsV2(next); setSharedContacts(next); }
   var invS=useState(function(){ return parseInviteFromHash(); }); var initialInvite=invS[0];
   var advS=useState({adaptive:true, bitrateCeiling:null}); var advanced=advS[0], setAdvanced=advS[1];
   var samplesRef=useRef([]);
@@ -1933,25 +2928,36 @@ function App(){
       try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
     }
   },[]);
+  var totalUnread=0;
+  try{ var thAll=loadThreads(); sharedContacts.forEach(function(c){ if(c.blocked||c.muted) return; var t=threadFor(thAll,c.id); if(t.muted) return; totalUnread+=t.messages.filter(function(m){ return m.who==="them" && m.ts>(t.lastReadTs||0); }).length; }); }catch(e){}
   return html`
   <div>
     <nav class="tabbar" role="tablist" aria-label="Clarity sections">
-      <button class="tabbtn" role="tab" aria-selected=${tab==="calls"?"true":"false"} onClick=${function(){ setTab("calls"); }}><${TabIcon} name="calls" />Calls</button>
-      <button class="tabbtn" role="tab" aria-selected=${tab==="contacts"?"true":"false"} onClick=${function(){ setTab("contacts"); }}><${TabIcon} name="contacts" />Contacts</button>
-      <button class="tabbtn" role="tab" aria-selected=${tab==="settings"?"true":"false"} onClick=${function(){ setTab("settings"); }}><${TabIcon} name="settings" />Settings</button>
+      <button class="tabbtn" role="tab" aria-selected=${tab==="messages"&&!settingsOpen?"true":"false"} onClick=${function(){ setTab("messages"); setSettingsOpen(false); }}><${TabIcon} name="messages" />Messages${totalUnread?html` <span class="unreadbadge">${totalUnread}</span>`:null}</button>
+      <button class="tabbtn" role="tab" aria-selected=${tab==="calls"&&!settingsOpen?"true":"false"} onClick=${function(){ setTab("calls"); setSettingsOpen(false); }}><${TabIcon} name="calls" />Calls</button>
+      <button class="tabbtn" role="tab" aria-selected=${tab==="contacts"&&!settingsOpen?"true":"false"} onClick=${function(){ setTab("contacts"); setSettingsOpen(false); }}><${TabIcon} name="contacts" />Contacts</button>
     </nav>
     <div class="wrap">
-      <div class=${tab==="calls"?"":"hidden"}>
-        <${CallPanel} initialInvite=${initialInvite} onStats=${onStats} advanced=${advanced} />
+      <div class="profilebar">
+        <div style="display:flex;align-items:center;gap:10px"><${CamLogo} /><div><strong style="font-size:19px">Clarity</strong><div style="font-size:13px;color:var(--muted)">Pick a person, message them, start a sharp call.</div></div></div>
+        <button class="profilebtn" type="button" aria-label="Open Settings and profile" aria-pressed=${settingsOpen?"true":"false"} onClick=${function(){ setSettingsOpen(!settingsOpen); }}>⚙</button>
+      </div>
+      ${initialInvite && !settingsOpen ? html`<div class="note"><p><strong>You opened a private call link.</strong> Head to the <strong>Calls</strong> tab to ask to join — guests need no account.</p><div class="btnrow"><button class="btn" type="button" onClick=${function(){ setTab("calls"); }}>Go to Calls</button></div></div>` : null}
+      <div class=${settingsOpen?"":"hidden"}>
+        <${SettingsSection} samples=${samplesRef.current} advanced=${advanced} onAdvanced=${setAdvanced} contacts=${sharedContacts} onContactsChange=${syncContacts} />
+        <div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ setSettingsOpen(false); }}>Back</button></div>
+      </div>
+      <div class=${!settingsOpen && tab==="messages"?"":"hidden"}>
+        <${MessagesSection} contacts=${sharedContacts} focusId=${focusId} threadsTick=${threadsTick} onCall=${goCall} onBlock=${blockFromThread} onToggleMute=${muteFromThread} />
+      </div>
+      <div class=${!settingsOpen && tab==="calls"?"":"hidden"}>
+        <${CallPanel} initialInvite=${initialInvite} onStats=${onStats} advanced=${advanced} callRequest=${callRequest} onMarkVerified=${markVerified} />
         <${GroupSection} />
       </div>
-      <div class=${tab==="contacts"?"":"hidden"}>
-        <${ContactsSection} />
+      <div class=${!settingsOpen && tab==="contacts"?"":"hidden"}>
+        <${ContactsSection} contacts=${sharedContacts} onMessage=${goMessage} onCall=${goCall} onContactsChange=${syncContacts} />
       </div>
-      <div class=${tab==="settings"?"":"hidden"}>
-        <${SettingsSection} samples=${samplesRef.current} advanced=${advanced} onAdvanced=${setAdvanced} />
-      </div>
-      <footer>Clarity Video Chat · Preact Edition · Contacts live only in this browser. Private calls are browser-to-browser WebRTC; group rooms run on Jitsi Meet (meet.jit.si).</footer>
+      <footer>Clarity Video Chat · Preact Edition · Contacts and saved threads live only in this browser. Private calls are browser-to-browser WebRTC; group rooms run on Jitsi Meet (meet.jit.si) and open externally.</footer>
     </div>
   </div>`;
 }

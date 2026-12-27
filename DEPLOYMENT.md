@@ -102,3 +102,37 @@ symmetric NATs they will fail. To enable TURN:
 - The GitLab Pages mirror (`.gitlab-ci.yml`) serves the static page only;
   link-based calls need the Netlify deployment (or the Node server in
   `server/`) for signaling.
+
+---
+
+# Addendum (2026-12-26): messaging, captions, costs, rollback
+
+## New pieces and where they are documented
+- Saved messages (Matrix): docs/MESSAGING.md — prerequisites, metadata
+  disclosure, two-account acceptance path. Client module: src/matrix/.
+  Local setup: `npm run setup:matrix`.
+- Local captions (whisper.cpp WASM): docs/CAPTIONS.md + captions/README.md
+  (pinned model, SHA-256, build commands). Disabled in the app until the
+  module is built and VITE_CAPTIONS_MODULE_URL points at it.
+- Group calling via LiveKit: docs/GROUP_CALLS.md — design only, not
+  implemented; Jitsi remains the group path.
+- Testing status (proven vs simulated vs untested): docs/TESTING.md.
+
+## Costs (recurring, order of magnitude)
+- Netlify: current site runs on the free tier (Functions + Blobs included
+  at this scale).
+- TURN (coturn VPS): ~$5–10/mo VPS + bandwidth; relayed 1080p ≈ 2 Mbps
+  per participant direction while relaying.
+- Matrix homeserver (optional): ~$5–10/mo VPS at family scale + storage.
+- LiveKit (future): Cloud per-minute pricing or one VPS self-hosted.
+
+## Rollback
+- App: the previous build is the prior Git commit — redeploy it, or in
+  the Muse Space restore the previous version. Contacts migration is
+  reversible: clarity-contacts-v1 is left untouched and Settings offers
+  "restore v1 data".
+- Backend: signaling/turn functions are additive; removing them returns
+  the app to its manual-pairing + Jitsi fallbacks automatically (the app
+  already reports "signaling not reachable" honestly).
+- Nothing in this round was deployed or pushed: this addendum describes
+  the state of the isolated working copy until Jaret approves it.

@@ -5,14 +5,14 @@ import {
   Link2, ChevronDown, X, Copy, Check, Share2, PhoneOff, Maximize, Minimize, ScreenShare, ScreenShareOff,
   ChartNoAxesColumn, ShieldCheck, Ellipsis, Camera, PictureInPicture2, MessageCircle, Send, Star, Search,
   Download, ExternalLink, Mail, SlidersHorizontal,
-  SwitchCamera, BookUser, MonitorPlay, CircleAlert
+  SwitchCamera, BookUser, MonitorPlay, CircleAlert, Phone, Hash, BellOff, RefreshCw
 } from 'lucide'
 
 const icons = { Video, VideoOff, Mic, MicOff, Settings, CircleQuestionMark, LockKeyhole, UsersRound,
   UserRoundPlus, Link2, ChevronDown, X, Copy, Check, Share2, PhoneOff, Maximize, Minimize, ScreenShare,
   ScreenShareOff, ChartNoAxesColumn, ShieldCheck, Ellipsis, Camera, PictureInPicture2, MessageCircle,
   Send, Star, Search, Download, ExternalLink, Mail,
-  SlidersHorizontal, SwitchCamera, BookUser, MonitorPlay, CircleAlert }
+  SlidersHorizontal, SwitchCamera, BookUser, MonitorPlay, CircleAlert, Phone, Hash, BellOff, RefreshCw }
 
 export function Icon({ name, size = 20 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -97,10 +97,14 @@ export function Group({ url, leave }) {
     <a class="full secondary" href={url} target="_blank" rel="noreferrer noopener" onClick={leave}>Open Jitsi Meet <Icon name="ExternalLink" size={17}/></a>
   </>
 }
-export function Privacy({ safety }) {
+export function Privacy({ safety, sec, identityWarning, canMark, onCodesMatch, onMarkVerified }) {
   return <>
     {safety && <div class="verify"><strong>Call safety code</strong><output>{safety}</output>
       Compare this code through a trusted second channel. If it differs, hang up.</div>}
+    {identityWarning && <Warning>{identityWarning}</Warning>}
+    {safety && sec !== 'verified' && onCodesMatch && <button class="primary full" onClick={onCodesMatch}>Codes match</button>}
+    {safety && canMark && onMarkVerified && <button class="secondary full" onClick={onMarkVerified}>Mark verified for this contact</button>}
+    {safety && sec === 'verified' && <p class="small">You confirmed the safety codes match for this call.</p>}
     <h3>One person at a time</h3>
     <p>Send the full link privately. Anyone with it can ask to join, and names are self-chosen. The host approves one guest. Unused links expire after 10 minutes.</p>
     <h3>What stays private</h3>

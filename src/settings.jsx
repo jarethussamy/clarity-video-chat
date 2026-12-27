@@ -2,6 +2,11 @@ import { useState, useEffect, useRef } from 'preact/hooks'
 import { profiles, codecs, formatSize } from './quality.mjs'
 import { bench } from './benchmark.mjs'
 import { Icon, download, Warning } from './ui.jsx'
+import { readContacts, restoreV1Contacts } from './contacts-store.mjs'
+
+const MATRIX_HS_KEY = 'clarity-matrix-homeserver'
+const MATRIX_MOD_KEY = 'clarity-matrix-module'
+const stored = k => { try { return localStorage.getItem(k) || '' } catch { return '' } }
 
 function MicLevel({ track }) {
   const progress = useRef()
@@ -66,6 +71,52 @@ function CompressionTest({ target, preferred }) {
 export function Settings({ call, s, close, open }) {
   const [devices, setDevices] = useState([])
   const [code, setCode] = useState('')
+  const [hs, setHs] = useState(() => stored(MATRIX_HS_KEY))
+  const [savedHs, setSavedHs] = useState(() => stored(MATRIX_HS_KEY))
+  const [modUrl, setModUrl] = useState(() => stored(MATRIX_MOD_KEY))
+  const [mxUser, setMxUser] = useState('')
+  const [mxPass, setMxPass] = useState('')
+  const [mxStatus, setMxStatus] = useState('')
+  const [restoreArm, setRestoreArm] = useState(false)
+  const [dataStatus, setDataStatus] = useState('')
+  function saveMatrix() {
+    try {
+      if (hs.trim()) localStorage.setItem(MATRIX_HS_KEY, hs.trim()); else localStorage.removeItem(MATRIX_HS_KEY)
+      if (modUrl.trim()) localStorage.setItem(MATRIX_MOD_KEY, modUrl.trim()); else localStorage.removeItem(MATRIX_MOD_KEY)
+      setSavedHs(hs.trim())
+      setMxStatus(hs.trim()
+        ? 'Saved. Homeserver: ' + hs.trim() + '. You can now attempt sign-in — Clarity will report the real result.'
+        : 'Saved. No homeserver configured, so synced sign-in stays disabled.')
+    } catch (e) { setMxStatus('Could not save (' + e.message + ').') }
+  }
+  async function tryMatrix() {
+    const homeserver = savedHs.trim(), mod = modUrl.trim()
+    if (!homeserver) { setMxStatus('Not configured — add a homeserver URL first.'); return }
+    if (!mod) {
+      setMxStatus('Homeserver saved, but no Matrix SDK module URL is configured, so sign-in cannot start from this page. The full Matrix client ships as repository code; this page never simulates a signed-in state.')
+      return
+    }
+    setMxStatus('Loading the Matrix SDK from the configured module URL…')
+    try {
+      const sdk = await import(/* @vite-ignore */ mod)
+      if (!sdk?.createClient) throw Error('the module at that URL is not a Matrix SDK (no createClient export)')
+      const client = sdk.createClient({ baseUrl: homeserver })
+      const res = await client.login('m.login.password', { user: mxUser.trim(), password: mxPass })
+      setMxStatus('Signed in as ' + (res?.user_id || mxUser.trim()) + ' on ' + homeserver +
+        '. This build does not keep the session yet, so synced threads are not active — nothing was faked or stored.')
+    } catch (e) {
+      setMxStatus('Sign-in failed: ' + (e?.message || 'unknown error') + '. Nothing was stored and no session was created.')
+    }
+  }
+  function doRestore() {
+    if (!restoreArm) { setRestoreArm(true); return }
+    const { contacts, status } = restoreV1Contacts(localStorage)
+    setRestoreArm(false)
+    setDataStatus(status === 'corrupt'
+      ? 'Your v1 contacts data could not be read, so nothing was changed.'
+      : 'Restored ' + contacts.length + ' contacts from your v1 data. Reopen Contacts to see them.')
+  }
+  const syncCount = (() => { try { return readContacts()?.filter(c => c.syncState === 'on').length ?? 0 } catch { return 0 } })()
   const m = call.media
   const o = s.options
   const idle = !call.session
@@ -136,6 +187,50 @@ export function Settings({ call, s, close, open }) {
         <button class="secondary full" disabled={!code.trim()} onClick={() => { close(); call.pair(code.trim()) }}>Create reply</button>
       </details>
     </>}
+    <details>
+      <summary>Saved messages (Matrix)</summary>
+      <p class="small">Optional synced messages and contact sync run on a Matrix homeserver you choose, end-to-end encrypted (Megolm). The homeserver still sees metadata such as who you message and when. Sign-in here is real or it doesn't happen: Clarity loads the SDK from the module URL you set and reports the actual result — it never fakes a connection.</p>
+      <label class="field">Homeserver URL
+        <input type="url" placeholder="https://matrix.example.org" value={hs} onInput={e => setHs(e.target.value)}/>
+      </label>
+      <label class="field">Matrix SDK module URL
+        <input type="url" placeholder="https://…/matrix-js-sdk.js" value={modUrl} onInput={e => setModUrl(e.target.value)}/>
+      </label>
+      <button class="secondary full" onClick={saveMatrix}>Save Matrix settings</button>
+      {savedHs && <>
+        <label class="field">Matrix user ID
+          <input type="text" placeholder="@you:example.org" value={mxUser} onInput={e => setMxUser(e.target.value)} autoComplete="username"/>
+        </label>
+        <label class="field">Password
+          <input type="password" value={mxPass} onInput={e => setMxPass(e.target.value)} autoComplete="current-password"/>
+        </label>
+        <button class="secondary full" disabled={!mxUser.trim() || !mxPass} onClick={tryMatrix}>Sign in to Saved messages</button>
+      </>}
+      {mxStatus && <p class="small" role="status">{mxStatus}</p>}
+    </details>
+    <details>
+      <summary>Privacy & contact sync</summary>
+      <p class="small"><strong>Importing</strong> copies contacts from your phone once — you pick them, and the copy lives on this device. <strong>Sync</strong> is different: it keeps <em>selected</em> Clarity contacts the same across <strong>your</strong> devices, encrypted. The default is local-only, sync off.</p>
+      {!savedHs ? <>
+        <label class="checkbox"><input type="checkbox" checked={false} disabled/> Contact sync</label>
+        <p class="small">Sign in to Saved messages (Matrix) to enable sync.</p>
+      </> : <>
+        <p class="small">{syncCount} contact{syncCount === 1 ? ' is' : 's are'} marked “Sync this contact”. Pause sync, remove a local copy or delete the synced copy from that contact's card in Contacts.</p>
+        <p class="small">Sync applies when Saved messages (Matrix) is connected; until then your choices are recorded on this device only.</p>
+      </>}
+      <label class="checkbox"><input type="checkbox" checked={false} disabled/> Find me by phone number</label>
+      <p class="small">Not available — Clarity has no phone directory, and your number is never uploaded for lookup.</p>
+      <label class="checkbox"><input type="checkbox" checked={false} disabled/> Live captions (on this device)</label>
+      <p class="small">Captions need the on-device speech module (whisper.cpp WebAssembly, ~40 MB model). It is not installed on this deployment, so captions are unavailable. Nothing you say is uploaded either way.</p>
+    </details>
+    <details>
+      <summary>Advanced security & contacts data</summary>
+      <label class="checkbox"><input type="checkbox" checked={false} disabled/> Strict AES-256 media encryption (SFrame)</label>
+      <p class="small">Not available: no reviewed SFrame (RFC 9605) integration has been validated for this browser stack, so strict mode stays off. Calls still use WebRTC's built-in DTLS-SRTP encryption.</p>
+      <button class="secondary full" onClick={doRestore}>{restoreArm ? 'Tap again to restore v1 contacts' : 'Restore v1 contacts data'}</button>
+      <p class="small">Restore rebuilds your contacts from the original v1 data, which migration never changed. Contacts added or edited since then are replaced by the v1 set.</p>
+      {dataStatus && <p class="small" role="status">{dataStatus}</p>}
+    </details>
     <button class="text-action" onClick={() => open('privacy')}><Icon name="ShieldCheck" size={18}/> Calling privacy</button>
     <button class="primary full" onClick={close}>Done</button>
   </>
@@ -169,6 +264,7 @@ export function Stats({ s, call }) {
       <div><span>Packet loss</span><strong>{val(data?.packetLossPct,'%')}</strong></div>
       {!s.loop && <div><span>Send limitation</span><strong>{data?.limitation || '—'}</strong></div>}
       {!s.loop && <div><span>Connection</span><strong>{data?.relay == null ? '—' : data.relay ? 'TURN relay' : 'Direct'}</strong></div>}
+      {!s.loop && s.adaptRung && <div><span>Adaptive quality</span><strong>{s.adaptRung}</strong></div>}
     </div>
     {samples.length > 1 && <><p class="small">{s.loop ? 'Received' : 'Sent'} video bitrate over time</p>
       <svg viewBox="0 0 320 42" role="img" aria-label="Recent bitrate"><polyline fill="none" stroke="#008976" stroke-width="2" points={samples.map((n,i) => i*319/(samples.length-1)+','+(39-36*n/top)).join(' ')}/></svg></>}
