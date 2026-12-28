@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
 <title>Clarity Video Chat — Preact Edition</title>
 <style>
 :root{
@@ -250,6 +247,25 @@ html,body{height:100%}
   .threadview .threadlog{height:380px}
 }
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* ==== Round 4: compact sheet, picker, QR, media messages, lock ==== */
+.sheetsticky{position:sticky;bottom:0;background:var(--surface);padding:10px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--line);margin-top:14px}
+.sheetsticky .btnrow{margin-top:0}
+.moredetails{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;background:var(--surface)}
+.moredetails summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.quickrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:480px){.quickrow{grid-template-columns:1fr}}
+.qrwrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.qrwrap svg{width:min(240px,70vw);height:auto;display:block}
+.jumplatest{position:sticky;bottom:8px;align-self:center;z-index:5;box-shadow:var(--shadow)}
+.mediamimg{max-width:220px;width:100%;border-radius:10px;display:block}
+.recbar{display:flex;align-items:center;gap:8px;padding:10px 4px;border-top:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.lockwrap{max-width:420px;margin:0 auto;padding:32px 16px}
+.pininput{font-size:22px;letter-spacing:.35em;text-align:center}
+.scanvid{width:100%;max-height:320px;background:#000;border-radius:12px}
+.callhistrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:10px 2px;min-height:60px}
+.callhistrow .tr-main{flex:1;min-width:0}
+.diricon{font-weight:900;color:var(--accent2);width:22px;text-align:center;flex:0 0 auto}
+.diricon.missed{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -810,7 +826,105 @@ var MatrixSync=(function(){
     var res=await client.sendEvent(roomId, "m.room.message", {msgtype:"m.text", body:text}, txnId);
     return res&&res.event_id;
   }
-  return {getState:getState, subscribe:subscribe, signIn:signIn, signOut:signOut, restore:restore, retry:retry, syncSelected:syncSelected, sendTombstone:sendTombstone, ensureDm:ensureDm, sendDm:sendDm, onRemoteMessage:onRemoteMessage, homeserver:hs};
+  /* ---- Round 4: login flows, registration, SSO, token login, profile, media ---- */
+  async function loginFlows(){
+    if(!hs()) return [];
+    var sdk=await loadSdk();
+    var tmp=sdk.createClient({baseUrl:hs()});
+    var res=await tmp.loginFlows();
+    return (res&&res.flows)||[];
+  }
+  function genericServerError(e, fallback){
+    var code=(e&&e.errcode)||"";
+    var msg=(e&&e.message)||"";
+    if(code==="M_FORBIDDEN" && /regist/i.test(msg)) return "Registration is closed on this server. You can create an account on the provider's own sign-up page instead.";
+    if(code==="M_USER_IN_USE") return "That username is already taken on this server. Pick a different one.";
+    if(code==="M_INVALID_USERNAME") return "That username isn't allowed on this server. Try a different one.";
+    if(code==="M_WEAK_PASSWORD") return "That password is too weak for this server. Try a longer one.";
+    if(code==="M_LIMIT_EXCEEDED") return "Too many attempts — wait a bit and try again.";
+    return fallback+" ("+(msg||"server error")+")";
+  }
+  async function register(username, password){
+    if(!hs()){ set({status:"Needs attention", error:"Sync unavailable — no homeserver is configured for this deployment."}); return false; }
+    set({status:"Signing in", error:""});
+    var sdk;
+    try{ sdk=await loadSdk(); }
+    catch(e){ set({status:"Needs attention", error:"Sync unavailable — the bundled Matrix SDK could not be loaded ("+e.message+")."}); return false; }
+    var tmp=sdk.createClient({baseUrl:hs()});
+    try{
+      var res;
+      try{
+        res=await tmp.register(username, password, null, {}, "Clarity web");
+      }catch(e1){
+        var session=e1.data&&e1.data.session, flows=(e1.data&&e1.data.flows)||[];
+        var stages=[]; flows.forEach(function(f){ (f.stages||[]).forEach(function(s){ if(stages.indexOf(s)===-1) stages.push(s); }); });
+        var onlyDummy=stages.length>0 && stages.every(function(s){ return s==="m.login.dummy"; });
+        if(session && onlyDummy){
+          res=await tmp.register(username, password, session, {session:session, type:"m.login.dummy"}, "Clarity web");
+        } else if(session){
+          set({status:"Needs attention", error:"Registration on this server needs extra steps Clarity can't complete here ("+stages.join(", ")+"). Create your account on the provider's own sign-up page, then come back and sign in."});
+          return false;
+        } else { throw e1; }
+      }
+      var sess={userId:res.user_id, accessToken:res.access_token, deviceId:res.device_id};
+      try{ localStorage.setItem(MATRIX_SESSION_KEY, JSON.stringify(sess)); }catch(e){}
+      return await startWithSession(sdk, sess);
+    }catch(e){ set({status:"Needs attention", error:genericServerError(e,"Account creation failed")}); return false; }
+  }
+  async function ssoRedirectUrl(providerId){
+    var sdk=await loadSdk();
+    var tmp=sdk.createClient({baseUrl:hs()});
+    var back=appBaseUrl()+"/";
+    if(tmp.getSsoLoginUrl) return tmp.getSsoLoginUrl(back, "sso", providerId||undefined);
+    var u=hs()+"/_matrix/client/v3/login/sso/redirect"+(providerId?("/"+encodeURIComponent(providerId)):"")+"?redirectUrl="+encodeURIComponent(back);
+    return u;
+  }
+  async function tokenLogin(token){
+    if(!hs()) return false;
+    set({status:"Signing in", error:""});
+    var sdk;
+    try{ sdk=await loadSdk(); }
+    catch(e){ set({status:"Needs attention", error:"Sync unavailable — the bundled Matrix SDK could not be loaded ("+e.message+")."}); return false; }
+    try{
+      var tmp=sdk.createClient({baseUrl:hs()});
+      var res=await tmp.login("m.login.token", {token:token});
+      var sess={userId:res.user_id, accessToken:res.access_token, deviceId:res.device_id};
+      try{ localStorage.setItem(MATRIX_SESSION_KEY, JSON.stringify(sess)); }catch(e){}
+      return await startWithSession(sdk, sess);
+    }catch(e){ set({status:"Needs attention", error:"Sign-in could not be completed ("+(e&&e.message||e)+"). Try signing in again."}); return false; }
+  }
+  async function setProfile(displayName, photoFile){
+    if(!client) throw new Error("not signed in");
+    if(displayName!=null && client.setDisplayName) await client.setDisplayName(displayName);
+    if(photoFile && client.uploadContent && client.setAvatarUrl){
+      var up=await client.uploadContent(photoFile);
+      var uri=up&&(up.content_uri||up.url);
+      if(uri) await client.setAvatarUrl(uri);
+    }
+    return true;
+  }
+  async function sendMedia(contact, blob, kind, filename, txnId){
+    if(!client) throw new Error("not signed in");
+    var roomId=await ensureDm(contact);
+    if(!roomId) throw new Error("no encrypted conversation");
+    var up=await client.uploadContent(blob, {name:filename||(kind==="voice"?"voice-note":"photo")});
+    var uri=up&&(up.content_uri||up.url);
+    if(!uri) throw new Error("upload did not return a content URI");
+    var content= kind==="voice"
+      ? {msgtype:"m.audio", body:filename||"Voice note", url:uri, info:{mimetype:blob.type||"audio/webm", size:blob.size}}
+      : {msgtype:"m.image", body:filename||"Photo", url:uri, info:{mimetype:blob.type||"image/jpeg", size:blob.size}};
+    var res=await client.sendEvent(roomId, "m.room.message", content, txnId);
+    return res&&res.event_id;
+  }
+  async function sendTypingFor(contact, typing){
+    if(!client || !contact || !contact.linkedMatrixId) return;
+    try{ var roomId=await ensureDm(contact); if(roomId && client.sendTyping) await client.sendTyping(roomId, !!typing, 20000); }catch(e){}
+  }
+  async function sendReceiptFor(event){
+    if(!client || !event || !event.roomId || !event.eventId) return;
+    try{ var room=client.getRoom&&client.getRoom(event.roomId); var ev=room&&room.findEventById?room.findEventById(event.eventId):null; if(ev && client.sendReadReceipt) await client.sendReadReceipt(ev); }catch(e){}
+  }
+  return {getState:getState, subscribe:subscribe, signIn:signIn, signOut:signOut, restore:restore, retry:retry, syncSelected:syncSelected, sendTombstone:sendTombstone, ensureDm:ensureDm, sendDm:sendDm, onRemoteMessage:onRemoteMessage, homeserver:hs, loginFlows:loginFlows, register:register, ssoRedirectUrl:ssoRedirectUrl, tokenLogin:tokenLogin, setProfile:setProfile, sendMedia:sendMedia, sendTypingFor:sendTypingFor, sendReceiptFor:sendReceiptFor};
 })();
 /* Restore a stored session silently on load (session restore, not a fresh sign-in). */
 try{ if(localStorage.getItem(MATRIX_SESSION_KEY) && matrixConfigured()){ setTimeout(function(){ MatrixSync.restore(); }, 800); } }catch(e){}
@@ -847,6 +961,277 @@ function parseContactInviteFromHash(){
   }catch(e){}
   return null;
 }
+function parseInviteLinkText(text){
+  if(!text) return null;
+  var t=String(text).trim();
+  var frag=t.indexOf("#")>-1 ? t.slice(t.indexOf("#")+1) : t;
+  var m=/invite=([^.&\s]+)\.([^&\s]+)/.exec(frag);
+  if(m){ try{ return {id:decodeURIComponent(m[1]), secret:decodeURIComponent(m[2])}; }catch(e){ return null; } }
+  return null;
+}
+
+/* ================= ROUND 4 HELPERS ================= */
+function phoneProviderUrl(){ try{ var c=window.CLARITY_CONFIG||{}; return (c.phoneProvider||"").trim(); }catch(e){ return ""; } }
+/* --- media blobs: IndexedDB store "clarity-blobs" (never localStorage) --- */
+var BLOB_DB="clarity-blobs";
+function blobDbOpen(){
+  return new Promise(function(res, rej){
+    if(!window.indexedDB){ rej(new Error("IndexedDB unavailable")); return; }
+    var rq=indexedDB.open(BLOB_DB, 1);
+    rq.onupgradeneeded=function(){ try{ rq.result.createObjectStore("blobs"); }catch(e){} };
+    rq.onsuccess=function(){ res(rq.result); };
+    rq.onerror=function(){ rej(rq.error||new Error("IndexedDB open failed")); };
+  });
+}
+async function blobPut(id, blob){
+  var db=await blobDbOpen();
+  return new Promise(function(res, rej){
+    var tx=db.transaction("blobs","readwrite");
+    tx.objectStore("blobs").put(blob, id);
+    tx.oncomplete=function(){ res(true); };
+    tx.onerror=function(){ rej(tx.error||new Error("blob save failed")); };
+  });
+}
+async function blobGet(id){
+  var db=await blobDbOpen();
+  return new Promise(function(res, rej){
+    var rq=db.transaction("blobs","readonly").objectStore("blobs").get(id);
+    rq.onsuccess=function(){ res(rq.result||null); };
+    rq.onerror=function(){ rej(rq.error||new Error("blob read failed")); };
+  });
+}
+/* --- message privacy prefs (typing / read receipts, default off) --- */
+var MSG_PRIV_KEY="clarity-msg-privacy-v1";
+function loadMsgPrivacy(){ try{ var o=JSON.parse(localStorage.getItem(MSG_PRIV_KEY)||"{}"); return {typing:!!(o&&o.typing), receipts:!!(o&&o.receipts)}; }catch(e){ return {typing:false, receipts:false}; } }
+function saveMsgPrivacy(p){ try{ localStorage.setItem(MSG_PRIV_KEY, JSON.stringify({typing:!!p.typing, receipts:!!p.receipts})); }catch(e){} }
+/* --- call history (local) --- */
+var CALL_HIST_KEY="clarity-call-history-v1";
+function loadCallHistory(){ try{ var a=JSON.parse(localStorage.getItem(CALL_HIST_KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function recordCallHistory(entry){
+  try{
+    var a=loadCallHistory();
+    a.unshift(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), ts:Date.now()}, entry||{}));
+    localStorage.setItem(CALL_HIST_KEY, JSON.stringify(a.slice(0,100)));
+  }catch(e){}
+}
+function updateCallHistory(id, patch){
+  try{ var a=loadCallHistory(); var i=a.findIndex(function(x){ return x.id===id; }); if(i>-1){ a[i]=Object.assign({}, a[i], patch); localStorage.setItem(CALL_HIST_KEY, JSON.stringify(a)); } }catch(e){}
+}
+/* --- first-interaction / notification prompt flags --- */
+var INTERACT_KEY="clarity-interacted-v1";
+var NOTIF_ASKED_KEY="clarity-notif-asked-v1";
+function markInteracted(){ try{ localStorage.setItem(INTERACT_KEY,"1"); }catch(e){} }
+function hasInteracted(){ try{ return !!localStorage.getItem(INTERACT_KEY); }catch(e){ return false; } }
+/* --- app lock (device-local PIN hash + optional WebAuthn) --- */
+var LOCK_KEY="clarity-lock-v1";
+function loadLock(){ try{ var o=JSON.parse(localStorage.getItem(LOCK_KEY)||"null"); return (o&&o.hash)?o:null; }catch(e){ return null; } }
+function saveLock(o){ try{ if(o) localStorage.setItem(LOCK_KEY, JSON.stringify(o)); else localStorage.removeItem(LOCK_KEY); }catch(e){} }
+async function hashPin(pin, saltB64){
+  var enc=new TextEncoder();
+  var data=enc.encode(saltB64+":"+pin);
+  var h=await crypto.subtle.digest("SHA-256", data);
+  return bytesToB64(new Uint8Array(h));
+}
+async function makeLockRecord(pin){
+  var salt=bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+  return {salt:salt, hash:await hashPin(pin, salt), credId:""};
+}
+async function checkPin(pin, rec){
+  if(!rec) return false;
+  return (await hashPin(pin, rec.salt))===rec.hash;
+}
+/* --- QR generation (compact qrcode-generator algorithm, byte mode, EC level M, versions 1–10) --- */
+var QRGen=(function(){
+  var EXP=new Array(256), LOG=new Array(256);
+  (function(){ var x=1; for(var i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&0x100) x^=0x11d; } for(var i2=255;i2<256;i2++) EXP[i2]=EXP[i2-255]; })();
+  function gfMul(a,b){ return (a&&b)?EXP[LOG[a]+LOG[b]]:0; }
+  function rsGenPoly(n){ var p=[1]; for(var i=0;i<n;i++){ var q=[1, EXP[i]]; var r=new Array(p.length+1).fill(0); for(var a=0;a<p.length;a++) for(var b=0;b<q.length;b++) r[a+b]^=gfMul(p[a],q[b]); p=r; } return p; }
+  function rsEncode(data, n){
+    var gen=rsGenPoly(n); var res=new Array(n).fill(0);
+    data.forEach(function(d){ var factor=d^res.shift(); res.push(0); for(var i=0;i<n;i++) res[i]^=gfMul(gen[i+1], factor); });
+    return res;
+  }
+  /* EC level M: [ecPerBlock, [[blocks, dataCwPerBlock], ...]] */
+  var ECT=[null,
+    [10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],
+    [16,[[4,27]]],[18,[[4,31]]],[22,[[2,38],[2,39]]],[22,[[3,36],[2,37]]],[26,[[4,43],[1,44]]]];
+  var ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  var REM=[0,0,7,7,7,7,7,0,0,0,0];
+  function totalDataCw(v){ var t=0; ECT[v][1].forEach(function(g){ t+=g[0]*g[1]; }); return t; }
+  function makeData(text, version){
+    var bytes=[]; var enc=new TextEncoder(); var eb=enc.encode(text); for(var i=0;i<eb.length;i++) bytes.push(eb[i]);
+    var lenBits=version<=9?8:16;
+    var bits=[];
+    function push(val, n){ for(var i=n-1;i>=0;i--) bits.push((val>>>i)&1); }
+    push(4,4); push(bytes.length, lenBits);
+    bytes.forEach(function(b){ push(b,8); });
+    var cap=totalDataCw(version)*8;
+    if(bits.length>cap) return null;
+    var term=Math.min(4, cap-bits.length); for(var i2=0;i2<term;i2++) bits.push(0);
+    while(bits.length%8) bits.push(0);
+    var pads=[0xec,0x11], pi=0;
+    while(bits.length<cap){ push(pads[pi%2],8); pi++; }
+    var out=[]; for(var j=0;j<bits.length;j+=8){ var v=0; for(var k=0;k<8;k++) v=(v<<1)|bits[j+k]; out.push(v); }
+    return out;
+  }
+  function interleave(data, version){
+    var ecLen=ECT[version][0], groups=ECT[version][1];
+    var blocks=[], ecBlocks=[], off=0, maxData=0;
+    groups.forEach(function(g){ for(var i=0;i<g[0];i++){ var d=data.slice(off, off+g[1]); off+=g[1]; blocks.push(d); ecBlocks.push(rsEncode(d, ecLen)); if(d.length>maxData) maxData=d.length; } });
+    var out=[];
+    for(var c=0;c<maxData;c++) blocks.forEach(function(d){ if(c<d.length) out.push(d[c]); });
+    for(var e=0;e<ecLen;e++) ecBlocks.forEach(function(d){ out.push(d[e]); });
+    return out;
+  }
+  function buildMatrix(version, codewords){
+    var size=version*4+17;
+    var mod=[], fn=[];
+    for(var i=0;i<size;i++){ mod.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
+    function setF(x,y,v){ if(x>=0&&x<size&&y>=0&&y<size){ mod[y][x]=v; fn[y][x]=true; } }
+    function finder(cx, cy){
+      for(var dy=-4;dy<=4;dy++) for(var dx=-4;dx<=4;dx++){
+        var x=cx+dx, y=cy+dy; if(x<0||x>=size||y<0||y>=size) continue;
+        var d=Math.max(Math.abs(dx),Math.abs(dy));
+        setF(x,y,(d!==2&&d!==4)?1:0);
+      }
+    }
+    finder(3,3); finder(size-4,3); finder(3,size-4);
+    for(var t=8;t<size-8;t++){ setF(t,6,t%2===0?1:0); setF(6,t,t%2===0?1:0); }
+    var ap=ALIGN[version];
+    ap.forEach(function(ax){ ap.forEach(function(ay){
+      var skip=(ax===6&&ay===6)||(ax===6&&ay===size-7)||(ax===size-7&&ay===6);
+      if(skip) return;
+      for(var dy=-2;dy<=2;dy++) for(var dx=-2;dx<=2;dx++){ var d=Math.max(Math.abs(dx),Math.abs(dy)); setF(ax+dx, ay+dy, d!==1?1:0); }
+    }); });
+    /* reserve format areas + dark module */
+    for(var f=0;f<9;f++){ if(!fn[8][f]) { fn[8][f]=true; } if(!fn[f][8]) { fn[f][8]=true; } }
+    for(var f2=0;f2<8;f2++){ fn[8][size-1-f2]=true; fn[size-1-f2][8]=true; }
+    setF(8, size-8, 1);
+    if(version>=7){
+      for(var vi=0;vi<18;vi++){
+        var vx=size-11+(vi%3), vy=Math.floor(vi/3);
+        fn[vy][vx]=true; fn[vx][vy]=true;
+      }
+    }
+    /* data placement */
+    var bits=[];
+    codewords.forEach(function(b){ for(var i=7;i>=0;i--) bits.push((b>>>i)&1); });
+    for(var r=0;r<REM[version];r++) bits.push(0);
+    var bi=0, upward=true;
+    for(var col=size-1; col>0; col-=2){
+      if(col===6) col=5;
+      for(var s=0;s<size;s++){
+        var row=upward?(size-1-s):s;
+        for(var dc=0;dc<2;dc++){
+          var x=col-dc;
+          if(!fn[row][x]){ mod[row][x]= bi<bits.length ? bits[bi] : 0; bi++; }
+        }
+      }
+      upward=!upward;
+    }
+    return {mod:mod, fn:fn, size:size};
+  }
+  function formatBits(mask){
+    var data=mask; /* EC level M indicator bits are 00, so the 5 data bits are (00 << 3) | mask */
+    var d=data<<10;
+    var g=0x537;
+    for(var i=14;i>=10;i--){ if((d>>>i)&1) d^=g<<(i-10); }
+    var bits=((data<<10)|d)^0x5412;
+    return bits;
+  }
+  function applyMask(m, mask, fn){
+    var size=m.length;
+    function maskBit(r,c){
+      switch(mask){
+        case 0: return (r+c)%2===0; case 1: return r%2===0;
+        case 2: return c%3===0; case 3: return (r+c)%3===0;
+        case 4: return (Math.floor(r/2)+Math.floor(c/3))%2===0;
+        case 5: return ((r*c)%2)+((r*c)%3)===0;
+        case 6: return (((r*c)%2)+((r*c)%3))%2===0;
+        default: return (((r+c)%2)+((r*c)%3))%2===0;
+      }
+    }
+    for(var r=0;r<size;r++) for(var c=0;c<size;c++){ if(!fn[r][c] && maskBit(r,c)) m[r][c]^=1; }
+  }
+  function placeFormat(m, mask){
+    var size=m.length; var bits=formatBits(mask);
+    function bit(i){ return (bits>>>i)&1; }
+    function set(x,y,v){ m[y][x]=v; }
+    for(var i=0;i<=5;i++) set(8,i,bit(i));
+    set(8,7,bit(6)); set(8,8,bit(7)); set(7,8,bit(8));
+    for(var i2=9;i2<15;i2++) set(14-i2,8,bit(i2));
+    for(var i3=0;i3<8;i3++) set(size-1-i3,8,bit(i3));
+    for(var i4=8;i4<15;i4++) set(8,size-15+i4,bit(i4));
+    set(8,size-8,1);
+  }
+  function versionBits(version){
+    var rem=version;
+    for(var i=0;i<12;i++) rem=(rem<<1)^(((rem>>>11)&1)*0x1F25);
+    return (version<<12)|rem;
+  }
+  function placeVersion(m, version){
+    if(version<7) return;
+    var size=m.length; var bits=versionBits(version);
+    for(var i=0;i<18;i++){
+      var bit=(bits>>>i)&1;
+      m[Math.floor(i/3)][size-11+(i%3)]=bit;
+      m[size-11+(i%3)][Math.floor(i/3)]=bit;
+    }
+  }
+  function penalty(m){
+    var size=m.length, pen=0, r, c, i;
+    for(r=0;r<size;r++){ var run=1; for(c=1;c<size;c++){ if(m[r][c]===m[r][c-1]){ run++; if(run===5) pen+=3; else if(run>5) pen+=1; } else run=1; } }
+    for(c=0;c<size;c++){ var run2=1; for(r=1;r<size;r++){ if(m[r][c]===m[r-1][c]){ run2++; if(run2===5) pen+=3; else if(run2>5) pen+=1; } else run2=1; } }
+    for(r=0;r<size-1;r++) for(c=0;c<size-1;c++){ var v=m[r][c]; if(v===m[r][c+1]&&v===m[r+1][c]&&v===m[r+1][c+1]) pen+=3; }
+    for(r=0;r<size;r++) for(c=0;c<size;c++){
+      if(m[r][c]===1){
+        var pat=[1,0,1,1,1,0,1];
+        function matches(get){ for(var k=0;k<7;k++){ if(get(k)!==pat[k]) return false; } return true; }
+        if(c+6<size && matches(function(k){ return m[r][c+k]; })){
+          var before=true, after=true, k2;
+          for(k2=1;k2<=4;k2++){ if(c-k2>=0 && m[r][c-k2]!==0) before=false; if(c+6+k2<size && m[r][c+6+k2]!==0) after=false; if(c-k2<0) {} if(c+6+k2>=size) {} }
+          var bOut=(c-4<0), aOut=(c+11>size);
+          if((before||bOut)&&(after||aOut)) pen+=40;
+        }
+        if(r+6<size && matches(function(k){ return m[r+k][c]; })){
+          var before2=true, after2=true, k3;
+          for(k3=1;k3<=4;k3++){ if(r-k3>=0 && m[r-k3][c]!==0) before2=false; if(r+6+k3<size && m[r+6+k3][c]!==0) after2=false; }
+          var bOut2=(r-4<0), aOut2=(r+11>size);
+          if((before2||bOut2)&&(after2||aOut2)) pen+=40;
+        }
+      }
+    }
+    var dark=0; for(r=0;r<size;r++) for(c=0;c<size;c++) dark+=m[r][c];
+    var per=dark*100/(size*size);
+    pen+=Math.floor(Math.abs(per-50)/5)*10;
+    return pen;
+  }
+  function generate(text){
+    var version=0, data=null;
+    for(var v=1;v<=10;v++){ var d=makeData(text, v); if(d){ version=v; data=d; break; } }
+    if(!data) return null;
+    var cw=interleave(data, version);
+    var base=buildMatrix(version, cw);
+    var best=null, bestPen=Infinity;
+    for(var mask=0;mask<8;mask++){
+      var m=base.mod.map(function(row){ return row.slice(); });
+      applyMask(m, mask, base.fn);
+      placeFormat(m, mask);
+      placeVersion(m, version);
+      var p=penalty(m);
+      if(p<bestPen){ bestPen=p; best=m; }
+    }
+    return {modules:best, size:base.size, version:version};
+  }
+  function svg(text, cell){
+    var g=generate(text); if(!g) return null;
+    cell=cell||8; var q=4, size=g.size, total=(size+q*2)*cell;
+    var d="";
+    for(var r=0;r<size;r++) for(var c=0;c<size;c++){ if(g.modules[r][c]) d+="M"+((c+q)*cell)+" "+((r+q)*cell)+"h"+cell+"v"+cell+"h-"+cell+"z"; }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+total+" "+total+'" role="img" aria-label="QR code"><rect width="'+total+'" height="'+total+'" fill="#ffffff"/><path d="'+d+'" fill="#0b2226"/></svg>';
+  }
+  return {generate:generate, svg:svg};
+})();
 
 /* ---------- vCard (.vcf) parsing — local only, size/record limits, per-record errors ---------- */
 function vcfUnescape(s){ return String(s||"").replace(/\\n/gi," ").replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\\\/g,"\\"); }
@@ -1063,7 +1448,7 @@ function ContactsSection(props){
   /* --- phone-first add flow --- */
   var amS=useState(null); var addMode=amS[0], setAddMode=amS[1]; /* null | "sheet" | "phone" */
   var rgS=useState(function(){ return defaultRegion(); }); var region=rgS[0], setRegionState=rgS[1];
-  var pfS=useState({name:"",raw:"",ext:"",label:"mobile"}); var phoneForm=pfS[0], setPhoneForm=pfS[1];
+  var pfS=useState({name:"",raw:"",ext:"",label:"mobile",notes:""}); var phoneForm=pfS[0], setPhoneForm=pfS[1];
   var peS=useState(""); var phoneError=peS[0], setPhoneError=peS[1];
   var lbS=useState(function(){ return phoneLibStatus(); }); var libState=lbS[0], setLibState=lbS[1];
   var clS=useState(null); var countryList=clS[0], setCountryList=clS[1];
@@ -1086,12 +1471,81 @@ function ContactsSection(props){
   useEffect(function(){
     if(!props.addRequest) return;
     if(props.addRequest.mode==="picker"){ openSheet(); setTimeout(function(){ chooseFromPhone(); },50); }
-    else if(props.addRequest.mode==="phone"){ openPhoneForm(""); }
+    else if(props.addRequest.mode==="phone"){ openPhoneForm(props.addRequest.prefill||""); }
     else if(props.addRequest.mode==="vcf"){ openSheet(); }
   },[props.addRequest]);
   var pickerSupported=(typeof navigator!=="undefined") && ("contacts" in navigator) && typeof (navigator.contacts&&navigator.contacts.select)==="function";
   var pickerUsed=false; try{ pickerUsed=!!localStorage.getItem(PICKER_USED_KEY); }catch(e){}
   var embeddedHint=false; try{ embeddedHint=(window.self!==window.top); }catch(e){ embeddedHint=true; }
+  /* --- Round 4: modal lifecycle — one snapshot/restore mechanism via App --- */
+  var modalRef=useRef(false);
+  useEffect(function(){
+    var open=!!(addMode||preview||invitePreview);
+    if(open && !modalRef.current){ modalRef.current=true; if(props.onModalOpen) props.onModalOpen(); }
+    else if(!open && modalRef.current){ modalRef.current=false; }
+  },[addMode, preview, invitePreview]);
+  function closeAllModals(restore){
+    setAddMode(null); setPreview(null); setInvitePreview(null); setCreatedInvite(null); setPhoneError("");
+    if(props.onModalClose) props.onModalClose(restore?"restore":"consume");
+  }
+  useEffect(function(){
+    function onKey(e){ if(e.key==="Escape" && modalRef.current){ e.preventDefault(); closeAllModals(true); } }
+    function onPop(){ if(modalRef.current){ setAddMode(null); setPreview(null); setInvitePreview(null); setCreatedInvite(null); setPhoneError(""); if(props.onModalClose) props.onModalClose("back"); } }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("popstate", onPop);
+    return function(){ window.removeEventListener("keydown", onKey); window.removeEventListener("popstate", onPop); };
+  },[]);
+  /* --- Round 4: QR invites + scan --- */
+  var qrS=useState(null); var qrInvite=qrS[0], setQrInvite=qrS[1];
+  var scanS=useState(false); var scanOpen=scanS[0], setScanOpen=scanS[1];
+  var scanPasteS=useState(""); var scanPaste=scanPasteS[0], setScanPaste=scanPasteS[1];
+  var scanMsgS=useState(""); var scanMsg=scanMsgS[0], setScanMsg=scanMsgS[1];
+  var scanVideoRef=useRef(null); var scanStreamRef=useRef(null); var scanTimerRef=useRef(null);
+  function stopScanner(){
+    if(scanTimerRef.current){ clearInterval(scanTimerRef.current); scanTimerRef.current=null; }
+    if(scanStreamRef.current){ scanStreamRef.current.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); scanStreamRef.current=null; }
+  }
+  async function openScanner(){
+    setScanOpen(true); setScanMsg(""); setScanPaste("");
+    var hasDetector=("BarcodeDetector" in window);
+    if(!hasDetector){ setScanMsg("This browser can't scan codes directly — paste the invitation link below instead."); return; }
+    try{
+      var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+      scanStreamRef.current=stream;
+      setTimeout(function(){
+        if(scanVideoRef.current){ scanVideoRef.current.srcObject=stream; scanVideoRef.current.play().catch(function(){}); }
+        var detector=new window.BarcodeDetector({formats:["qr_code"]});
+        scanTimerRef.current=setInterval(async function(){
+          if(!scanVideoRef.current) return;
+          try{
+            var codes=await detector.detect(scanVideoRef.current);
+            if(codes && codes.length && codes[0].rawValue){ handleScannedLink(codes[0].rawValue); }
+          }catch(e){}
+        },400);
+      },80);
+    }catch(e){ setScanMsg("Camera unavailable ("+((e&&e.name)||"error")+"). Paste the invitation link below instead."); }
+  }
+  function closeScanner(){ stopScanner(); setScanOpen(false); }
+  function handleScannedLink(text){
+    var parsed=parseInviteLinkText(text);
+    if(!parsed){ setScanMsg("That code or link isn't a Clarity contact invitation. Nothing was claimed."); return; }
+    closeScanner();
+    if(props.onScannedInvite) props.onScannedInvite(parsed);
+  }
+  async function makeQrInvite(){
+    onStatus("Creating a one-time invitation for your QR code…","");
+    try{
+      var inv=await createContactInvite();
+      setQrInvite({id:inv.id, secret:inv.secret, url:inv.url, expiresAt:inv.expiresAt});
+      onStatus("QR invitation created. It expires in 24 hours, can be claimed once, and the code contains only the invitation link.","ok");
+    }catch(e){ onStatus("QR invitation could not be created ("+e.message+"). Nothing was substituted.","err"); }
+  }
+  async function revokeQrInvite(){
+    if(!qrInvite) return;
+    await cancelContactInvite(qrInvite.id, qrInvite.secret);
+    setQrInvite(null);
+    onStatus("QR invitation revoked. Anyone holding that code can no longer use it.","ok");
+  }
 
   function onStatus(msg,cls){ setStatusState({msg:msg,cls:cls||""}); }
   var cfS=useState(null); var conflict=cfS[0], setConflict=cfS[1];
@@ -1152,7 +1606,7 @@ function ContactsSection(props){
   function setRegion(code){ setRegionState(code); try{ localStorage.setItem(PHONE_REGION_KEY, code); }catch(e){} }
   function openSheet(){ setAddMode("sheet"); ensureLib(); }
   function openPhoneForm(prefillRaw){
-    setPhoneForm({name:"", raw:prefillRaw||"", ext:"", label:"mobile"});
+    setPhoneForm({name:"", raw:prefillRaw||"", ext:"", label:"mobile", notes:""});
     setPhoneError("");
     setAddMode("phone");
     ensureLib();
@@ -1170,13 +1624,15 @@ function ContactsSection(props){
     if(v.country) setRegion(v.country);
     var ext=(phoneForm.ext||"").replace(/\D/g,"") || v.ext || "";
     var name=phoneForm.name.trim() || v.display;
-    var dupKey=normalizeNumberKey(phoneForm.raw, region) || v.e164;
-    var existingDup=contacts.find(function(c){ return contactNumberKeys(c, region).indexOf(dupKey)>-1; });
+    var dupKeys=[normalizeNumberKey(phoneForm.raw, region), normalizeNumberKey(v.e164, region), v.e164].filter(Boolean);
+    var existingDup=contacts.find(function(c){ var ks=contactNumberKeys(c, region); return dupKeys.some(function(k){ return ks.indexOf(k)>-1; }); });
     if(existingDup){ setPhoneError("That number is already saved as “"+existingDup.name+"”. Duplicates are matched by number, so this wasn't saved twice — edit that contact instead if it needs changes."); return; }
-    var nc=migrateContact({name:name, phone:v.e164, phoneDisplay:v.display, phoneCountry:v.country||region, phoneExt:ext, phoneLabel:phoneForm.label, room:makeRoomFor(name)});
+    var nc=migrateContact({name:name, phone:v.e164, phoneDisplay:v.display, phoneCountry:v.country||region, phoneExt:ext, phoneLabel:phoneForm.label, phoneNotes:(phoneForm.notes||"").trim(), room:makeRoomFor(name)});
+    nc.notes=(phoneForm.notes||"").trim();
     nc.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     persist(contacts.concat([nc]));
     setAddMode(null);
+    if(props.onModalClose) props.onModalClose("consume");
     setJustSavedId(nc.id);
     onStatus("Saved "+name+(v.limited?" — saved in basic mode, so double-check the number; validation was limited.":"")+" A well-formed number doesn't prove who owns it.","ok");
     if(sectionRef.current) sectionRef.current.scrollIntoView({behavior:"smooth"});
@@ -1273,6 +1729,7 @@ function ContactsSection(props){
     });
     persist(next);
     setPreview(null);
+    if(props.onModalClose) props.onModalClose("consume");
     setUndoBatch({addedIds:addedIds, prevContacts:prevContacts});
     onStatus("Import saved — Added "+added+(attached?(", attached numbers to "+attached+" existing contact(s)"):"")+", skipped "+skipped+", "+reviewLeft+" need(s) review. Undo is available below if anything looks wrong.","ok");
   }
@@ -1417,6 +1874,39 @@ function ContactsSection(props){
       <span class="sr-t"><strong>Sync across devices</strong><span>${mxStateC.active ? ("Signed in • "+mxStateC.status+(syncNow.enabled?" • on for selected contacts":" • off")) : (matrixConfigured() ? "Optional — sign in to sync selected contacts" : "Sync unavailable — no homeserver configured")}</span></span>
       <span aria-hidden="true">›</span>
     </button>
+    <div class="btnrow">
+      <button class="btn secondary" type="button" onClick=${function(){ if(qrInvite){ setQrInvite(null); } else { makeQrInvite(); } }}>${qrInvite?"Hide my QR code":"My QR code"}</button>
+      <button class="btn secondary" type="button" onClick=${function(){ if(scanOpen){ closeScanner(); } else { openScanner(); } }}>${scanOpen?"Close scanner":"Scan code"}</button>
+    </div>
+    ${qrInvite ? html`
+    <div class="sheet" role="dialog" aria-label="My QR code">
+      <strong style="font-size:17px">My QR code</strong>
+      <p style="font-size:13px">A fresh one-time invitation — the code contains only the invitation link (no phone number, no recovery key, no session token). It expires in 24 hours and stops working once someone accepts it, or when you revoke it. Opening or scanning it never claims it — only the recipient's Accept tap does.</p>
+      <div class="qrwrap" dangerouslySetInnerHTML=${{__html: QRGen.svg(qrInvite.url)||""}}></div>
+      ${QRGen.svg(qrInvite.url) ? null : html`<p class="fielderr">The code couldn't be drawn — use Copy link instead: ${qrInvite.url}</p>`}
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${function(){ copyText(qrInvite.url, function(){ onStatus("Invitation link copied — nothing was sent.","ok"); }, function(){ onStatus("Copy didn't work — the link is "+qrInvite.url,"err"); }); }}>Copy link</button>
+        <button class="btn secondary" type="button" onClick=${function(){
+          if(navigator.share){ navigator.share({title:"Clarity invitation", text:"Join me on Clarity for private messages and video calls.", url:qrInvite.url}).then(function(){ onStatus("Invitation shared from the share sheet — you chose where it went. Nothing was marked as joined.","ok"); }).catch(function(e){ if(e&&e.name==="AbortError") onStatus("Share cancelled — nothing was sent, and nobody was marked as joined.",""); }); }
+          else copyText(qrInvite.url, function(){ onStatus("Invitation link copied — nothing was sent.","ok"); }, function(){ onStatus("Copy didn't work — the link is "+qrInvite.url,"err"); });
+        }}>Share</button>
+        <button class="btn secondary" type="button" onClick=${revokeQrInvite}>Revoke</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setQrInvite(null); }}>Close</button>
+      </div>
+    </div>` : null}
+    ${scanOpen ? html`
+    <div class="sheet" role="dialog" aria-label="Scan an invitation code">
+      <strong style="font-size:17px">Scan code</strong>
+      <p style="font-size:13px">Point the camera at a Clarity invitation QR code. Scanning only opens the invitation preview — nothing is claimed until you tap Accept there.</p>
+      <video class="scanvid" ref=${scanVideoRef} playsinline muted></video>
+      ${scanMsg ? html`<p role="status" style="font-size:14px">${scanMsg}</p>` : null}
+      <label for="scanPaste">Or paste an invitation link</label>
+      <input type="text" id="scanPaste" placeholder="Paste the whole invitation link" value=${scanPaste} onInput=${function(e){ setScanPaste(e.target.value); }} />
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${function(){ handleScannedLink(scanPaste); }}>Open invitation</button>
+        <button class="btn secondary" type="button" onClick=${closeScanner}>Cancel</button>
+      </div>
+    </div>` : null}
     <label for="contactSearch">Search contacts</label>
     <input type="search" id="contactSearch" placeholder="Search name or phone number" value=${query} onInput=${function(e){ setQuery(e.target.value); }} />
     <div class="btnrow">
@@ -1433,34 +1923,51 @@ function ContactsSection(props){
       <button class="sheetbtn" type="button" onClick=${function(){ if(vcfRef.current) vcfRef.current.click(); }}><strong>Import contacts (.vcf)</strong><span>Read a contacts file from this device. You preview everything before anything is saved.</span></button>
       <input type="file" ref=${vcfRef} accept=".vcf,text/vcard" class="hidden" onChange=${importVcfFile} />
       <p style="font-size:13px;margin:12px 0 0">You choose who to add. Your address book stays on this device.</p>
-      <div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ setAddMode(null); }}>Cancel</button></div>
+      <div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ closeAllModals(true); }}>Cancel</button></div>
     </div>` : null}
     ${addMode==="phone" ? html`
-    <div class="sheet" role="dialog" aria-label="Enter a phone number">
-      <strong style="font-size:17px">Enter phone number</strong>
+    <div class="sheet" role="dialog" aria-label="Add by number">
+      <strong style="font-size:17px">Add by number</strong>
       ${libState!=="ready" ? html`<div class="note"><p>${libState==="error" ? "Number validation is limited right now — check the number carefully. (The full validation library couldn't load; basic checks still apply and saving is not blocked.)" : "Loading full number validation…"}</p></div>` : null}
-      <div class="formgrid">
-        <div><label for="pfName">Name (optional)</label><input type="text" id="pfName" autocomplete="name" placeholder="Leave blank to use the number" value=${phoneForm.name} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{name:v}); }); }} /></div>
-        <div><label for="pfCountry">Country</label>
-          <select id="pfCountry" value=${region} onChange=${function(e){ setRegion(e.target.value); }}>
+      <div style="margin-top:12px">
+        <label for="pfNumber">Phone number</label>
+        <div style="display:flex;gap:8px;align-items:stretch">
+          <input type="tel" id="pfNumber" inputMode="tel" autocomplete="tel" placeholder="e.g. 555 010 1234 or +44 20 7946 0958" style="flex:1 1 auto;min-width:0" value=${phoneForm.raw} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{raw:v}); }); if(phoneError) setPhoneError(""); }} />
+          <select id="pfCountry" aria-label="Country" style="width:auto;flex:0 1 42%;min-width:0" value=${region} onChange=${function(e){ setRegion(e.target.value); }}>
             ${countryOptions.map(function(ct){ return html`<option key=${ct.code} value=${ct.code}>${ct.name}${ct.calling?(" +"+ct.calling):""}</option>`; })}
-          </select>
-        </div>
-        <div><label for="pfNumber">Phone number</label><input type="tel" id="pfNumber" inputmode="tel" autocomplete="tel" placeholder="e.g. 555 010 1234 or +44 20 7946 0958" value=${phoneForm.raw} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{raw:v}); }); if(phoneError) setPhoneError(""); }} /></div>
-        <div><label for="pfExt">Extension (optional — kept separate)</label><input type="tel" id="pfExt" inputmode="numeric" placeholder="e.g. 123" value=${phoneForm.ext} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{ext:v}); }); }} /></div>
-        <div><label for="pfLabel">Label</label>
-          <select id="pfLabel" value=${phoneForm.label} onChange=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{label:v}); }); }}>
-            <option value="mobile">Mobile</option><option value="work">Work</option><option value="home">Home</option><option value="other">Other</option>
           </select>
         </div>
       </div>
       ${pfPreview && pfPreview!==phoneForm.raw ? html`<p style="font-size:13px;margin:8px 0 0">Will show as: <strong>${pfPreview}</strong></p>` : null}
-      ${phoneError ? html`<div class="fielderr" role="alert">${phoneError}</div>` : null}
-      <div class="btnrow">
-        <button class="btn" type="button" onClick=${savePhoneContact}>Save contact</button>
-        <button class="btn secondary" type="button" onClick=${function(){ setAddMode(null); setPhoneError(""); }}>Cancel</button>
+      <div style="margin-top:12px">
+        <label for="pfName">Name (optional)</label>
+        <input type="text" id="pfName" autocomplete="name" placeholder="Leave blank to use the number" value=${phoneForm.name} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{name:v}); }); }} />
       </div>
-      <p style="font-size:13px">Numbers are checked with libphonenumber and stored in international (E.164) form; the formatted version is what's displayed. A well-formed number doesn't prove who owns it.</p>
+      <details class="moredetails">
+        <summary>More details</summary>
+        <div style="margin-top:10px">
+          <label for="pfExt">Extension (optional — kept separate)</label>
+          <input type="tel" id="pfExt" inputMode="numeric" placeholder="e.g. 123" value=${phoneForm.ext} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{ext:v}); }); }} />
+        </div>
+        <div style="margin-top:10px">
+          <label for="pfLabel">Label</label>
+          <select id="pfLabel" value=${phoneForm.label} onChange=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{label:v}); }); }}>
+            <option value="mobile">Mobile</option><option value="work">Work</option><option value="home">Home</option><option value="other">Other</option>
+          </select>
+        </div>
+        <div style="margin-top:10px">
+          <label for="pfNotes">Notes (this device only)</label>
+          <input type="text" id="pfNotes" placeholder="Anything you want to remember" value=${phoneForm.notes} onInput=${function(e){ var v=e.target.value; setPhoneForm(function(p){ return Object.assign({},p,{notes:v}); }); }} />
+        </div>
+      </details>
+      ${phoneError ? html`<div class="fielderr" role="alert">${phoneError}</div>` : null}
+      <div class="sheetsticky">
+        <div class="btnrow">
+          <button class="btn" type="button" onClick=${savePhoneContact}>Save contact</button>
+          <button class="btn secondary" type="button" onClick=${function(){ closeAllModals(true); }}>Cancel</button>
+        </div>
+        <p style="font-size:13px;margin:8px 0 0">Numbers are checked and stored in international (E.164) form; the formatted version is what's displayed. A well-formed number doesn't prove who owns it.</p>
+      </div>
     </div>` : null}
     ${preview ? html`
     <div class="sheet" role="dialog" aria-label="Review imported contacts">
@@ -1493,7 +2000,7 @@ function ContactsSection(props){
       <p style="font-size:13px">Only names and phone numbers were read. Photos, emails, notes and other fields were ignored.</p>
       <div class="btnrow">
         <button class="btn" type="button" onClick=${savePreview}>Save selected (${preview.records.filter(function(r){ return r.include; }).length})</button>
-        <button class="btn secondary" type="button" onClick=${function(){ setPreview(null); onStatus("Import cancelled — nothing was saved.",""); }}>Cancel</button>
+        <button class="btn secondary" type="button" onClick=${function(){ closeAllModals(true); onStatus("Import cancelled — nothing was saved.",""); }}>Cancel</button>
       </div>
     </div>` : null}
     ${undoBatch ? html`<div class="approvebox"><p><strong>Import finished — ${undoBatch.addedIds.length} contact(s) added.</strong> They are in the searchable list below. If anything looks wrong, Undo removes exactly the contacts this import added and rolls back any attached numbers.</p><div class="btnrow"><button class="btn secondary" type="button" onClick=${undoImport}>Undo import</button><button class="btn secondary" type="button" onClick=${function(){ setUndoBatch(null); }}>Keep changes</button></div></div>` : null}
@@ -1571,6 +2078,26 @@ function ContactsSection(props){
 }
 
 /* ================= MESSAGES (on-device saved threads) ================= */
+function MediaMsg(props){
+  var m=props.msg;
+  var us=useState(""); var url=us[0], setUrl=us[1];
+  var es=useState(false); var failed=es[0], setFailed=es[1];
+  useEffect(function(){
+    var alive=true, objUrl="";
+    if(m.blobRef){
+      blobGet(m.blobRef).then(function(b){
+        if(!alive) return;
+        if(b){ objUrl=URL.createObjectURL(b); setUrl(objUrl); }
+        else setFailed(true);
+      }).catch(function(){ if(alive) setFailed(true); });
+    }
+    return function(){ alive=false; if(objUrl) URL.revokeObjectURL(objUrl); };
+  },[m.blobRef]);
+  if(failed) return html`<div style="font-size:13px">[${m.kind==="voice"?"Voice note":"Photo"} stored on this device — couldn't be loaded]</div>`;
+  if(!url) return html`<div style="font-size:13px">Loading ${m.kind==="voice"?"voice note":"photo"}…</div>`;
+  if(m.kind==="voice") return html`<div><audio controls src=${url} style="max-width:230px;width:100%"></audio><div style="font-size:12px;opacity:.85">Voice note · ${fmtTime(m.duration||0)}${m.size?(" · "+Math.max(1,Math.round(m.size/1024))+" KB"):""}</div></div>`;
+  return html`<img class="mediamimg" src=${url} alt=${"Photo in conversation"+(props.name?(" with "+props.name):"")} />`;
+}
 function MessagesSection(props){
   var contacts=props.contacts||[];
   var thS=useState(function(){ return loadThreads(); }); var threads=thS[0], setThreads=thS[1];
@@ -1582,6 +2109,91 @@ function MessagesSection(props){
   var infoS=useState(false); var infoOpen=infoS[0], setInfoOpen=infoS[1];
   var mxS2=useState(function(){ return MatrixSync.getState(); }); var mxState=mxS2[0], setMxState=mxS2[1];
   var logRef=useRef(null);
+  /* --- Round 4: jump-to-latest, voice notes, photo attach --- */
+  var upS=useState(false); var scrolledUp=upS[0], setScrolledUp=upS[1];
+  var vrS=useState(null); var voiceRec=vrS[0], setVoiceRec=vrS[1];
+  var vrSecS=useState(0); var voiceSec=vrSecS[0], setVoiceSec=vrSecS[1];
+  var phS2=useState(null); var photoPrev=phS2[0], setPhotoPrev=phS2[1];
+  var mediaErrS=useState(""); var mediaErr=mediaErrS[0], setMediaErr=mediaErrS[1];
+  var mrRef=useRef(null); var chunksRef=useRef([]); var recTimerRef=useRef(null); var recStartRef=useRef(0);
+  var photoInputRef=useRef(null);
+  var typingTimerRef=useRef(null);
+  function stopRecTimer(){ if(recTimerRef.current){ clearInterval(recTimerRef.current); recTimerRef.current=null; } }
+  async function startVoiceRec(){
+    setMediaErr("");
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder==="undefined"){ setMediaErr("Voice recording isn't supported on this browser. You can still type a message."); return; }
+    var stream;
+    try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+    catch(e){ setMediaErr("Microphone unavailable ("+((e&&e.name)||"error")+"). Allow microphone access in the browser's site settings, or type a message instead."); return; }
+    var mime="";
+    try{ if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime="audio/webm;codecs=opus"; else if(MediaRecorder.isTypeSupported("audio/mp4")) mime="audio/mp4"; }catch(e){}
+    var mr;
+    try{ mr=new MediaRecorder(stream, mime?{mimeType:mime}:undefined); }
+    catch(e){ stream.getTracks().forEach(function(t){ t.stop(); }); setMediaErr("Voice recording couldn't start on this browser."); return; }
+    chunksRef.current=[];
+    mr.ondataavailable=function(ev){ if(ev.data && ev.data.size) chunksRef.current.push(ev.data); };
+    mr.onstop=function(){
+      stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} });
+      stopRecTimer();
+      var blob=new Blob(chunksRef.current, {type:mr.mimeType||mime||"audio/webm"});
+      var dur=Math.max(1, Math.round((Date.now()-recStartRef.current)/1000));
+      if(blob.size>10*1024*1024){ setVoiceRec(null); setMediaErr("That voice note is over the 10 MB limit — record a shorter one."); return; }
+      setVoiceRec({blob:blob, url:URL.createObjectURL(blob), duration:dur});
+    };
+    mrRef.current=mr;
+    recStartRef.current=Date.now(); setVoiceSec(0);
+    mr.start(250);
+    setVoiceRec({recording:true});
+    recTimerRef.current=setInterval(function(){ setVoiceSec(Math.floor((Date.now()-recStartRef.current)/1000)); },500);
+  }
+  function cancelVoiceRec(){
+    stopRecTimer();
+    if(mrRef.current){ try{ mrRef.current.onstop=null; mrRef.current.stop(); }catch(e){} if(mrRef.current.stream) mrRef.current.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); mrRef.current=null; }
+    if(voiceRec && voiceRec.url) URL.revokeObjectURL(voiceRec.url);
+    setVoiceRec(null);
+  }
+  function stopVoiceRec(){ if(mrRef.current){ try{ mrRef.current.stop(); }catch(e){} mrRef.current=null; } }
+  async function sendMediaMsg(kind, blob, duration){
+    if(!selId || !blob) return;
+    var c=contacts.find(function(x){ return x.id===selId; }); if(!c || c.blocked) return;
+    var mid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    try{ await blobPut(mid, blob); }
+    catch(e){ setMediaErr("The recording couldn't be stored on this device, so nothing was sent."); return; }
+    var canMatrix=!!(c.linkedMatrixId && mxState.active);
+    var msg={id:mid, who:"me", kind:kind, blobRef:mid, mime:blob.type||"", size:blob.size, duration:duration||0, text:kind==="voice"?("Voice note ("+fmtTime(duration||0)+")"):"Photo", ts:Date.now(), status:canMatrix?"queued":"local", reactions:{}};
+    updateThread(selId, function(tt){ tt.messages=tt.messages.concat([msg]); return tt; });
+    setTimeout(function(){ if(logRef.current) logRef.current.scrollTop=logRef.current.scrollHeight; },30);
+    if(!canMatrix){ markInteracted(); if(props.onFirstInteraction) props.onFirstInteraction(); return; }
+    try{
+      var evId=await MatrixSync.sendMedia(c, blob, kind, kind==="voice"?"voice-note":"photo", mid);
+      updateThread(selId, function(tt){ tt.messages=tt.messages.map(function(m){ return m.id===mid?Object.assign({},m,{status:"sent", eventId:evId||""}):m; }); return tt; });
+      markInteracted(); if(props.onFirstInteraction) props.onFirstInteraction();
+    }catch(e){
+      updateThread(selId, function(tt){ tt.messages=tt.messages.map(function(m){ return m.id===mid?Object.assign({},m,{status:"local"}):m; }); return tt; });
+    }
+  }
+  function sendVoiceNote(){
+    if(!voiceRec || !voiceRec.blob) return;
+    var blob=voiceRec.blob, dur=voiceRec.duration;
+    if(voiceRec.url) URL.revokeObjectURL(voiceRec.url);
+    setVoiceRec(null);
+    sendMediaMsg("voice", blob, dur);
+  }
+  function pickPhoto(e){
+    var file=e.target.files && e.target.files[0]; e.target.value="";
+    if(!file) return;
+    setMediaErr("");
+    if(file.size>10*1024*1024){ setMediaErr("That photo is over the 10 MB limit — pick a smaller one."); return; }
+    if(photoPrev && photoPrev.url) URL.revokeObjectURL(photoPrev.url);
+    setPhotoPrev({blob:file, url:URL.createObjectURL(file), name:file.name||"Photo"});
+  }
+  function sendPhoto(){
+    if(!photoPrev) return;
+    var blob=photoPrev.blob;
+    URL.revokeObjectURL(photoPrev.url);
+    setPhotoPrev(null);
+    sendMediaMsg("photo", blob, 0);
+  }
   useEffect(function(){ return MatrixSync.subscribe(function(st){ setMxState(st); }); },[]);
   useEffect(function(){ if(props.focusId){ setSelId(props.focusId); if(props.onThreadOpen) props.onThreadOpen(true); } },[props.focusId]);
   useEffect(function(){ if(props.threadsTick){ setThreads(loadThreads()); } },[props.threadsTick]);
@@ -1604,6 +2216,8 @@ function MessagesSection(props){
       }
       var c=contacts.find(function(x){ return x.linkedMatrixId===m.sender; });
       if(!c) return;
+      if(loadMsgPrivacy().receipts && m.eventId) MatrixSync.sendReceiptFor({roomId:m.roomId, eventId:m.eventId});
+      if(!c.muted && "Notification" in window && Notification.permission==="granted"){ try{ new Notification("Clarity — "+c.name, {body:"New message"}); }catch(e){} }
       setThreads(function(prev){
         var all=Object.assign({}, prev); var t=threadFor(all, c.id);
         if(t.messages.some(function(mm){ return mm.eventId && mm.eventId===m.eventId; })) return prev;
@@ -1631,7 +2245,13 @@ function MessagesSection(props){
   function onScroll(){
     if(!selId||!logRef.current) return;
     var st=logRef.current.scrollTop;
+    var el=logRef.current;
+    setScrolledUp(el.scrollHeight-st-el.clientHeight>140);
     updateThread(selId, function(t){ t.scrollTop=st; return t; });
+  }
+  function jumpToLatest(){
+    if(logRef.current){ logRef.current.scrollTop=logRef.current.scrollHeight; }
+    setScrolledUp(false);
   }
   function saveLocalOnly(text, reply){
     var msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), who:"me", text:text, ts:Date.now(), status:"local", replyTo:reply?{id:reply.id,text:reply.text}:null, reactions:{}};
@@ -1653,6 +2273,7 @@ function MessagesSection(props){
     try{
       var eventId=await MatrixSync.sendDm(c, text, mid);
       updateThread(cid, function(tt){ tt.messages=tt.messages.map(function(m){ return m.id===mid?Object.assign({},m,{status:"sent", eventId:eventId||""}):m; }); return tt; });
+      markInteracted(); if(props.onFirstInteraction) props.onFirstInteraction();
     }catch(e){
       /* Fail closed: nothing was accepted by the server, so the entry stays local and is labeled honestly. */
       updateThread(cid, function(tt){ tt.messages=tt.messages.map(function(m){ return m.id===mid?Object.assign({},m,{status:"local"}):m; }); return tt; });
@@ -1708,7 +2329,7 @@ function MessagesSection(props){
       if((c.name||"").toLowerCase().indexOf(needle)>-1) return true;
       if(nd.length>=3 && digits(c.phone).indexOf(nd)>-1) return true;
       return false;
-    });
+    }).sort(function(a,b){ if(!!b.favorite!==!!a.favorite) return a.favorite?-1:1; return a.name.localeCompare(b.name); });
   }
   var compList=composing?composeResults():[];
   var compValid=validatePhone(query.trim(), defaultRegion());
@@ -1761,9 +2382,30 @@ function MessagesSection(props){
       <div class="threadlog" ref=${logRef} onScroll=${onScroll} tabIndex="0" aria-label="Message history">
         ${selThread.messages.length>visible?html`<button class="btn secondary" type="button" onClick=${function(){ setVisible(visible+50); }}>Load earlier messages</button>`:null}
         ${selThread.messages.length===0?html`<div class="chatmsg sys">No messages yet. ${linked?"":"Anything you save here stays on this device and is labeled “Saved here • not sent”."}</div>`:null}
-        ${shownMsgs.map(function(m){ var replySrc=m.replyTo?selThread.messages.find(function(x){return x.id===m.replyTo.id;}):null; return html`<div key=${m.id} class=${"tmsg "+m.who}>${m.replyTo?html`<div class="quote">↩ ${replySrc?replySrc.text:m.replyTo.text}</div>`:null}<div>${m.text}</div><div class="meta2">${fmtClock(m.ts)}${m.who==="me"?(" · "+statusLabel(m)):""}${m.status==="local"&&linked&&mxState.active?html` <button type="button" style="min-height:32px" onClick=${function(){ retryMsg(m.id); }}>Send now</button>`:null}</div><div class="reactrow">${REACTIONS.map(function(em){ var on=m.reactions&&m.reactions[em]; return html`<button key=${em} class="reactbtn" type="button" aria-pressed=${on?"true":"false"} style=${on?"border-color:var(--accent);font-weight:800":""} onClick=${function(){ toggleReaction(m.id, em); }}>${em}${on?" 1":""}</button>`; })}<button class="reactbtn" type="button" onClick=${function(){ setReplyTo(m); }}>Reply</button></div></div>`; })}
+        ${shownMsgs.map(function(m){ var replySrc=m.replyTo?selThread.messages.find(function(x){return x.id===m.replyTo.id;}):null; return html`<div key=${m.id} class=${"tmsg "+m.who}>${m.replyTo?html`<div class="quote">↩ ${replySrc?replySrc.text:m.replyTo.text}</div>`:null}${m.kind?html`<${MediaMsg} msg=${m} name=${selContact.name} />`:html`<div>${m.text}</div>`}<div class="meta2">${fmtClock(m.ts)}${m.who==="me"?(" · "+statusLabel(m)):""}${m.status==="local"&&linked&&mxState.active?html` <button type="button" style="min-height:32px" onClick=${function(){ retryMsg(m.id); }}>Send now</button>`:null}</div><div class="reactrow">${REACTIONS.map(function(em){ var on=m.reactions&&m.reactions[em]; return html`<button key=${em} class="reactbtn" type="button" aria-pressed=${on?"true":"false"} style=${on?"border-color:var(--accent);font-weight:800":""} onClick=${function(){ toggleReaction(m.id, em); }}>${em}${on?" 1":""}</button>`; })}<button class="reactbtn" type="button" onClick=${function(){ setReplyTo(m); }}>Reply</button></div></div>`; })}
       </div>
+      ${scrolledUp?html`<div style="display:flex;justify-content:center;padding:6px 0"><button class="btn secondary jumplatest" type="button" onClick=${jumpToLatest}>Jump to latest</button></div>`:null}
       ${replyTo?html`<div style="padding:8px 4px;font-size:13px">Replying to: “${replyTo.text.slice(0,80)}” <button class="chipbtn" type="button" onClick=${function(){ setReplyTo(null); }}>Cancel reply</button></div>`:null}
+      <div class="recbar">
+        ${voiceRec && voiceRec.recording ? html`
+          <span role="status" style="font-weight:700">● Recording… ${fmtTime(voiceSec)}</span>
+          <button class="btn" type="button" onClick=${stopVoiceRec}>Stop &amp; preview</button>
+          <button class="btn secondary" type="button" onClick=${cancelVoiceRec}>Cancel</button>`
+        : voiceRec && voiceRec.blob ? html`
+          <audio controls src=${voiceRec.url} style="max-width:220px"></audio>
+          <button class="btn" type="button" disabled=${selContact.blocked} onClick=${sendVoiceNote}>Send voice note</button>
+          <button class="btn secondary" type="button" onClick=${cancelVoiceRec}>Discard</button>`
+        : photoPrev ? html`
+          <img class="mediamimg" src=${photoPrev.url} alt="Photo ready to send" style="max-width:120px" />
+          <button class="btn" type="button" disabled=${selContact.blocked} onClick=${sendPhoto}>Send photo</button>
+          <button class="btn secondary" type="button" onClick=${function(){ URL.revokeObjectURL(photoPrev.url); setPhotoPrev(null); }}>Discard</button>`
+        : html`
+          <button class="btn secondary" type="button" disabled=${selContact.blocked} onClick=${startVoiceRec}>Record voice note</button>
+          <button class="btn secondary" type="button" disabled=${selContact.blocked} onClick=${function(){ if(photoInputRef.current) photoInputRef.current.click(); }}>Attach photo</button>
+          <span style="font-size:12px;color:var(--muted)">Voice notes and photos up to 10 MB. ${linked && mxState.active ? "Sent encrypted when the session allows; otherwise they stay on this device, labeled not sent." : "Kept on this device and labeled “Saved here • not sent”."}</span>`}
+        <input type="file" ref=${photoInputRef} accept="image/*" class="hidden" onChange=${pickPhoto} />
+      </div>
+      ${mediaErr?html`<div class="fielderr" role="alert" style="padding:0 4px 8px">${mediaErr}</div>`:null}
       ${!linked ? html`
       <div style="padding:10px 4px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--line);background:var(--surface)">
         <p style="font-size:13px;margin:0 0 8px">${selContact.name} isn't linked to a Clarity account yet, so there's no encrypted conversation to send to. Invite them first — or save a note here on this device instead.</p>
@@ -1772,11 +2414,11 @@ function MessagesSection(props){
         </div>
         <form class="chatform" style="border-top:none;padding:10px 0 0" onSubmit=${function(ev){ ev.preventDefault(); var v=(selThread.draft||"").trim(); if(v) saveLocalOnly(v, replyTo); }}>
           <input type="text" placeholder="Save a note on this device…" disabled=${selContact.blocked} value=${selThread.draft} aria-label="Note draft" onInput=${function(e){ var v=e.target.value; updateThread(selId,function(t){ t.draft=v; return t; }); }} />
-          <button class="btn secondary" type="submit" disabled=${selContact.blocked}>Save here</button>
+          <button class="btn secondary" type="submit" disabled=${selContact.blocked}>Save note</button>
         </form>
       </div>` : html`
       <form class="composerbar" onSubmit=${function(ev){ ev.preventDefault(); sendMessage(); }}>
-        <input type="text" placeholder=${selContact.blocked?"Blocked — unblock in Contacts to message":("Message "+selContact.name+"…")} disabled=${selContact.blocked} value=${selThread.draft} aria-label="Message draft" onInput=${function(e){ var v=e.target.value; updateThread(selId,function(t){ t.draft=v; return t; }); }} onKeyDown=${function(e){ if(e.key==="Escape"){ e.target.blur(); } }} />
+        <input type="text" placeholder=${selContact.blocked?"Blocked — unblock in Contacts to message":("Message "+selContact.name+"…")} disabled=${selContact.blocked} value=${selThread.draft} aria-label="Message draft" onInput=${function(e){ var v=e.target.value; updateThread(selId,function(t){ t.draft=v; return t; }); if(loadMsgPrivacy().typing && mxState.active && !typingTimerRef.current){ MatrixSync.sendTypingFor(selContact, true); typingTimerRef.current=setTimeout(function(){ typingTimerRef.current=null; },4000); } }} onKeyDown=${function(e){ if(e.key==="Escape"){ e.target.blur(); } }} />
         <button class="btn" type="submit" disabled=${selContact.blocked}>Send</button>
       </form>`}
     </section>`;
@@ -1789,7 +2431,7 @@ function MessagesSection(props){
       <div class="pagetitle"><button class="iconbtn ghost" type="button" aria-label="Back" onClick=${function(){ setComposing(false); }}>‹</button><h2>New message</h2></div>
       <label for="composeSearch">Search name or phone number</label>
       <input type="search" id="composeSearch" placeholder="Search name or paste a number" value=${query} onInput=${function(e){ setQuery(e.target.value); }} />
-      ${compAddOffer ? html`<div class="btnrow"><button class="btn" type="button" onClick=${addFromCompose}>Add ${compValid.ok?compValid.display:query.trim()}</button></div>` : null}
+      ${compAddOffer ? html`<div class="btnrow"><button class="btn" type="button" onClick=${function(){ if(props.onRequestAdd) props.onRequestAdd("phone", query.trim()); }}>Add ${compValid.ok?compValid.display:query.trim()}</button></div>` : null}
       <div style="overflow-y:auto;flex:1">
         ${compList.length===0 && !compAddOffer ? html`<div class="empty">No contacts match. Paste a full phone number to add it.</div>` : compList.map(contactRow)}
       </div>
@@ -1805,6 +2447,7 @@ function MessagesSection(props){
       ${contacts.length?html`<button class="iconbtn" type="button" aria-label="New message" onClick=${function(){ setComposing(true); setQuery(""); }}>✎</button>`:null}
     </div>
     ${infoOpen?html`<div class="note"><p>Threads with linked contacts send through an end-to-end encrypted Matrix conversation when you're signed in to sync. Anything else is saved on this device only and labeled “Saved here • not sent”. Guest in-call chat is separate and clears at hang-up. Full details live in Settings → Help &amp; privacy.</p></div>`:null}
+    ${!matrixConfigured() ? html`<div class="note" role="status" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><p style="flex:1 1 240px">Messaging is unavailable right now. You can still share a guest call link.</p><button class="btn" type="button" onClick=${function(){ if(props.onGuestCall) props.onGuestCall(); }}>Share a guest call link</button></div>` : null}
     ${contacts.length===0 ? html`
     <div class="emptyhero">
       <h3>Start a conversation</h3>
@@ -1885,20 +2528,7 @@ function loadPrejoin(){
   return d;
 }
 function CamLogo(){
-  return html`<svg class="logo" viewBox="0 0 512 512" fill="none" aria-hidden="true"><defs><linearGradient id="ap2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#46F5C9"/><stop offset=".45" stop-color="#14C8B0"/><stop offset="1" stop-color="#0B7FA6"/>
-    </linearGradient></defs>
-    <rect width="512" height="512" rx="100" fill="#171717"/>
-    <g fill="url(#ap2)" stroke="#171717" stroke-width="6" stroke-linejoin="round">
-    <path d="M342.8,186.8 L145.4,91.8 A198.0,198.0 0 0 1 315.5,67.1 Z"/>
-    <path d="M364.2,280.7 L315.5,67.1 A198.0,198.0 0 0 1 440.7,184.7 Z"/>
-    <path d="M304.2,356.0 L440.7,184.7 A198.0,198.0 0 0 1 426.9,356.0 Z"/>
-    <path d="M207.8,356.0 L426.9,356.0 A198.0,198.0 0 0 1 284.4,452.0 Z"/>
-    <path d="M147.8,280.7 L284.4,452.0 A198.0,198.0 0 0 1 120.5,400.4 Z"/>
-    <path d="M169.2,186.8 L120.5,400.4 A198.0,198.0 0 0 1 58.6,240.1 Z"/>
-    <path d="M256.0,145.0 L58.6,240.1 A198.0,198.0 0 0 1 145.4,91.8 Z"/>
-    </g>
-    <path d="M275,256 L512,118 L512,394 Z" fill="#171717"/></svg>`;
+  return html`<svg class="logo" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3" y="12" width="28" height="24" rx="7" fill="#0f766e"/><path d="M31 21.5 45 14v20L31 26.5v-5Z" fill="#115e59"/><circle cx="17" cy="24" r="5.5" fill="#f7f9f9"/><circle cx="17" cy="24" r="2.4" fill="#0f766e"/></svg>`;
 }
 function Ico(props){
   var p={
@@ -2095,6 +2725,8 @@ function CallPanel(props){
       if(room.role==="host" && res.guestRequest && !guestReqRef.current){
         guestReqRef.current=res.guestRequest;
         setGuestReq(res.guestRequest);
+        recordCallHistory({contactId:"", name:(res.guestRequest.name||"Guest"), direction:"incoming", mode:"video", answered:false});
+        var hi=loadCallHistory(); inHistRef.current=hi.length?hi[0].id:null; refreshHist();
       }
       if(room.role==="guest" && res.state==="denied"){
         endCall(true);
@@ -2193,7 +2825,7 @@ function CallPanel(props){
     conn.onicecandidate=function(ev){ if(ev.candidate) sendMsg("ice", {candidate:ev.candidate.toJSON()}); };
     conn.ontrack=function(ev){ if(ev.streams && ev.streams[0] && remoteVideoRef.current){ remoteVideoRef.current.srcObject=ev.streams[0]; setRemoteLive(true); } };
     conn.onconnectionstatechange=function(){
-      if(conn.connectionState==="connected"){ callStatus("Connected — direct browser-to-browser. Media is protected with DTLS-SRTP; compare the safety code in More to verify.","ok"); setPhase("connected"); phaseRef.current="connected"; startStats(conn); startDimsReports(); computeSafety(); }
+      if(conn.connectionState==="connected"){ callStatus("Connected — direct browser-to-browser. Media is protected with DTLS-SRTP; compare the safety code in More to verify.","ok"); setPhase("connected"); phaseRef.current="connected"; wasConnectedRef.current=true; if(outHistRef.current){ updateCallHistory(outHistRef.current,{answered:true}); refreshHist(); } if(inHistRef.current){ updateCallHistory(inHistRef.current,{answered:true}); refreshHist(); } startStats(conn); startDimsReports(); computeSafety(); }
       if(conn.connectionState==="failed"){ attemptIceRestart(conn); }
       if(conn.connectionState==="disconnected"){ callStatus("Connection dropped — will try to reconnect (up to 3 attempts), keeping your mute and camera choices…","err"); attemptIceRestart(conn); }
       if(conn.connectionState==="connected"){ iceRestartRef.current.attempts=0; setReconnectFailed(false); }
@@ -2375,6 +3007,9 @@ function CallPanel(props){
       ctrRef.current=0; lastSeqRef.current=0; guestReqRef.current=null; setGuestReq(null);
       setLinkInfo({url:link, expiresAt:res.expiresAt||null});
       setPhase("hostWaiting"); phaseRef.current="hostWaiting";
+      var cc0=callContactRef.current;
+      recordCallHistory({contactId:cc0?cc0.id:"", name:cc0?cc0.name:"Guest call", direction:"outgoing", mode:(stateRef.current.prejoin.mode==="audio"?"voice":"video"), answered:false});
+      var h0=loadCallHistory(); outHistRef.current=h0.length?h0[0].id:null; wasConnectedRef.current=false; refreshHist();
       startPolling();
       callStatus("Your link is ready. Send it to exactly one person — it works once and expires in 10 minutes. Nothing is sent to a guest until you approve them.","ok");
     }catch(e){ callStatus("Could not set up the encrypted link ("+e.message+").","err"); }
@@ -2408,6 +3043,7 @@ function CallPanel(props){
     var room=roomRef.current; if(!room) return;
     try{ await sigPost({action:"deny", room:room.roomId, token:room.token}); }catch(e){}
     setGuestReq(null); guestReqRef.current=null;
+    if(inHistRef.current){ updateCallHistory(inHistRef.current,{direction:"missed"}); inHistRef.current=null; refreshHist(); }
     callStatus("Request denied. Your link is still open for the person you actually sent it to.","ok");
   }
   async function askToJoin(){
@@ -2462,6 +3098,8 @@ function CallPanel(props){
 
   /* ---------- teardown: stop EVERYTHING ---------- */
   function endCall(silent){
+    if(wasConnectedRef.current){ wasConnectedRef.current=false; markInteracted(); if(props.onFirstInteraction) props.onFirstInteraction(); }
+    outHistRef.current=null; inHistRef.current=null;
     stopPolling();
     if(statsTimerRef.current){ clearInterval(statsTimerRef.current); statsTimerRef.current=null; }
     if(dimsTimerRef.current){ clearInterval(dimsTimerRef.current); dimsTimerRef.current=null; }
@@ -2743,6 +3381,21 @@ function CallPanel(props){
       if(localStreamRef.current) localStreamRef.current.getTracks().forEach(function(t){ t.stop(); });
     };
   },[]);
+  /* --- Round 4: call history, guest-call action, first interaction --- */
+  var histS=useState(function(){ return loadCallHistory(); }); var callHist=histS[0], setCallHist=histS[1];
+  function refreshHist(){ setCallHist(loadCallHistory()); }
+  var outHistRef=useRef(null); var inHistRef=useRef(null); var wasConnectedRef=useRef(false);
+  var lastGuestTickRef=useRef(0);
+  useEffect(function(){
+    if(props.guestTick && props.guestTick!==lastGuestTickRef.current){
+      lastGuestTickRef.current=props.guestTick;
+      if(phaseRef.current==="idle") newCall();
+    }
+  },[props.guestTick]);
+  function startVoiceCall(){
+    pjChange("mode","audio"); pjChange("camOn", false); pjChange("micOn", true);
+    setTimeout(function(){ newCall(); },30);
+  }
   var lastCallReqRef=useRef(0);
   useEffect(function(){
     var req=props.callRequest;
@@ -2783,7 +3436,8 @@ function CallPanel(props){
   var farStr = farDims ? (farDims.w+"×"+farDims.h) : "Unavailable";
   var is4kConfirmed = farDims && ((farDims.w===3840&&farDims.h===2160)||(farDims.w===2160&&farDims.h===3840));
   var receiving4k = q.inb && ((q.inb.w===3840&&q.inb.h===2160)||(q.inb.w===2160&&q.inb.h===3840));
-  var stageMsg = phase==="hostWaiting" ? "Waiting for your guest to ask to join…" : phase==="guestWaiting" ? "Waiting for the host to let you in…" : phase==="connecting" ? "Connecting…" : (localOn ? "Preview only — nothing is being sent." : "Camera is off. Turn it on when you're ready.");
+  var waitName=(callContactRef.current && callContactRef.current.name) || (guestReq && guestReq.name) || "your guest";
+  var stageMsg = phase==="hostWaiting" ? ("Waiting for "+waitName+"…") : phase==="guestWaiting" ? "Waiting for the host to let you in…" : phase==="connecting" ? "Connecting…" : (localOn ? "Preview only — nothing is being sent." : "Camera is off. Turn it on when you're ready.");
   var mainWrapStyle="position:absolute;inset:0";
   var hideStyle="display:none";
   /* Call security state — driven ONLY by actual call state, never assumed. */
@@ -2813,6 +3467,12 @@ function CallPanel(props){
           <h2>Calls</h2>
           <p>Start a private call and send the link to <strong>one</strong> person. They ask to join, you approve them, and the room locks to the two of you.</p>
           <button class="btn big" type="button" disabled=${phase!=="idle"} onClick=${newCall}>New video call</button>
+          <div class="quickrow">
+            <button class="btn secondary" type="button" disabled=${phase!=="idle"} onClick=${startVoiceCall}>Voice call</button>
+            <a class="btn secondary" href="#groupcall">Group call</a>
+            <button class="btn secondary" type="button" onClick=${function(){ var el=document.getElementById("pasteLink"); if(el){ el.scrollIntoView({behavior:"smooth", block:"center"}); el.focus(); } }}>Join with link</button>
+          </div>
+          <p style="font-size:13px">Voice call asks for your microphone only — never the camera — until you turn video on during the call.</p>
           ${linkInfo ? html`
           <div class="roombox">
             <div class="name">Your one-time private link ${countdown!=null ? html`· <span class="countdown">expires in ${fmtTime(countdown)}</span>` : ""}</div>
@@ -2845,6 +3505,36 @@ function CallPanel(props){
           <p>Private calls are for two. For a group, start a separate group room — it runs on Jitsi and is never mixed into a private call.</p>
           <a class="btn secondary" href="#groupcall" style="width:100%">Start a group call</a>
           <div class="note"><p><strong>Got the link inside Snapchat?</strong> Snapchat's built-in browser often blocks cameras. Tap the <strong>•••</strong> or share menu and choose <strong>Open in Browser</strong> — or copy the link and paste it into Chrome (Android) or Safari (iPhone) — then allow camera and microphone.</p></div>
+          ${(props.contacts||[]).some(function(c){ return c.favorite; }) ? html`
+          <h3>Favorite people</h3>
+          <div>
+            ${(props.contacts||[]).filter(function(c){ return c.favorite; }).map(function(c){
+              return html`<div class="callhistrow" key=${c.id}>
+                <span class="avatar">${initials(c.name)}</span>
+                <span class="tr-main"><span class="tr-name" style="font-weight:700">${c.name}</span></span>
+                <button class="chipbtn" type="button" disabled=${c.blocked||phase!=="idle"} onClick=${function(){ if(props.onCallPerson) props.onCallPerson(c,"voice"); }}>Voice</button>
+                <button class="chipbtn" type="button" disabled=${c.blocked||phase!=="idle"} onClick=${function(){ if(props.onCallPerson) props.onCallPerson(c,"video"); }}>Video</button>
+              </div>`;
+            })}
+          </div>` : null}
+          ${callHist.length ? html`
+          <h3>Recent calls</h3>
+          <div>
+            ${callHist.slice(0,20).map(function(rh){
+              var dirIcon=rh.direction==="incoming"?"↙":rh.direction==="missed"?"↙":"↗";
+              var dirLabel=rh.direction==="incoming"?"Incoming":rh.direction==="missed"?"Missed":"Outgoing";
+              var rc=rh.contactId?(props.contacts||[]).find(function(c){ return c.id===rh.contactId; }):null;
+              return html`<div class="callhistrow" key=${rh.id}>
+                <span class=${"diricon"+(rh.direction==="missed"?" missed":"")} aria-hidden="true">${dirIcon}</span>
+                <span class="tr-main">
+                  <span style="font-weight:700">${rh.name||"Guest call"}</span>
+                  <span style="display:block;font-size:13px;color:var(--muted)">${dirLabel}${rh.answered?"":" · not answered"} · ${rh.mode==="voice"?"Voice":"Video"} · ${fmtClock(rh.ts)}</span>
+                </span>
+                ${rc?html`<button class="chipbtn" type="button" disabled=${rc.blocked||phase!=="idle"} onClick=${function(){ if(props.onCallPerson) props.onCallPerson(rc, rh.mode==="voice"?"voice":"video"); }}>Call back</button>`:null}
+              </div>`;
+            })}
+          </div>
+          <p style="font-size:13px">Call back always creates a fresh link — an old, expired link is never reused. Recent calls are stored only on this device.</p>` : null}
         </section>
       </div>
 
@@ -2884,10 +3574,14 @@ function CallPanel(props){
                        : html`<button class="btn" type="button" onClick=${startPreview}>Turn on camera</button>`}
               <button class="btn secondary" type="button" onClick=${loopback}>Test video</button>
             </div>
-            <label for="presetSel" style="margin-top:14px">Picture quality target</label>
-            <select id="presetSel" value=${prejoin.preset} onChange=${function(e){ pjChange("preset", e.target.value); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>
-              ${Object.keys(PRESETS).map(function(k){ return html`<option key=${k} value=${k}>${PRESETS[k].label}</option>`; })}
-            </select>
+            <details style="margin-top:14px">
+              <summary>Advanced — picture quality, diagnostics &amp; device testing</summary>
+              <p style="font-size:13px">Quality stays on <strong>Auto</strong> unless you change it here. Resolution, frame rate and codec details, call diagnostics (in More during a call) and device testing live under Advanced.</p>
+              <label for="presetSel">Picture quality target</label>
+              <select id="presetSel" value=${prejoin.preset} onChange=${function(e){ pjChange("preset", e.target.value); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>
+                ${Object.keys(PRESETS).map(function(k){ return html`<option key=${k} value=${k}>${PRESETS[k].label}</option>`; })}
+              </select>
+            </details>
             <label style="margin-top:14px">How you'll join</label>
             <div class="seg" role="group" aria-label="Join mode">
               <button type="button" aria-pressed=${prejoin.mode==="av"?"true":"false"} onClick=${function(){ pjChange("mode","av"); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>Video &amp; audio</button>
@@ -2975,7 +3669,7 @@ function CallPanel(props){
           </div>` : null}
 
           <details>
-            <summary>Devices &amp; sound</summary>
+            <summary>Advanced — devices &amp; sound</summary>
             <div class="formgrid">
               <div><label for="presetSel2">Picture quality target</label>
                 <select id="presetSel2" value=${prejoin.preset} onChange=${function(e){ pjChange("preset", e.target.value); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>
@@ -3154,6 +3848,128 @@ function SettingsSection(props){
   var mxuS=useState(""); var mxUser=mxuS[0], setMxUser=mxuS[1];
   var mxpS=useState(""); var mxPass=mxpS[0], setMxPass=mxpS[1];
   var mxStS=useState(""); var mxStatus=mxStS[0], setMxStatus=mxStS[1];
+  /* --- Round 4 auth: plain actions, flows, register, SSO, profile, phone provider --- */
+  var avS=useState(""); var authView=avS[0], setAuthView=avS[1];
+  var flS=useState(null); var loginFlowList=flS[0], setLoginFlowList=flS[1];
+  var rgUserS=useState(""); var regUser=rgUserS[0], setRegUser=rgUserS[1];
+  var rgPassS=useState(""); var regPass=rgPassS[0], setRegPass=rgPassS[1];
+  var rgMsgS=useState(""); var regMsg=rgMsgS[0], setRegMsg=rgMsgS[1];
+  var profNameS=useState(""); var profName=profNameS[0], setProfName=profNameS[1];
+  var profMsgS=useState(""); var profMsg=profMsgS[0], setProfMsg=profMsgS[1];
+  var profFileRef=useRef(null);
+  var profAsked=false; try{ profAsked=!!localStorage.getItem("clarity-profile-asked-v1"); }catch(e){}
+  var profDoneS=useState(profAsked); var profDone=profDoneS[0], setProfDone=profDoneS[1];
+  useEffect(function(){
+    if(!matrixConfigured()) return;
+    MatrixSync.loginFlows().then(function(f){ setLoginFlowList(f); }).catch(function(){ setLoginFlowList([]); });
+  },[]);
+  var flowTypes=(loginFlowList||[]).map(function(f){ return f.type; });
+  var ssoFlow=(loginFlowList||[]).find(function(f){ return f.type==="m.login.sso"; });
+  var ssoProviders=(ssoFlow && ssoFlow.identity_providers) || [];
+  var passwordFlow=flowTypes.indexOf("m.login.password")>-1 || loginFlowList===null;
+  async function doRegister(){
+    if(!regUser.trim()||!regPass){ setRegMsg("Enter a username and password."); return; }
+    setRegMsg("Creating your account…");
+    var ok=await MatrixSync.register(regUser.trim(), regPass);
+    setRegPass("");
+    if(ok){ setRegMsg("Account created and signed in."); setAuthView(""); }
+    else { var st=MatrixSync.getState(); setRegMsg(st.error||"Account creation did not complete."); }
+  }
+  async function doSSO(providerId){
+    setMxStatus("Opening your provider's sign-in page…");
+    try{ var u=await MatrixSync.ssoRedirectUrl(providerId); location.assign(u); }
+    catch(e){ setMxStatus("SSO sign-in couldn't start ("+e.message+")."); }
+  }
+  async function saveProfile(){
+    try{
+      var file=profFileRef.current && profFileRef.current.files && profFileRef.current.files[0];
+      await MatrixSync.setProfile(profName.trim()||null, file||null);
+      try{ localStorage.setItem("clarity-profile-asked-v1","1"); }catch(e){}
+      setProfDone(true); setProfMsg("Profile saved.");
+    }catch(e){ setProfMsg("Profile couldn't be saved ("+e.message+"). You can skip and do this later."); }
+  }
+  function skipProfile(){ try{ localStorage.setItem("clarity-profile-asked-v1","1"); }catch(e){} setProfDone(true); }
+  /* phone provider (only when deployment config enables one) */
+  var ppUrl=phoneProviderUrl();
+  var ppPhoneS=useState(""); var ppPhone=ppPhoneS[0], setPpPhone=ppPhoneS[1];
+  var ppCodeS=useState(""); var ppCode=ppCodeS[0], setPpCode=ppCodeS[1];
+  var ppStepS=useState(0); var ppStep=ppStepS[0], setPpStep=ppStepS[1];
+  var ppMsgS=useState(""); var ppMsg=ppMsgS[0], setPpMsg=ppMsgS[1];
+  var ppCoolS=useState(0); var ppCool=ppCoolS[0], setPpCool=ppCoolS[1];
+  var ppAttS=useState(0); var ppAttempts=ppAttS[0], setPpAttempts=ppAttS[1];
+  useEffect(function(){
+    if(ppCool<=0) return;
+    var t=setTimeout(function(){ setPpCool(ppCool-1); },1000);
+    return function(){ clearTimeout(t); };
+  },[ppCool]);
+  async function ppSendCode(){
+    var v=validatePhone(ppPhone, defaultRegion());
+    if(!v.ok){ setPpMsg(v.error); return; }
+    setPpMsg("Sending a code…");
+    try{
+      var r=await fetch(ppUrl, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"start", phone:v.e164})});
+      if(!r.ok) throw new Error("provider answered HTTP "+r.status);
+      setPpStep(1); setPpCool(30); setPpAttempts(0);
+      setPpMsg("Code sent. Enter it below — it can be pasted or autofilled. A code alone never unlocks old encrypted history; device verification and recovery still apply after sign-in.");
+    }catch(e){ setPpMsg("Something went wrong sending the code. Check the number and try again."); }
+  }
+  async function ppVerify(){
+    if(ppAttempts>=5){ setPpMsg("Too many attempts — request a new code and try again."); return; }
+    var v=validatePhone(ppPhone, defaultRegion());
+    if(!v.ok){ setPpMsg(v.error); return; }
+    setPpMsg("Checking the code…");
+    try{
+      var r=await fetch(ppUrl, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verify", phone:v.e164, code:ppCode.trim()})});
+      if(!r.ok) throw new Error("provider answered HTTP "+r.status);
+      var j=await r.json();
+      var assertion=j&&(j.assertion||j.token);
+      if(!assertion) throw new Error("no assertion");
+      var flows=loginFlowList||[];
+      var compatible=flows.some(function(f){ return f.type==="m.login.jwt" || f.type==="m.login.application_service"; });
+      if(!compatible){ setPpMsg("Your number was verified, but this homeserver doesn't offer a compatible sign-in flow for phone verification, so Clarity can't finish signing you in with it. Use Sign in or Create account instead."); return; }
+      setPpMsg("Number verified. Completing sign-in with the homeserver…");
+      var ok=await MatrixSync.tokenLogin(assertion);
+      if(ok){ setPpStep(0); setPpCode(""); setPpMsg("Signed in with your phone number."); }
+      else { var st2=MatrixSync.getState(); setPpMsg(st2.error||"Sign-in could not be completed."); }
+    }catch(e){
+      setPpAttempts(ppAttempts+1);
+      setPpMsg("That code didn't work. Check it and try again — errors are kept general on purpose.");
+    }
+  }
+  /* message privacy prefs */
+  var mpS=useState(function(){ return loadMsgPrivacy(); }); var msgPriv=mpS[0], setMsgPriv=mpS[1];
+  function toggleMsgPriv(k){ var n=Object.assign({}, msgPriv); n[k]=!n[k]; saveMsgPrivacy(n); setMsgPriv(n); }
+  /* notifications */
+  var npS=useState(function(){ return ("Notification" in window)?Notification.permission:"unsupported"; }); var notifPerm=npS[0], setNotifPerm=npS[1];
+  async function enableNotifications(){
+    if(!("Notification" in window)){ return; }
+    try{ var p=await Notification.requestPermission(); setNotifPerm(p); }catch(e){}
+  }
+  /* app lock */
+  var lkS2=useState(function(){ return loadLock(); }); var lockRec=lkS2[0], setLockRec=lkS2[1];
+  var pin1S=useState(""); var pin1=pin1S[0], setPin1=pin1S[1];
+  var pin2S=useState(""); var pin2=pin2S[0], setPin2=pin2S[1];
+  var lkMsgS=useState(""); var lockMsg=lkMsgS[0], setLockMsg=lkMsgS[1];
+  async function enableLock(){
+    if(!/^\d{4,8}$/.test(pin1)){ setLockMsg("Choose a PIN of 4 to 8 digits."); return; }
+    if(pin1!==pin2){ setLockMsg("The two PINs don't match."); return; }
+    var rec=await makeLockRecord(pin1);
+    if(lockRec && lockRec.credId) rec.credId=lockRec.credId;
+    saveLock(rec); setLockRec(rec); setPin1(""); setPin2("");
+    setLockMsg("App lock is on. Clarity will ask for this PIN when it opens on this device. This lock is separate from Matrix encryption recovery — it never leaves this device and is never synced.");
+  }
+  function disableLock(){ saveLock(null); setLockRec(null); setLockMsg("App lock is off."); }
+  async function enableBiometrics(){
+    if(!(navigator.credentials && window.PublicKeyCredential)){ setLockMsg("This device or browser doesn't offer platform biometrics through WebAuthn."); return; }
+    try{
+      var cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:"Clarity"}, user:{id:crypto.getRandomValues(new Uint8Array(16)), name:"clarity-user", displayName:"Clarity user"}, pubKeyCredParams:[{type:"public-key", alg:-7},{type:"public-key", alg:-257}], authenticatorSelection:{authenticatorAttachment:"platform", userVerification:"required"}, timeout:60000}});
+      if(!cred){ setLockMsg("Biometric setup was cancelled."); return; }
+      var rec=Object.assign({}, lockRec||await makeLockRecord(pin1&&/^\d{4,8}$/.test(pin1)?pin1:"0000"));
+      rec.credId=bytesToB64Url(new Uint8Array(cred.rawId));
+      saveLock(rec); setLockRec(rec);
+      setLockMsg("Biometrics enabled on this device. Your PIN still works as the recovery option.");
+    }catch(e){ setLockMsg("Biometric setup didn't complete ("+((e&&e.name)||"error")+"). Your PIN still works."); }
+  }
   var spS=useState(false); var syncPreviewOpen=spS[0], setSyncPreviewOpen=spS[1];
   var sselS=useState(null); var syncSel=sselS[0], setSyncSel=sselS[1];
   function openSyncPreview(){
@@ -3263,33 +4079,110 @@ function SettingsSection(props){
   <div>
   <section class="card" id="settings">
     <h2>Settings</h2>
-    <h3>Sign in to sync (Matrix — optional)</h3>
-    <p>Local threads and guest calls need no account. Sync is optional: sign in to the homeserver configured for this deployment, and selected contacts and linked conversations sync end-to-end encrypted across your verified devices. The homeserver still sees metadata (who, when, room and device IDs); message content is encrypted. Recovery depends on Matrix secure key backup — losing your recovery key and all signed-in devices means encrypted history cannot be recovered.</p>
+    <h3>Your account</h3>
+    <p>Local threads and guest calls need no account. An account is only for encrypted messaging and sync across your verified devices. Message content is end-to-end encrypted; recovery depends on Matrix secure key backup — losing your recovery key and all signed-in devices means encrypted history cannot be recovered. If you arrived here from an invitation, it stays waiting for you above — sign in, then go back and tap Accept.</p>
     ${!mxUi.configured ? html`
-    <div class="note"><p><strong>Sync unavailable.</strong> No homeserver is configured for this deployment, so there is nothing to sign in to. Local contacts, on-device threads and guest calls keep working.</p></div>
-    <div class="btnrow"><button class="btn secondary" type="button" onClick=${doRetrySync}>Retry</button></div>`
+    <div class="note"><p>Messaging is unavailable right now. You can still share a guest call link.</p></div>
+    <div class="btnrow">
+      <button class="btn" type="button" onClick=${function(){ if(props.onGuest) props.onGuest(); }}>Share a guest call link</button>
+      <button class="btn secondary" type="button" onClick=${doRetrySync}>Retry</button>
+    </div>`
     : html`
-    <p style="font-size:14px">Homeserver: <strong>${clarityHomeserver()}</strong></p>
     <div><span class=${"secstate"+(mxUi.status==="Up to date"?" ok":mxUi.status==="Needs attention"?" err":"")} role="status">Sync: ${mxUi.status}</span></div>
     ${mxUi.userId ? html`<p style="font-size:13px">Signed in as ${mxUi.userId}${mxUi.lastSync?(" • Last successful sync: "+new Date(mxUi.lastSync).toLocaleString()):" • No completed sync yet"}</p>` : null}
     ${mxUi.error ? html`<p class="fielderr" role="alert">${mxUi.error}</p>` : null}
     ${!mxUi.userId ? html`
-    <label for="mxUser">Username</label>
-    <input type="text" id="mxUser" autocomplete="username" placeholder="@you:server" value=${mxUser} onInput=${function(e){ setMxUser(e.target.value); }} />
-    <label for="mxPass" style="margin-top:10px">Password</label>
-    <input type="password" id="mxPass" autocomplete="current-password" value=${mxPass} onInput=${function(e){ setMxPass(e.target.value); }} />
     <div class="btnrow">
-      <button class="btn" type="button" onClick=${doSignIn}>Sign in to sync</button>
-      <button class="btn secondary" type="button" onClick=${doRetrySync}>Retry</button>
+      <button class="btn" type="button" onClick=${function(){ setAuthView(authView==="signin"?"":"signin"); }}>Sign in</button>
+      <button class="btn secondary" type="button" onClick=${function(){ setAuthView(authView==="register"?"":"register"); }}>Create account</button>
+      <button class="btn secondary" type="button" onClick=${function(){ if(props.onGuest) props.onGuest(); }}>Continue as guest</button>
     </div>
-    <p style="font-size:13px"><a href=${clarityHomeserver()+"/"} target="_blank" rel="noopener">Create account</a> on the homeserver's own pages · <a href=${clarityHomeserver()+"/"} target="_blank" rel="noopener">Forgot password</a></p>`
+    ${ssoProviders.length ? ssoProviders.map(function(p){ return html`<div class="btnrow" key=${p.id}><button class="btn secondary" type="button" onClick=${function(){ doSSO(p.id); }}>Continue with ${p.name||p.id}</button></div>`; })
+      : (ssoFlow ? html`<div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ doSSO(null); }}>Continue with SSO</button></div>` : null)}
+    ${authView==="signin" && passwordFlow ? html`
+    <div style="margin-top:12px">
+      <label for="mxUser">Username</label>
+      <input type="text" id="mxUser" autocomplete="username" placeholder="@you:server" value=${mxUser} onInput=${function(e){ setMxUser(e.target.value); }} />
+      <label for="mxPass" style="margin-top:10px">Password</label>
+      <input type="password" id="mxPass" autocomplete="current-password" value=${mxPass} onInput=${function(e){ setMxPass(e.target.value); }} />
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${doSignIn}>Sign in</button>
+        <button class="btn secondary" type="button" onClick=${doRetrySync}>Retry</button>
+      </div>
+    </div>` : null}
+    ${authView==="signin" && !passwordFlow && loginFlowList!==null ? html`<p style="font-size:14px">This server doesn't offer password sign-in. Use one of the provider buttons above.</p>` : null}
+    ${authView==="register" ? html`
+    <div style="margin-top:12px">
+      <label for="rgUser">Choose a username</label>
+      <input type="text" id="rgUser" autocomplete="username" placeholder="e.g. alex" value=${regUser} onInput=${function(e){ setRegUser(e.target.value); }} />
+      <label for="rgPass" style="margin-top:10px">Choose a password</label>
+      <input type="password" id="rgPass" autocomplete="new-password" value=${regPass} onInput=${function(e){ setRegPass(e.target.value); }} />
+      <div class="btnrow"><button class="btn" type="button" onClick=${doRegister}>Create account</button></div>
+      ${regMsg ? html`<p role="status">${regMsg}</p>` : null}
+      <p style="font-size:13px">Registration happens on the configured homeserver itself. If that server has closed registration, Clarity will say so — or you can <a href=${clarityHomeserver()+"/"} target="_blank" rel="noopener">create an account on the provider's own sign-up page</a>.</p>
+    </div>` : null}
+    ${ppUrl ? html`
+    <div style="margin-top:16px">
+      <h4 style="margin:0 0 6px">Sign in with your phone number</h4>
+      <label for="ppPhone">Phone number (with country code)</label>
+      <input type="tel" id="ppPhone" inputMode="tel" autocomplete="tel" placeholder="+1 555 010 1234" value=${ppPhone} onInput=${function(e){ setPpPhone(e.target.value); }} />
+      ${ppStep===0 ? html`<div class="btnrow"><button class="btn secondary" type="button" disabled=${ppCool>0} onClick=${ppSendCode}>${ppCool>0?("Resend code in "+ppCool+"s"):"Send code"}</button></div>`
+      : html`
+      <label for="ppCode" style="margin-top:10px">One-time code</label>
+      <input type="text" id="ppCode" inputMode="numeric" autocomplete="one-time-code" placeholder="Enter the code" value=${ppCode} onInput=${function(e){ setPpCode(e.target.value); }} />
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${ppVerify}>Verify &amp; sign in</button>
+        <button class="btn secondary" type="button" disabled=${ppCool>0} onClick=${ppSendCode}>${ppCool>0?("Resend in "+ppCool+"s"):"Resend code"}</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setPpStep(0); setPpCode(""); setPpMsg(""); }}>Change number</button>
+      </div>`}
+      ${ppMsg ? html`<p role="status">${ppMsg}</p>` : null}
+    </div>` : null}`
     : html`
     <div class="btnrow">
       <button class="btn secondary" type="button" onClick=${doRetrySync}>Retry</button>
       <button class="btn secondary" type="button" onClick=${doSignOut}>Sign out</button>
-    </div>`}
+    </div>
+    ${!profDone ? html`
+    <div class="sheet" role="dialog" aria-label="Set up your profile">
+      <strong style="font-size:16px">How should people see you?</strong>
+      <p style="font-size:13px">Add a display name (and a photo if you like) — this is saved to your account on the homeserver. The photo is optional and you can skip both.</p>
+      <label for="profName">Display name</label>
+      <input type="text" id="profName" autocomplete="name" placeholder="e.g. Alex" value=${profName} onInput=${function(e){ setProfName(e.target.value); }} />
+      <label for="profPhoto" style="margin-top:10px">Photo (optional)</label>
+      <input type="file" id="profPhoto" ref=${profFileRef} accept="image/*" />
+      ${profMsg ? html`<p role="status">${profMsg}</p>` : null}
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${saveProfile}>Save profile</button>
+        <button class="btn secondary" type="button" onClick=${skipProfile}>Skip</button>
+      </div>
+    </div>` : null}`}
     ${mxStatus ? html`<p role="status">${mxStatus}</p>` : null}
     `}
+    <h3>Messages privacy</h3>
+    <div class="tglrow">
+      <button class="tgl" type="button" aria-pressed=${msgPriv.typing?"true":"false"} onClick=${function(){ toggleMsgPriv("typing"); }}><span class="dot"></span>Typing indicators ${msgPriv.typing?"— on":"— off"}</button>
+      <button class="tgl" type="button" aria-pressed=${msgPriv.receipts?"true":"false"} onClick=${function(){ toggleMsgPriv("receipts"); }}><span class="dot"></span>Read receipts ${msgPriv.receipts?"— on":"— off"}</button>
+    </div>
+    <p style="font-size:13px">Both are off by default and apply only to encrypted Matrix conversations while you're signed in.</p>
+    <h3>Notifications</h3>
+    ${notifPerm==="unsupported" ? html`<p style="font-size:14px">This browser doesn't support notifications.</p>`
+    : notifPerm==="granted" ? html`<p style="font-size:14px">Notifications are on. Without a push server, alerts only arrive while Clarity is open, or installed as a PWA where the platform allows.</p>`
+    : html`<p style="font-size:14px">Get alerted about new messages while Clarity is open. Without a push server, alerts can't arrive while the app is fully closed.</p><div class="btnrow"><button class="btn secondary" type="button" onClick=${enableNotifications}>Enable notifications</button></div>`}
+    <h3>Lock Clarity on this device</h3>
+    <p style="font-size:14px">An optional PIN lock for this device only. It is stored hashed on this device, never synced, and is <strong>separate from Matrix encryption recovery</strong> — the PIN cannot recover encrypted history, and your recovery key cannot unlock this lock.</p>
+    ${lockRec ? html`
+    <p style="font-size:14px"><strong>App lock is on.</strong>${lockRec.credId?" Biometrics are enabled as an alternative.":""}</p>
+    <div class="btnrow">
+      ${!(navigator.credentials && window.PublicKeyCredential) ? null : html`<button class="btn secondary" type="button" onClick=${enableBiometrics}>Use biometrics on this device</button>`}
+      <button class="btn secondary" type="button" onClick=${disableLock}>Turn off app lock</button>
+    </div>`
+    : html`
+    <label for="lockPin1">New PIN (4–8 digits)</label>
+    <input type="password" id="lockPin1" inputMode="numeric" autocomplete="new-password" value=${pin1} onInput=${function(e){ setPin1(e.target.value); }} />
+    <label for="lockPin2" style="margin-top:10px">Repeat PIN</label>
+    <input type="password" id="lockPin2" inputMode="numeric" autocomplete="new-password" value=${pin2} onInput=${function(e){ setPin2(e.target.value); }} />
+    <div class="btnrow"><button class="btn secondary" type="button" onClick=${enableLock}>Turn on app lock</button></div>`}
+    ${lockMsg ? html`<p role="status">${lockMsg}</p>` : null}
     <h3>Privacy → Contact sync</h3>
     <p><strong>Import from phone</strong> copies only the records you select, once. <strong>Sync across devices</strong> is different and optional (off by default): it keeps the contacts you choose updated on your other verified devices, as encrypted events in a private self-only room — names and numbers never appear in room state, topics, push payloads or logs, and notes, room credentials, invite links and device-local IDs are never synced.</p>
     <div class="tglrow"><button class="tgl" type="button" aria-pressed=${syncSt.enabled?"true":"false"} onClick=${function(){ if(syncSt.enabled){ saveSyncState({enabled:false}); setSyncSt({enabled:false}); setSyncMsg("Contact sync is off. Contacts stay local-only on this device."); } else { openSyncPreview(); } }}><span class="dot"></span>Contact sync ${syncSt.enabled?"— on":"— off"}</button>
@@ -3414,6 +4307,11 @@ function SettingsSection(props){
     </details>
   </section>
 
+  <section class="card" id="about">
+    <h2>About</h2>
+    <p>Clarity Video Chat · Preact Edition. Contacts and on-device threads live only in this browser. Private calls are browser-to-browser WebRTC; group rooms run on Jitsi Meet (meet.jit.si) and open externally. Sync, when a homeserver is configured for this deployment, uses the pinned bundled Matrix SDK loaded from this same origin — never a module URL typed into the app.</p>
+  </section>
+
   <section class="card" id="opensource">
     <h2>How Clarity is built — C++, Python, Node.js &amp; Hugging Face</h2>
     <p>Clarity is deliberately multi-language: each part uses the language that is actually best at that job, instead of forcing everything through one stack.</p>
@@ -3468,7 +4366,98 @@ function App(){
   function goMessage(c){ setFocusId(c.id); setTab("messages"); setSettingsOpen(false); setThreadsTick(function(n){return n+1;}); }
   function goCall(c, mode){ setCallRequest({contact:c, mode:mode||"video", ts:Date.now()}); setTab("calls"); setSettingsOpen(false); setThreadOpen(false); }
   function syncContacts(next){ saveContactsV2(next); setSharedContacts(next); }
-  function requestAdd(mode){ setTab("contacts"); setSettingsOpen(false); setThreadOpen(false); setAddRequest({mode:mode, ts:Date.now()}); }
+  /* --- Round 4: one nav snapshot/restore mechanism for every add/picker modal --- */
+  var navSnapRef=useRef(null); var modalPushedRef=useRef(false);
+  var gtS=useState(0); var guestTick=gtS[0], setGuestTick=gtS[1];
+  function snapshotNav(originTab){
+    var sc=document.querySelector(".mainscroll");
+    var ae=document.activeElement;
+    navSnapRef.current={tab:originTab||tab, scroll:sc?sc.scrollTop:0, focusId:(ae&&ae.id)||""};
+  }
+  function restoreNavSnap(){
+    var snap=navSnapRef.current; navSnapRef.current=null;
+    if(!snap) return;
+    setTab(snap.tab); setSettingsOpen(false); setThreadOpen(false);
+    setTimeout(function(){
+      var sc=document.querySelector(".mainscroll"); if(sc) sc.scrollTop=snap.scroll;
+      if(snap.focusId){ var el=document.getElementById(snap.focusId); if(el) el.focus(); }
+    },90);
+  }
+  function handleModalOpen(){
+    if(modalPushedRef.current) return;
+    modalPushedRef.current=true;
+    try{ history.pushState({clarityModal:1},""); }catch(e){}
+  }
+  function handleModalClose(mode){
+    if(mode==="restore"){
+      if(modalPushedRef.current){ modalPushedRef.current=false; try{ history.back(); }catch(e){} }
+      restoreNavSnap();
+    } else if(mode==="consume"){
+      if(modalPushedRef.current){ modalPushedRef.current=false; try{ history.back(); }catch(e){} }
+      navSnapRef.current=null;
+    } else if(mode==="back"){
+      modalPushedRef.current=false;
+      restoreNavSnap();
+    }
+  }
+  function requestAdd(mode, prefill){
+    snapshotNav(tab);
+    setTab("contacts"); setSettingsOpen(false); setThreadOpen(false);
+    setAddRequest({mode:mode, prefill:prefill||"", ts:Date.now()});
+  }
+  function guestCallAction(){ setTab("calls"); setSettingsOpen(false); setThreadOpen(false); setGuestTick(function(n){ return n+1; }); }
+  /* --- Round 4: notification prompt after first successful interaction --- */
+  var ntfS=useState(false); var showNotifPrompt=ntfS[0], setShowNotifPrompt=ntfS[1];
+  function firstInteraction(){
+    try{
+      if(localStorage.getItem(NOTIF_ASKED_KEY)) return;
+      if(("Notification" in window) && Notification.permission==="default") setShowNotifPrompt(true);
+    }catch(e){}
+  }
+  async function acceptNotifications(){
+    try{ localStorage.setItem(NOTIF_ASKED_KEY,"1"); }catch(e){}
+    setShowNotifPrompt(false);
+    if("Notification" in window){ try{ await Notification.requestPermission(); }catch(e){} }
+  }
+  function dismissNotifications(){ try{ localStorage.setItem(NOTIF_ASKED_KEY,"1"); }catch(e){} setShowNotifPrompt(false); }
+  /* --- Round 4: SSO loginToken return + app lock gate --- */
+  useEffect(function(){
+    try{
+      var params=new URLSearchParams(location.search||"");
+      var lt=params.get("loginToken");
+      if(lt){
+        params.delete("loginToken");
+        var qs=params.toString();
+        history.replaceState(null,"",location.pathname+(qs?("?"+qs):"")+location.hash);
+        if(matrixConfigured()) MatrixSync.tokenLogin(lt);
+      }
+    }catch(e){}
+  },[]);
+  var lockRecInit=useRef(null); if(!lockRecInit.current) lockRecInit.current=loadLock();
+  var gateS=useState(!!lockRecInit.current); var locked=gateS[0], setLocked=gateS[1];
+  var pinTryS=useState(""); var pinTry=pinTryS[0], setPinTry=pinTryS[1];
+  var gateMsgS=useState(""); var gateMsg=gateMsgS[0], setGateMsg=gateMsgS[1];
+  var failRef=useRef({count:0, until:0});
+  async function tryUnlock(){
+    if(Date.now()<failRef.current.until){ setGateMsg("Too many tries — wait a moment and try again."); return; }
+    var rec=loadLock(); if(!rec){ setLocked(false); return; }
+    var ok=false;
+    try{ ok=await checkPin(pinTry, rec); }catch(e){}
+    if(ok){ failRef.current={count:0,until:0}; setPinTry(""); setLocked(false); }
+    else{
+      failRef.current.count++;
+      if(failRef.current.count>=5){ failRef.current.until=Date.now()+60000; failRef.current.count=0; setGateMsg("Too many wrong PINs — locked for 60 seconds."); }
+      else setGateMsg("That PIN didn't match. Try again.");
+    }
+  }
+  async function tryBiometric(){
+    var rec=loadLock();
+    if(!rec || !rec.credId || !(navigator.credentials && window.PublicKeyCredential)){ setGateMsg("Biometrics aren't set up on this device — use your PIN."); return; }
+    try{
+      var assertion=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), allowCredentials:[{type:"public-key", id:b64ToBytes(rec.credId)}], userVerification:"required", timeout:60000}});
+      if(assertion){ failRef.current={count:0,until:0}; setLocked(false); }
+    }catch(e){ setGateMsg("Biometric unlock didn't complete — use your PIN."); }
+  }
   function inviteContact(c){ setTab("contacts"); setSettingsOpen(false); setThreadOpen(false); setInviteRequest({contactId:c.id, ts:Date.now()}); }
   function markVerified(id, fp){
     var next=sharedContacts.map(function(c){ return c.id===id ? Object.assign({},c,{identityVerified:true, verifiedFingerprint:fp||""}) : c; });
@@ -3502,6 +4491,29 @@ function App(){
   var totalUnread=0;
   try{ var thAll=loadThreads(); sharedContacts.forEach(function(c){ if(c.blocked||c.muted) return; var t=threadFor(thAll,c.id); if(t.muted) return; totalUnread+=t.messages.filter(function(m){ return m.who==="them" && m.ts>(t.lastReadTs||0); }).length; }); }catch(e){}
   var showChrome=!threadOpen;
+  function handleScannedInvite(parsed){
+    setContactInvite(parsed); setSettingsOpen(false); setThreadOpen(false);
+    try{ window.scrollTo(0,0); var sc=document.querySelector(".mainscroll"); if(sc) sc.scrollTop=0; }catch(e){}
+  }
+  if(locked){
+    return html`
+    <div class="shell">
+      <header class="appheader"><span class="brandmark"><${CamLogo} /></span><span class="wordmark">Clarity</span></header>
+      <div class="mainscroll">
+        <div class="lockwrap">
+          <h2 style="margin-top:0">Clarity is locked</h2>
+          <p style="color:var(--muted)">Enter the PIN for this device to open Clarity. This lock lives only on this device and is separate from Matrix encryption recovery.</p>
+          <label for="gatePin">PIN</label>
+          <input class="pininput" type="password" id="gatePin" inputMode="numeric" autocomplete="current-password" value=${pinTry} onInput=${function(e){ setPinTry(e.target.value); }} onKeyDown=${function(e){ if(e.key==="Enter"){ e.preventDefault(); tryUnlock(); } }} />
+          ${gateMsg ? html`<p class="fielderr" role="alert">${gateMsg}</p>` : null}
+          <div class="btnrow">
+            <button class="btn" type="button" onClick=${tryUnlock}>Unlock</button>
+            ${lockRecInit.current && lockRecInit.current.credId ? html`<button class="btn secondary" type="button" onClick=${tryBiometric}>Use biometrics</button>` : null}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
   return html`
   <div class="shell">
     <header class="appheader">
@@ -3521,21 +4533,22 @@ function App(){
         : html`<div class="btnrow"><button class="btn" type="button" disabled=${claimState==="claiming"} onClick=${acceptContactInvite}>${claimState==="claiming"?"Accepting…":"Accept invitation"}</button><button class="btn secondary" type="button" onClick=${function(){ setContactInvite(null); }}>Not now</button></div>`}
       </section>` : null}
       ${initialInvite && !settingsOpen ? html`<div class="note"><p><strong>You opened a private call link.</strong> Head to the <strong>Calls</strong> tab to ask to join — guests need no account.</p><div class="btnrow"><button class="btn" type="button" onClick=${function(){ setTab("calls"); }}>Go to Calls</button></div></div>` : null}
+      ${showNotifPrompt && !settingsOpen ? html`<div class="note" role="status"><p><strong>Want alerts for new messages?</strong> Clarity has no push server, so honestly: alerts only arrive while the app is open, or installed as a PWA where the platform allows — never while it's fully closed.</p><div class="btnrow"><button class="btn" type="button" onClick=${acceptNotifications}>Enable notifications</button><button class="btn secondary" type="button" onClick=${dismissNotifications}>Not now</button></div></div>` : null}
       <div class=${settingsOpen?"":"hidden"}>
-        <${SettingsSection} samples=${samplesRef.current} advanced=${advanced} onAdvanced=${setAdvanced} contacts=${sharedContacts} onContactsChange=${syncContacts} />
+        <${SettingsSection} samples=${samplesRef.current} advanced=${advanced} onAdvanced=${setAdvanced} contacts=${sharedContacts} onContactsChange=${syncContacts} onGuest=${guestCallAction} />
         <div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ setSettingsOpen(false); }}>Back</button></div>
       </div>
       <div class=${!settingsOpen && tab==="messages"?"":"hidden"}>
-        <${MessagesSection} contacts=${sharedContacts} focusId=${focusId} threadsTick=${threadsTick} composeTick=${composeTick} onCall=${goCall} onBlock=${blockFromThread} onToggleMute=${muteFromThread} onContactsChange=${syncContacts} onThreadOpen=${setThreadOpen} onRequestAdd=${requestAdd} onGuestCall=${function(){ setTab("calls"); }} onInviteContact=${inviteContact} />
+        <${MessagesSection} contacts=${sharedContacts} focusId=${focusId} threadsTick=${threadsTick} composeTick=${composeTick} onCall=${goCall} onBlock=${blockFromThread} onToggleMute=${muteFromThread} onContactsChange=${syncContacts} onThreadOpen=${setThreadOpen} onRequestAdd=${requestAdd} onGuestCall=${guestCallAction} onInviteContact=${inviteContact} onFirstInteraction=${firstInteraction} />
       </div>
       <div class=${!settingsOpen && tab==="calls"?"":"hidden"}>
-        <${CallPanel} initialInvite=${initialInvite} onStats=${onStats} advanced=${advanced} callRequest=${callRequest} onMarkVerified=${markVerified} />
+        <${CallPanel} initialInvite=${initialInvite} onStats=${onStats} advanced=${advanced} callRequest=${callRequest} onMarkVerified=${markVerified} contacts=${sharedContacts} onCallPerson=${goCall} guestTick=${guestTick} onFirstInteraction=${firstInteraction} />
         <${GroupSection} />
       </div>
       <div class=${!settingsOpen && tab==="contacts"?"":"hidden"}>
-        <${ContactsSection} contacts=${sharedContacts} onMessage=${goMessage} onCall=${goCall} onContactsChange=${syncContacts} addRequest=${addRequest} inviteRequest=${inviteRequest} onOpenSync=${function(){ setSettingsOpen(true); }} />
+        <${ContactsSection} contacts=${sharedContacts} onMessage=${goMessage} onCall=${goCall} onContactsChange=${syncContacts} addRequest=${addRequest} inviteRequest=${inviteRequest} onOpenSync=${function(){ setSettingsOpen(true); }} onModalOpen=${handleModalOpen} onModalClose=${handleModalClose} onScannedInvite=${handleScannedInvite} />
       </div>
-      <footer>Clarity Video Chat · Preact Edition · Contacts and on-device threads live only in this browser. Private calls are browser-to-browser WebRTC; group rooms run on Jitsi Meet (meet.jit.si) and open externally.</footer>
+
     </div>
     </div>
     ${showChrome ? html`

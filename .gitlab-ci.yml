@@ -1,1 +1,22 @@
-IyBTdGF0aWMgbWlycm9yIHN1cHBvcnRzIHNlY3VyZSBtYW51YWwgcGFpcmluZyBhbmQgSml0c2kgZ3JvdXBzLgpwYWdlczoKICBzdGFnZTogZGVwbG95CiAgaW1hZ2U6IG5vZGU6MjIKICBzY3JpcHQ6CiAgICAtIG5wbSBjaQogICAgLSBucG0gdGVzdAogICAgLSBucG0gcnVuIGJ1aWxkCiAgICAtIHJtIC1yZiBwdWJsaWMgJiYgbXYgZGlzdCBwdWJsaWMKICBhcnRpZmFjdHM6CiAgICBwYXRoczoKICAgICAgLSBwdWJsaWMKICBydWxlczoKICAgIC0gaWY6ICRDSV9DT01NSVRfQlJBTkNIID09ICRDSV9ERUZBVUxUX0JSQU5DSAo=
+# Static mirror supports secure manual pairing and Jitsi groups.
+# Checks mirror the GitHub Actions workflow (.github/workflows/ci.yml):
+# locked install, unit tests, build, static build check, adaptation lab,
+# and the deploy-time generators (vendor bundle + icons) so a broken
+# generator fails CI instead of failing a production deploy.
+pages:
+  stage: deploy
+  image: node:24
+  script:
+    - npm ci
+    - npm test
+    - npm run build
+    - npm run check
+    - npm run lab:adaptation
+    - npm run build:vendor
+    - npm run build:icons
+    - rm -rf public && mv dist public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
