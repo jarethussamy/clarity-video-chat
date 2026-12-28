@@ -9,4 +9,7 @@
 // working. Secrets never belong in this file — it is public by design.
 window.CLARITY_CONFIG = {
   homeserver: "", // e.g. "https://matrix.example.com"
+  // Clarity 3.1 feature flags — each defaults to ON where a real path
+  // exists in the build; set one to false to hide that feature completely.
+  features: { videoVoicemail: true, moveCall: true, voiceIsolation: true, drop: true }
 };

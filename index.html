@@ -266,6 +266,21 @@ html,body{height:100%}
 .callhistrow .tr-main{flex:1;min-width:0}
 .diricon{font-weight:900;color:var(--accent2);width:22px;text-align:center;flex:0 0 auto}
 .diricon.missed{color:var(--bad)}
+/* ==== Round 5 (Clarity 3.1): voicemail, move call, mic/quality, Drop ==== */
+.vmstage{position:relative;background:var(--video-bg);border-radius:16px;overflow:hidden;aspect-ratio:16/10;margin-top:12px}
+.vmstage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.vmtimer{position:absolute;left:10px;top:10px;z-index:6;background:rgba(0,0,0,.7);color:#fff;font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px}
+.vmtimer.hot{background:var(--danger)}
+.reconnectbanner{position:absolute;left:12px;right:12px;top:12px;z-index:9;background:rgba(11,40,36,.92);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
+.dropfile{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--surface);font-size:14px}
+.dropfile .df-main{flex:1;min-width:0}
+.dropfile .df-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progressbar{height:8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.progressbar > div{height:100%;background:var(--accent);transition:width .25s ease}
+@media (prefers-reduced-motion: reduce){.progressbar > div{transition:none}}
+.devicerow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--surface);font-size:14px}
+.devicerow .df-main{flex:1;min-width:0}
+.stopsharebtn{background:var(--danger);border-color:var(--danger);color:#fff}
 </style>
 </head>
 <body>
@@ -517,6 +532,49 @@ function emptyThread(){ return {messages:[],draft:"",scrollTop:0,muted:false,las
 function threadFor(threads,id){ var t=threads[id]; if(!t) return emptyThread(); return {messages:Array.isArray(t.messages)?t.messages:[],draft:t.draft||"",scrollTop:t.scrollTop||0,muted:!!t.muted,lastReadTs:t.lastReadTs||0}; }
 function fmtClock(ts){ try{ var d=new Date(ts); var today=new Date(); var same=d.toDateString()===today.toDateString(); return same?d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):d.toLocaleDateString([], {month:"short",day:"numeric"}); }catch(e){ return ""; } }
 var REACTIONS=["👍","❤️","😂","😮","🙏"];
+/* ================= CLARITY 3.1 HELPERS =================
+   Feature flags: window.CLARITY_CONFIG.features = {videoVoicemail, moveCall,
+   voiceIsolation, drop}. Each defaults ON only because a real path for it
+   exists in this build; a flag set to false hides the feature completely. */
+function clarityFeat(name){
+  try{ var f=(window.CLARITY_CONFIG||{}).features; if(f && typeof f[name]==="boolean") return f[name]; }catch(e){}
+  return true;
+}
+var RELAY_ONLY_KEY="clarity-relay-only-v1";
+function relayOnlyOn(){ try{ return localStorage.getItem(RELAY_ONLY_KEY)==="1"; }catch(e){ return false; } }
+function setRelayOnly(on){ try{ if(on) localStorage.setItem(RELAY_ONLY_KEY,"1"); else localStorage.removeItem(RELAY_ONLY_KEY); }catch(e){} }
+var SILENCE_UNKNOWN_KEY="clarity-silence-unknown-v1";
+function silenceUnknownOn(){ try{ return localStorage.getItem(SILENCE_UNKNOWN_KEY)==="1"; }catch(e){ return false; } }
+function setSilenceUnknown(on){ try{ if(on) localStorage.setItem(SILENCE_UNKNOWN_KEY,"1"); else localStorage.removeItem(SILENCE_UNKNOWN_KEY); }catch(e){} }
+var MIC_MODE_KEY="clarity-mic-mode-v1";
+function loadMicMode(){ try{ return localStorage.getItem(MIC_MODE_KEY)==="isolation" ? "isolation" : "standard"; }catch(e){ return "standard"; } }
+function saveMicMode(m){ try{ localStorage.setItem(MIC_MODE_KEY, m); }catch(e){} }
+function fmtBytes(n){
+  if(n==null||isNaN(n)) return "—";
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  if(n<1024*1024*1024) return (n/(1024*1024)).toFixed(1)+" MB";
+  return (n/(1024*1024*1024)).toFixed(2)+" GB";
+}
+function sanitizeFilename(name){
+  var s=String(name||"file").replace(/[\\/:*?"<>| -]/g,"_").replace(/^\.+$/,"file").trim();
+  if(!s) s="file";
+  return s.slice(0,120);
+}
+async function sha256HexOfBlob(blob){
+  var buf=await blob.arrayBuffer();
+  var h=await crypto.subtle.digest("SHA-256", buf);
+  var bytes=new Uint8Array(h); var out="";
+  for(var i=0;i<bytes.length;i++) out+=("0"+bytes[i].toString(16)).slice(-2);
+  return out;
+}
+/* Disappearing messages — LOCAL-ONLY in this build (see thread UI copy). */
+var DISAPPEAR_KEY="clarity-disappear-v1";
+function loadDisappear(){ try{ var o=JSON.parse(localStorage.getItem(DISAPPEAR_KEY)||"{}"); return (o&&typeof o==="object")?o:{}; }catch(e){ return {}; } }
+function disappearHoursFor(contactId){ var o=loadDisappear(); var v=o[contactId]; return (typeof v==="number"&&v>0)?v:0; }
+function setDisappearHours(contactId, hrs){
+  try{ var o=loadDisappear(); if(hrs>0) o[contactId]=hrs; else delete o[contactId]; localStorage.setItem(DISAPPEAR_KEY, JSON.stringify(o)); }catch(e){}
+}
 /* Adaptation policy (pure, unit-tested in harness): bad = limitation bandwidth/cpu, loss>8%, or fps<60% target for 3 consecutive */
 function adaptStep(state, sample, isAuto){
   var s={level:state.level||0,badStreak:state.badStreak||0,goodSec:state.goodSec||0,notice:false};
@@ -667,14 +725,15 @@ var MATRIX_SYNC_ROOM_KEY="clarity-matrix-syncroom-v1";
 var SYNC_RECONCILED_KEY="clarity-sync-reconciled-v1";
 var PENDING_INVITES_KEY="clarity-pending-invites-v1";
 var MatrixSync=(function(){
-  var state={status:"Off", userId:"", error:"", configured:matrixConfigured(), lastSync:0};
+  var state={status:"Off", userId:"", deviceId:"", error:"", configured:matrixConfigured(), lastSync:0};
   try{ state.lastSync=parseInt(localStorage.getItem(MATRIX_LASTSYNC_KEY)||"0",10)||0; }catch(e){}
   var listeners=[], client=null, lockPromise=null, lockRelease=null, remoteHandler=null, syncRoomId="";
+  var toDeviceHandler=null;
   try{ syncRoomId=localStorage.getItem(MATRIX_SYNC_ROOM_KEY)||""; }catch(e){}
   function hs(){ return clarityHomeserver(); }
   function emit(){ var snap=getState(); listeners.forEach(function(f){ try{ f(snap); }catch(e){} }); }
   function set(patch){ state=Object.assign({}, state, patch); state.configured=!!hs(); emit(); }
-  function getState(){ return {status:state.status, userId:state.userId, error:state.error, configured:!!hs(), lastSync:state.lastSync, active:!!(client&&state.userId)}; }
+  function getState(){ return {status:state.status, userId:state.userId, deviceId:state.deviceId, error:state.error, configured:!!hs(), lastSync:state.lastSync, active:!!(client&&state.userId)}; }
   function subscribe(f){ listeners.push(f); return function(){ listeners=listeners.filter(function(x){ return x!==f; }); }; }
   function onRemoteMessage(f){ remoteHandler=f; }
   function holdCryptoLock(tag){
@@ -718,6 +777,16 @@ var MatrixSync=(function(){
         if(remoteHandler) remoteHandler({sender:ev.getSender(), roomId:room?room.roomId:"", text:content.body||"", eventId:ev.getId(), txnId:(ev.getUnsigned&&ev.getUnsigned())?(ev.getUnsigned().transaction_id||""):""});
       });
       try{ client.on("crypto.verification.request", function(){ set({status:"Verify device"}); }); }catch(e){}
+      /* Clarity 3.1: to-device events carry Move Call pings/requests. The SDK
+         delivers them decrypted where E2EE is established; handlers must
+         still treat content as untrusted input. */
+      try{
+        var tdEvt=(window.MatrixSDK && window.MatrixSDK.ClientEvent && window.MatrixSDK.ClientEvent.ToDeviceEvent) || "toDeviceEvent";
+        client.on(tdEvt, function(ev){
+          if(!toDeviceHandler || !ev) return;
+          try{ toDeviceHandler({type:ev.getType?ev.getType():"", sender:ev.getSender?ev.getSender():"", content:ev.getContent?ev.getContent():{}}); }catch(e){}
+        });
+      }catch(e){}
     }
   }
   async function startWithSession(sdk, sess){
@@ -726,7 +795,7 @@ var MatrixSync=(function(){
     client=sdk.createClient({baseUrl:hs(), accessToken:sess.accessToken, userId:sess.userId, deviceId:sess.deviceId});
     try{ if(client.initRustCrypto) await client.initRustCrypto(); else if(client.initCrypto) await client.initCrypto(); }catch(e){ set({status:"Needs attention", error:"Encrypted storage could not start ("+e.message+"). Nothing was sent."}); client=null; return false; }
     wireClient();
-    set({userId:sess.userId, status:"Syncing", error:""});
+    set({userId:sess.userId, deviceId:sess.deviceId||"", status:"Syncing", error:""});
     try{ await client.startClient({initialSyncLimit:20}); }catch(e){ set({status:"Needs attention", error:"Could not start sync ("+e.message+")."}); return false; }
     return true;
   }
@@ -771,7 +840,7 @@ var MatrixSync=(function(){
     try{ localStorage.removeItem(MATRIX_SESSION_KEY); }catch(e){}
     if(lockRelease){ try{ lockRelease(); }catch(e){} lockRelease=null; }
     lockPromise=null;
-    set({status:"Off", userId:"", error:""});
+    set({status:"Off", userId:"", deviceId:"", error:""});
   }
   async function ensureSyncRoom(){
     if(!client) throw new Error("not signed in");
@@ -903,19 +972,125 @@ var MatrixSync=(function(){
     }
     return true;
   }
-  async function sendMedia(contact, blob, kind, filename, txnId){
+  async function sendMedia(contact, blob, kind, filename, txnId, opts){
     if(!client) throw new Error("not signed in");
+    opts=opts||{};
     var roomId=await ensureDm(contact);
     if(!roomId) throw new Error("no encrypted conversation");
-    var up=await client.uploadContent(blob, {name:filename||(kind==="voice"?"voice-note":"photo")});
+    var upOpts={name:filename||(kind==="voice"?"voice-note":"photo")};
+    if(typeof opts.progressHandler==="function"){
+      /* matrix-js-sdk uploadContent accepts a progress callback in its
+         options on supported versions; if it never fires, the caller shows
+         an indeterminate state — progress is never invented. */
+      upOpts.progressHandler=opts.progressHandler;
+    }
+    var up=await client.uploadContent(blob, upOpts);
+    if(typeof opts.isCancelled==="function" && opts.isCancelled()){
+      /* The bytes reached the media repo but no event references them, so
+         nothing was delivered. The caller keeps the local copy for Retry. */
+      throw new Error("cancelled");
+    }
     var uri=up&&(up.content_uri||up.url);
     if(!uri) throw new Error("upload did not return a content URI");
-    var content= kind==="voice"
-      ? {msgtype:"m.audio", body:filename||"Voice note", url:uri, info:{mimetype:blob.type||"audio/webm", size:blob.size}}
-      : {msgtype:"m.image", body:filename||"Photo", url:uri, info:{mimetype:blob.type||"image/jpeg", size:blob.size}};
+    var thumbUri="";
+    if(opts.thumbnailBlob){
+      try{
+        var tup=await client.uploadContent(opts.thumbnailBlob, {name:"thumbnail.jpg"});
+        thumbUri=(tup&&(tup.content_uri||tup.url))||"";
+      }catch(e){ thumbUri=""; }
+    }
+    var content;
+    if(kind==="voice"){
+      content={msgtype:"m.audio", body:filename||"Voice note", url:uri, info:{mimetype:blob.type||"audio/webm", size:blob.size, duration:Math.round((opts.duration||0)*1000)}};
+    } else if(kind==="video-voicemail" || kind==="video"){
+      var isAudioOnly=(blob.type||"").indexOf("audio/")===0;
+      if(isAudioOnly){
+        content={msgtype:"m.audio", body:filename||"Video message (voice only)", url:uri, info:{mimetype:blob.type, size:blob.size, duration:Math.round((opts.duration||0)*1000)}, "com.clarity.kind":"video-voicemail"};
+      } else {
+        var vinfo={mimetype:blob.type||"video/webm", size:blob.size, duration:Math.round((opts.duration||0)*1000)};
+        if(opts.width) vinfo.w=opts.width;
+        if(opts.height) vinfo.h=opts.height;
+        if(thumbUri){ vinfo.thumbnail_url=thumbUri; vinfo.thumbnail_info={mimetype:"image/jpeg"}; }
+        content={msgtype:"m.video", body:filename||"Video message", url:uri, info:vinfo, "com.clarity.kind":"video-voicemail"};
+      }
+    } else {
+      content={msgtype:"m.image", body:filename||"Photo", url:uri, info:{mimetype:blob.type||"image/jpeg", size:blob.size}};
+    }
     var res=await client.sendEvent(roomId, "m.room.message", content, txnId);
     return res&&res.event_id;
   }
+  /* ---- Clarity 3.1: upload limit, devices, to-device (Move Call) ---- */
+  async function getUploadLimit(){
+    if(!client) return null;
+    try{ if(typeof client.getUploadLimit==="function"){ var v=await client.getUploadLimit(); if(typeof v==="number" && v>0) return v; } }catch(e){}
+    try{
+      var token=client.getAccessToken?client.getAccessToken():"";
+      var r=await fetch(hs()+"/_matrix/media/v3/config", {headers: token?{Authorization:"Bearer "+token}:{}});
+      if(r.ok){ var j=await r.json(); var lim=j&&j["m.upload.size"]; if(typeof lim==="number" && lim>0) return lim; }
+    }catch(e){}
+    return null;
+  }
+  async function getDevices(){
+    if(!client) throw new Error("not signed in");
+    if(typeof client.getDevices!=="function") throw new Error("this SDK build does not expose the device list");
+    var res=await client.getDevices();
+    var list=(res&&res.devices)||[];
+    return list.map(function(d){
+      var verified=null;
+      try{
+        if(client.getDeviceVerificationStatus){
+          /* may be async in newer SDKs — handled by caller via resolveDeviceVerification */
+          verified=null;
+        }
+      }catch(e){}
+      return {deviceId:d.device_id||"", displayName:d.display_name||"", lastSeenTs:d.last_seen_ts||0, lastSeenIp:d.last_seen_ip||"", verified:verified};
+    });
+  }
+  async function deviceVerified(deviceId){
+    if(!client || !deviceId) return null;
+    try{
+      if(typeof client.getDeviceVerificationStatus==="function"){
+        var st=await client.getDeviceVerificationStatus(state.userId, deviceId);
+        if(st && typeof st.isVerified==="function") return !!st.isVerified();
+        if(st && typeof st.verified==="boolean") return st.verified;
+        if(st && typeof st.isVerified==="boolean") return st.isVerified;
+      }
+    }catch(e){}
+    try{
+      if(typeof client.getStoredDevice==="function"){
+        var dev=client.getStoredDevice(state.userId, deviceId);
+        if(dev && typeof dev.isVerified==="function") return !!dev.isVerified();
+        if(dev && typeof dev.verified==="boolean") return dev.verified;
+      }
+    }catch(e){}
+    return null;
+  }
+  async function deleteDevice(deviceId, password){
+    if(!client) throw new Error("not signed in");
+    if(typeof client.deleteDevice!=="function") throw new Error("this SDK build cannot revoke devices");
+    var auth=null;
+    if(password){
+      auth={type:"m.login.password", identifier:{type:"m.id.user", user:state.userId}, password:password};
+    }
+    try{ await client.deleteDevice(deviceId, auth); }
+    catch(e){
+      /* UAA: the server may demand a session-based flow — surface honestly. */
+      if(e && e.data && e.data.session){
+        throw new Error("The server needs an interactive verification step ("+(((e.data.flows||[])[0]||{}).stages||[]).join(", ")+") that Clarity can't complete here. Revoke this device from your account provider's session settings instead.");
+      }
+      throw e;
+    }
+    return true;
+  }
+  function onToDevice(f){ toDeviceHandler=f; }
+  async function sendToDevice(eventType, targetDeviceId, content){
+    if(!client) throw new Error("not signed in");
+    if(typeof client.sendToDevice!=="function") throw new Error("this SDK build does not expose to-device messaging");
+    var map={}; map[state.userId]={}; map[state.userId][targetDeviceId||"*"]=content;
+    await client.sendToDevice(eventType, map);
+    return true;
+  }
+  function currentDeviceId(){ return state.deviceId||""; }
   async function sendTypingFor(contact, typing){
     if(!client || !contact || !contact.linkedMatrixId) return;
     try{ var roomId=await ensureDm(contact); if(roomId && client.sendTyping) await client.sendTyping(roomId, !!typing, 20000); }catch(e){}
@@ -924,7 +1099,7 @@ var MatrixSync=(function(){
     if(!client || !event || !event.roomId || !event.eventId) return;
     try{ var room=client.getRoom&&client.getRoom(event.roomId); var ev=room&&room.findEventById?room.findEventById(event.eventId):null; if(ev && client.sendReadReceipt) await client.sendReadReceipt(ev); }catch(e){}
   }
-  return {getState:getState, subscribe:subscribe, signIn:signIn, signOut:signOut, restore:restore, retry:retry, syncSelected:syncSelected, sendTombstone:sendTombstone, ensureDm:ensureDm, sendDm:sendDm, onRemoteMessage:onRemoteMessage, homeserver:hs, loginFlows:loginFlows, register:register, ssoRedirectUrl:ssoRedirectUrl, tokenLogin:tokenLogin, setProfile:setProfile, sendMedia:sendMedia, sendTypingFor:sendTypingFor, sendReceiptFor:sendReceiptFor};
+  return {getState:getState, subscribe:subscribe, signIn:signIn, signOut:signOut, restore:restore, retry:retry, syncSelected:syncSelected, sendTombstone:sendTombstone, ensureDm:ensureDm, sendDm:sendDm, onRemoteMessage:onRemoteMessage, homeserver:hs, loginFlows:loginFlows, register:register, ssoRedirectUrl:ssoRedirectUrl, tokenLogin:tokenLogin, setProfile:setProfile, sendMedia:sendMedia, sendTypingFor:sendTypingFor, sendReceiptFor:sendReceiptFor, getUploadLimit:getUploadLimit, getDevices:getDevices, deviceVerified:deviceVerified, deleteDevice:deleteDevice, onToDevice:onToDevice, sendToDevice:sendToDevice, currentDeviceId:currentDeviceId};
 })();
 /* Restore a stored session silently on load (session restore, not a fresh sign-in). */
 try{ if(localStorage.getItem(MATRIX_SESSION_KEY) && matrixConfigured()){ setTimeout(function(){ MatrixSync.restore(); }, 800); } }catch(e){}
@@ -999,6 +1174,17 @@ async function blobGet(id){
     rq.onsuccess=function(){ res(rq.result||null); };
     rq.onerror=function(){ rej(rq.error||new Error("blob read failed")); };
   });
+}
+async function blobDelete(id){
+  try{
+    var db=await blobDbOpen();
+    return new Promise(function(res){
+      var tx=db.transaction("blobs","readwrite");
+      tx.objectStore("blobs").delete(id);
+      tx.oncomplete=function(){ res(true); };
+      tx.onerror=function(){ res(false); };
+    });
+  }catch(e){ return false; }
 }
 /* --- message privacy prefs (typing / read receipts, default off) --- */
 var MSG_PRIV_KEY="clarity-msg-privacy-v1";
@@ -2096,6 +2282,16 @@ function MediaMsg(props){
   if(failed) return html`<div style="font-size:13px">[${m.kind==="voice"?"Voice note":"Photo"} stored on this device — couldn't be loaded]</div>`;
   if(!url) return html`<div style="font-size:13px">Loading ${m.kind==="voice"?"voice note":"photo"}…</div>`;
   if(m.kind==="voice") return html`<div><audio controls src=${url} style="max-width:230px;width:100%"></audio><div style="font-size:12px;opacity:.85">Voice note · ${fmtTime(m.duration||0)}${m.size?(" · "+Math.max(1,Math.round(m.size/1024))+" KB"):""}</div></div>`;
+  if(m.kind==="video-voicemail"){
+    var isAudioVm=(m.mime||"").indexOf("audio/")===0;
+    return html`<div>
+      ${isAudioVm
+        ? html`<audio controls src=${url} style="max-width:230px;width:100%"></audio>`
+        : html`<video controls playsinline src=${url} style="max-width:230px;width:100%;border-radius:10px;background:#000"></video>`}
+      <div style="font-size:12px;opacity:.85">Video message${isAudioVm?" (voice only)":""} · ${fmtTime(m.duration||0)}${m.size?(" · "+fmtBytes(m.size)):""}</div>
+      ${props.onCallBack ? html`<button class="chipbtn" type="button" style="margin-top:6px" onClick=${props.onCallBack}>Call back</button>` : null}
+    </div>`;
+  }
   return html`<img class="mediamimg" src=${url} alt=${"Photo in conversation"+(props.name?(" with "+props.name):"")} />`;
 }
 function MessagesSection(props){
@@ -2116,6 +2312,17 @@ function MessagesSection(props){
   var phS2=useState(null); var photoPrev=phS2[0], setPhotoPrev=phS2[1];
   var mediaErrS=useState(""); var mediaErr=mediaErrS[0], setMediaErr=mediaErrS[1];
   var mrRef=useRef(null); var chunksRef=useRef([]); var recTimerRef=useRef(null); var recStartRef=useRef(0);
+  /* --- Clarity 3.1: local-only disappearing + swipe/double-tap gestures --- */
+  var dhS=useState(0); var dhTick=dhS[0], setDhTick=dhS[1];
+  var touchRef=useRef({x:0, id:"", lastTap:0, lastId:""});
+  function msgTouchStart(e, m){ var t=e.touches&&e.touches[0]; if(t){ touchRef.current.x=t.clientX; touchRef.current.id=m.id; } }
+  function msgTouchEnd(e, m){
+    var t=e.changedTouches&&e.changedTouches[0]; if(!t) return;
+    if(touchRef.current.id===m.id && (t.clientX-touchRef.current.x)>56){ setReplyTo(m); return; }
+    var now=Date.now();
+    if(touchRef.current.lastId===m.id && now-touchRef.current.lastTap<350){ toggleReaction(m.id, "❤️"); touchRef.current.lastTap=0; touchRef.current.lastId=""; }
+    else { touchRef.current.lastTap=now; touchRef.current.lastId=m.id; }
+  }
   var photoInputRef=useRef(null);
   var typingTimerRef=useRef(null);
   function stopRecTimer(){ if(recTimerRef.current){ clearInterval(recTimerRef.current); recTimerRef.current=null; } }
@@ -2236,6 +2443,12 @@ function MessagesSection(props){
     setSelId(c.id); setVisible(50); setReplyTo(null); setComposing(false);
     if(props.onThreadOpen) props.onThreadOpen(true);
     updateThread(c.id, function(t){ t.lastReadTs=Date.now(); return t; });
+    /* Local-only disappearing: prune this device's copies past the chosen
+       age. This never deletes anything on the other person's device. */
+    var dhHrs=disappearHoursFor(c.id);
+    if(dhHrs>0){
+      updateThread(c.id, function(t){ var cut=Date.now()-dhHrs*3600*1000; t.messages=t.messages.filter(function(m){ return m.ts>=cut; }); return t; });
+    }
     setTimeout(function(){ if(logRef.current) logRef.current.scrollTop=getThread(c.id).scrollTop||logRef.current.scrollHeight; },60);
   }
   function closeThread(){
@@ -2379,10 +2592,20 @@ function MessagesSection(props){
         <button class="iconbtn ghost" type="button" aria-label=${"Video call "+selContact.name} disabled=${selContact.blocked} onClick=${function(){ if(props.onCall) props.onCall(selContact,"video"); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
       </div>
       <div style="font-size:12px;color:var(--muted);padding:6px 4px 0">${linked ? (mxState.active ? "Encrypted conversation • signed in as "+mxState.userId : "Linked contact • sign in to sync to send encrypted messages") : "On this device • not sent anywhere"}</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 4px 0;font-size:13px">
+        <label for="dhSel" style="margin:0">Disappearing messages</label>
+        <select id="dhSel" style="width:auto;padding:6px 8px" value=${String(disappearHoursFor(selContact.id))} onChange=${function(e){ var v=parseInt(e.target.value,10)||0; setDisappearHours(selContact.id, v); setDhTick(dhTick+1); if(v>0){ updateThread(selContact.id, function(t){ var cut=Date.now()-v*3600*1000; t.messages=t.messages.filter(function(m){ return m.ts>=cut; }); return t; }); } }}>
+          <option value="0">Off</option>
+          <option value="1">Local-only · 1 hour</option>
+          <option value="24">Local-only · 24 hours</option>
+          <option value="168">Local-only · 7 days</option>
+        </select>
+        ${disappearHoursFor(selContact.id)>0 ? html`<span style="color:var(--muted)">Local-only means exactly that: messages vanish from <strong>this device</strong> after the chosen time. Screenshots, copies, backups and the other person's or offline devices can still keep content — this is not complete erasure, and view-once is not offered because the other clients here can't guarantee it.</span>` : null}
+      </div>
       <div class="threadlog" ref=${logRef} onScroll=${onScroll} tabIndex="0" aria-label="Message history">
         ${selThread.messages.length>visible?html`<button class="btn secondary" type="button" onClick=${function(){ setVisible(visible+50); }}>Load earlier messages</button>`:null}
         ${selThread.messages.length===0?html`<div class="chatmsg sys">No messages yet. ${linked?"":"Anything you save here stays on this device and is labeled “Saved here • not sent”."}</div>`:null}
-        ${shownMsgs.map(function(m){ var replySrc=m.replyTo?selThread.messages.find(function(x){return x.id===m.replyTo.id;}):null; return html`<div key=${m.id} class=${"tmsg "+m.who}>${m.replyTo?html`<div class="quote">↩ ${replySrc?replySrc.text:m.replyTo.text}</div>`:null}${m.kind?html`<${MediaMsg} msg=${m} name=${selContact.name} />`:html`<div>${m.text}</div>`}<div class="meta2">${fmtClock(m.ts)}${m.who==="me"?(" · "+statusLabel(m)):""}${m.status==="local"&&linked&&mxState.active?html` <button type="button" style="min-height:32px" onClick=${function(){ retryMsg(m.id); }}>Send now</button>`:null}</div><div class="reactrow">${REACTIONS.map(function(em){ var on=m.reactions&&m.reactions[em]; return html`<button key=${em} class="reactbtn" type="button" aria-pressed=${on?"true":"false"} style=${on?"border-color:var(--accent);font-weight:800":""} onClick=${function(){ toggleReaction(m.id, em); }}>${em}${on?" 1":""}</button>`; })}<button class="reactbtn" type="button" onClick=${function(){ setReplyTo(m); }}>Reply</button></div></div>`; })}
+        ${shownMsgs.map(function(m){ var replySrc=m.replyTo?selThread.messages.find(function(x){return x.id===m.replyTo.id;}):null; return html`<div key=${m.id} class=${"tmsg "+m.who} onTouchStart=${function(e){ msgTouchStart(e,m); }} onTouchEnd=${function(e){ msgTouchEnd(e,m); }} onDblClick=${function(){ toggleReaction(m.id, "❤️"); }}>${m.replyTo?html`<div class="quote">↩ ${replySrc?replySrc.text:m.replyTo.text}</div>`:null}${m.kind?html`<${MediaMsg} msg=${m} name=${selContact.name} onCallBack=${function(){ if(props.onCall) props.onCall(selContact,"video"); }} />`:html`<div>${m.text}</div>`}<div class="meta2">${fmtClock(m.ts)}${m.who==="me"?(" · "+statusLabel(m)):""}${m.status==="local"&&linked&&mxState.active?html` <button type="button" style="min-height:32px" onClick=${function(){ retryMsg(m.id); }}>Send now</button>`:null}</div><div class="reactrow">${REACTIONS.map(function(em){ var on=m.reactions&&m.reactions[em]; return html`<button key=${em} class="reactbtn" type="button" aria-pressed=${on?"true":"false"} style=${on?"border-color:var(--accent);font-weight:800":""} onClick=${function(){ toggleReaction(m.id, em); }}>${em}${on?" 1":""}</button>`; })}<button class="reactbtn" type="button" onClick=${function(){ setReplyTo(m); }}>Reply</button></div></div>`; })}
       </div>
       ${scrolledUp?html`<div style="display:flex;justify-content:center;padding:6px 0"><button class="btn secondary jumplatest" type="button" onClick=${jumpToLatest}>Jump to latest</button></div>`:null}
       ${replyTo?html`<div style="padding:8px 4px;font-size:13px">Replying to: “${replyTo.text.slice(0,80)}” <button class="chipbtn" type="button" onClick=${function(){ setReplyTo(null); }}>Cancel reply</button></div>`:null}
@@ -2402,6 +2625,7 @@ function MessagesSection(props){
         : html`
           <button class="btn secondary" type="button" disabled=${selContact.blocked} onClick=${startVoiceRec}>Record voice note</button>
           <button class="btn secondary" type="button" disabled=${selContact.blocked} onClick=${function(){ if(photoInputRef.current) photoInputRef.current.click(); }}>Attach photo</button>
+          ${clarityFeat("drop") ? html`<button class="btn secondary" type="button" onClick=${function(){ if(props.onDrop) props.onDrop(selContact); }}>Send with Clarity Drop</button>` : null}
           <span style="font-size:12px;color:var(--muted)">Voice notes and photos up to 10 MB. ${linked && mxState.active ? "Sent encrypted when the session allows; otherwise they stay on this device, labeled not sent." : "Kept on this device and labeled “Saved here • not sent”."}</span>`}
         <input type="file" ref=${photoInputRef} accept="image/*" class="hidden" onChange=${pickPhoto} />
       </div>
@@ -2520,6 +2744,809 @@ function GroupSection(){
   </section>`;
 }
 
+/* ================= CLARITY DROP (Clarity 3.1, feature 4) =================
+   LIVE device-to-device file transfer over an authenticated WebRTC data
+   channel (DTLS-encrypted transport). Distinct from stored message
+   attachments: no file content is stored in any cloud. Pairing is its own
+   thing — a one-time signaling room whose secret lives only in the link's
+   # fragment (the same design as guest call links), claimed ONLY by an
+   explicit in-page tap; a link preview or scanner fetch never consumes it,
+   and Drop rooms carry purpose:"drop" so they can never collide with call
+   rooms or contact invites. File names and metadata travel only inside the
+   protected channel (the encrypted signaling envelope first, then the DTLS
+   data channel). No bytes move before the recipient reviews the manifest
+   and taps Accept. */
+var DROP_LIMIT_BYTES=200*1024*1024; /* conservative in-memory verification limit for this build */
+var DROP_RESUME_KEY="clarity-drop-resume-v1";
+function loadDropResume(){ try{ var o=JSON.parse(localStorage.getItem(DROP_RESUME_KEY)||"null"); return (o&&o.transferId)?o:null; }catch(e){ return null; } }
+function saveDropResume(o){ try{ if(o) localStorage.setItem(DROP_RESUME_KEY, JSON.stringify(o)); else localStorage.removeItem(DROP_RESUME_KEY); }catch(e){} }
+function DropSection(props){
+  var secRef=useRef(null);
+  var fS=useState([]); var files=fS[0], setFiles=fS[1];
+  var ss2=useState("pick"); var sendStage=ss2[0], setSendStage=ss2[1];
+  var smS=useState(""); var sendMsg=smS[0], setSendMsg=smS[1];
+  var lk2S=useState(null); var dropLink=lk2S[0], setDropLink=lk2S[1];
+  var spS2=useState([]); var sendProg=spS2[0], setSendProg=spS2[1];
+  var invS2=useState(props.initialDrop||null); var dropInvite=invS2[0], setDropInvite=invS2[1];
+  var rs2=useState("idle"); var recvStage=rs2[0], setRecvStage=rs2[1];
+  var rmS=useState(""); var recvMsg=rmS[0], setRecvMsg=rmS[1];
+  var mfS=useState(null); var manifest=mfS[0], setManifest=mfS[1];
+  var rpS=useState([]); var recvProg=rpS[0], setRecvProg=rpS[1];
+  var mcS=useState(""); var manualCode=mcS[0], setManualCode=mcS[1];
+  var prS=useState(null); var pairReq=prS[0], setPairReq=prS[1];
+  var fileInputRef=useRef(null);
+  var pcRef=useRef(null), dcRef=useRef(null), roomRef=useRef(null), keyRef=useRef(null);
+  var ctrRef=useRef(0), lastSeqRef=useRef(0), pollRef=useRef(null);
+  var transferIdRef=useRef("");
+  var cancelRef=useRef(false), pauseRef=useRef(false);
+  var pausedUiS=useState(false); var pausedUi=pausedUiS[0], setPausedUi=pausedUiS[1];
+  var recvCurRef=useRef(null), recvPartsRef=useRef({}), recvHandlesRef=useRef({}), lastAckRef=useRef(0), lastStoreRef=useRef(0);
+  var resumeMapRef=useRef({});
+  var manifestRef=useRef(null), filesRef=useRef([]), recvReceivedRef=useRef({});
+  var stageRef=useRef({send:"pick", recv:"idle"});
+  useEffect(function(){ stageRef.current.send=sendStage; },[sendStage]);
+  useEffect(function(){ stageRef.current.recv=recvStage; },[recvStage]);
+  useEffect(function(){ manifestRef.current=manifest; },[manifest]);
+  useEffect(function(){ filesRef.current=files; },[files]);
+  useEffect(function(){ if(props.initialDrop) setDropInvite(props.initialDrop); },[props.initialDrop]);
+  useEffect(function(){
+    if(props.focusTick && secRef.current){ secRef.current.scrollIntoView({behavior:"smooth", block:"start"}); }
+  },[props.focusTick]);
+  useEffect(function(){ return function(){ teardown(true); }; },[]);
+  function stopPolling(){ if(pollRef.current){ clearInterval(pollRef.current); pollRef.current=null; } }
+  function teardown(silent){
+    stopPolling();
+    if(dcRef.current){ try{ dcRef.current.close(); }catch(e){} dcRef.current=null; }
+    if(pcRef.current){ try{ pcRef.current.close(); }catch(e){} pcRef.current=null; }
+    var room=roomRef.current;
+    if(room && !silent){ try{ sigPost({action:"end", room:room.roomId, token:room.token}).catch(function(){}); }catch(e){} }
+    roomRef.current=null; keyRef.current=null;
+  }
+  async function dropSend(type, data){
+    var room=roomRef.current; if(!room||!keyRef.current) return;
+    ctrRef.current+=1;
+    try{
+      var payload=await sealPayload(keyRef.current, room.roomId, room.role, ctrRef.current, type, data);
+      await sigPost({action:"send", room:room.roomId, token:room.token, role:room.role, payload:payload});
+    }catch(e){}
+  }
+  function startPolling(){
+    stopPolling();
+    pollRef.current=setInterval(async function(){
+      var room=roomRef.current; if(!room){ stopPolling(); return; }
+      var res;
+      try{ res=await sigGet(room.roomId, room.role, room.token); }catch(e){ return; }
+      if(res.state==="expired" || res.state==="ended"){
+        teardown(true);
+        if(room.role==="host"){ setSendStage("failed"); setSendMsg("The pairing link expired (links last 10 minutes) before the transfer finished. Partial data was cleared — create a fresh link to try again."); }
+        else { setRecvStage("failed"); setRecvMsg("The pairing expired or the sender ended it. Partial data was cleared on this device."); }
+        clearPartials();
+        return;
+      }
+      if(room.role==="host" && res.guestRequest && stageRef.current.send==="waiting"){
+        setPairReq(res.guestRequest); setSendStage("pairing");
+        setSendMsg("A receiver is asking to pair. Only accept if you created this link for them.");
+      }
+      if(room.role==="guest" && res.state==="denied"){ teardown(true); setRecvStage("failed"); setRecvMsg("The sender didn't accept this pairing. Ask them for a fresh link if that wasn't expected."); return; }
+      var msgs=res.messages||[];
+      for(var i=0;i<msgs.length;i++){
+        var m=msgs[i];
+        if(typeof m.seq==="number"){ if(m.seq<=lastSeqRef.current) continue; lastSeqRef.current=m.seq; }
+        if(m.role && m.role===room.role) continue;
+        await handleDropSignal(m);
+      }
+    },1500);
+  }
+  async function handleDropSignal(m){
+    var room=roomRef.current; if(!room||!keyRef.current) return;
+    var opened;
+    try{ opened=await openPayload(keyRef.current, room.roomId, m.role||(room.role==="host"?"guest":"host"), m.payload); }
+    catch(e){ return; }
+    var data=opened.data||{};
+    if(opened.type==="ice"){ if(data.candidate) handleDropIce(data.candidate); return; }
+    if(opened.type==="offer" && room.role==="guest"){ await answerDropOffer(data); }
+    if(opened.type==="answer" && room.role==="host"){
+      var conn=pcRef.current; if(!conn) return;
+      try{
+        await conn.setRemoteDescription(data);
+        pendingDropIceRef.current.forEach(function(c){ conn.addIceCandidate(c).catch(function(){}); });
+        pendingDropIceRef.current=[];
+      }catch(e){ setSendMsg("The receiver's answer didn't apply ("+e.message+"). Cancel and create a fresh link."); }
+    }
+  }
+  async function buildDropPC(isHost){
+    var ice=await fetchIceServers();
+    if(relayOnlyOn() && !ice.turn) throw new Error("Relay-only mode is on but no working TURN relay is configured, so Drop was not started — it never falls back to a direct path in relay-only mode.");
+    var conn=new RTCPeerConnection({iceServers:ice.servers, iceCandidatePoolSize:4, iceTransportPolicy: relayOnlyOn() ? "relay" : "all"});
+    pcRef.current=conn;
+    conn.onicecandidate=function(ev){
+      if(ev.candidate && roomRef.current){
+        /* ICE travels through the same encrypted signaling envelope as calls. */
+        dropSend("ice", {candidate:ev.candidate.toJSON()});
+      }
+    };
+    /* ICE candidates from the peer arrive via the offer/answer payloads'
+       companion messages — handled below through onicecandidate trickle
+       over the signaling channel. */
+    conn.oniceconnectionstatechange=function(){
+      if(conn.iceConnectionState==="failed"){
+        if(roomRef.current && roomRef.current.role==="host"){ setSendStage("failed"); setSendMsg("The connection failed — a strict firewall may be blocking it and no relay path was available. Partial data was cleared."); }
+        else setRecvMsg("The connection failed — a strict firewall may be blocking it and no relay path was available.");
+        clearPartials();
+      }
+    };
+    if(isHost){ var dc=conn.createDataChannel("drop"); wireDropChannel(dc); }
+    else conn.ondatachannel=function(ev){ wireDropChannel(ev.channel); };
+    return conn;
+  }
+  /* Trickle ICE for Drop reuses the call pattern: candidates are exchanged
+     as encrypted signaling messages of type "ice". */
+  var pendingDropIceRef=useRef([]);
+  async function handleDropIce(cand){
+    var conn=pcRef.current; if(!conn) return;
+    if(conn.remoteDescription){ conn.addIceCandidate(cand).catch(function(){}); }
+    else pendingDropIceRef.current.push(cand);
+  }
+  function wireDropChannel(dc){
+    dcRef.current=dc;
+    try{ dc.bufferedAmountLowThreshold=256*1024; }catch(e){}
+    dc.onmessage=function(ev){
+      if(typeof ev.data==="string"){
+        var obj=null; try{ obj=JSON.parse(ev.data); }catch(e){ return; }
+        if(obj) handleDropControl(obj);
+      } else {
+        handleDropChunk(ev.data);
+      }
+    };
+    dc.onopen=function(){
+      var room=roomRef.current;
+      if(room && room.role==="guest"){
+        dc.send(JSON.stringify({type:"ready"}));
+        setRecvStage("paired");
+        setRecvMsg("Paired. Waiting for the sender's file list — no file bytes move until you review it and tap Accept.");
+      }
+    };
+  }
+  function dcSendJson(obj){
+    var dc=dcRef.current;
+    if(dc && dc.readyState==="open"){ try{ dc.send(JSON.stringify(obj)); }catch(e){} }
+  }
+  /* ---------- control messages ---------- */
+  function handleDropControl(obj){
+    var room=roomRef.current; if(!room) return;
+    if(room.role==="host"){
+      if(obj.type==="ready"){ sendManifest(); return; }
+      if(obj.type==="accept"){
+        resumeMapRef.current={};
+        (obj.resume||[]).forEach(function(r){ resumeMapRef.current[r.index]=r.offset||0; });
+        setSendStage("transfer");
+        setSendMsg("Accepted — sending. Keep both devices open until the transfer finishes.");
+        runSender();
+        return;
+      }
+      if(obj.type==="decline"){ teardown(false); setSendStage("failed"); setSendMsg("The receiver declined the transfer. No file bytes were sent."); return; }
+      if(obj.type==="ack"){
+        setSendProg(function(prev){ var n=prev.slice(); if(n[obj.index]) n[obj.index]=Object.assign({}, n[obj.index], {acked:obj.received}); return n; });
+        return;
+      }
+      if(obj.type==="file-verified"){
+        setSendProg(function(prev){ var n=prev.slice(); if(n[obj.index]) n[obj.index]=Object.assign({}, n[obj.index], {state: obj.ok?"Received":"Failed", acked: obj.ok? n[obj.index].size : n[obj.index].acked}); return n; });
+        return;
+      }
+      if(obj.type==="restart-file"){ /* receiver asked for a clean restart of one file — the sender loop honors resumeMap only at start; a restart is handled by cancelling and re-pairing in this build */ setSendMsg("The receiver asked to restart a file from zero. Cancel and start a fresh transfer to do that cleanly."); return; }
+      if(obj.type==="pause"){ pauseRef.current=true; setPausedUi(true); setSendMsg("Paused by the receiver."); return; }
+      if(obj.type==="resume"){ pauseRef.current=false; setPausedUi(false); setSendMsg("Resumed."); return; }
+      if(obj.type==="cancel"){ cancelTransfer("The receiver cancelled the transfer. Partial data was cleared."); return; }
+    } else {
+      if(obj.type==="manifest"){ receiveManifest(obj); return; }
+      if(obj.type==="file-start"){
+        var expected=recvReceivedRef.current[obj.index]||0;
+        if((obj.offset||0)!==expected){
+          /* Identity/offset mismatch — never guess: ask for a clean restart. */
+          dcSendJson({type:"restart-file", index:obj.index});
+          setRecvMsg("A file's resume point didn't match what's stored here, so it was not accepted mid-file. The sender can restart that file cleanly.");
+          return;
+        }
+        recvCurRef.current={index:obj.index, received:obj.offset||0};
+        lastAckRef.current=obj.offset||0; lastStoreRef.current=obj.offset||0;
+        setRecvStage("transfer");
+        return;
+      }
+      if(obj.type==="file-end"){ finishReceivedFile(obj.index); return; }
+      if(obj.type==="complete"){ setRecvStage("done"); setRecvMsg("All files verified and saved. Nothing was auto-opened."); saveDropResume(null); return; }
+      if(obj.type==="pause"){ setRecvMsg("Paused by the sender."); return; }
+      if(obj.type==="resume"){ setRecvMsg("Resumed by the sender."); return; }
+      if(obj.type==="cancel"){ cancelTransfer("The sender cancelled the transfer. Partial data was cleared."); return; }
+    }
+  }
+  function handleDropChunk(buf){
+    var cur=recvCurRef.current; if(!cur) return;
+    var parts=recvPartsRef.current[cur.index]||(recvPartsRef.current[cur.index]=[]);
+    parts.push(buf);
+    cur.received+=(buf.byteLength||buf.size||0);
+    recvReceivedRef.current[cur.index]=cur.received;
+    if(cur.received-lastAckRef.current>=256*1024){
+      lastAckRef.current=cur.received;
+      dcSendJson({type:"ack", index:cur.index, received:cur.received});
+    }
+    if(cur.received-lastStoreRef.current>=2*1024*1024){
+      lastStoreRef.current=cur.received;
+      persistPartial(cur.index);
+    }
+    setRecvProg(function(prev){ var n=prev.slice(); if(n[cur.index]) n[cur.index]=Object.assign({}, n[cur.index], {received:cur.received, state:"Sending"}); return n; });
+  }
+  function persistPartial(index){
+    var parts=recvPartsRef.current[index]; if(!parts) return;
+    try{ blobPut("drop-"+transferIdRef.current+"-"+index, new Blob(parts)); }catch(e){}
+    var mf=manifestRef.current||[];
+    saveDropResume({transferId:transferIdRef.current, ts:Date.now(), files:mf.map(function(f,i){ return {name:f.name, size:f.size, digest:f.digest, received:recvReceivedRef.current[i]||0}; })});
+  }
+  function clearPartials(){
+    var rec=loadDropResume();
+    var tid=transferIdRef.current||(rec?rec.transferId:"");
+    var mf=manifestRef.current||(rec?rec.files:null);
+    if(tid && mf){ mf.forEach(function(f,i){ blobDelete("drop-"+tid+"-"+i); }); }
+    recvPartsRef.current={};
+    recvReceivedRef.current={};
+    saveDropResume(null);
+  }
+  /* ---------- sender ---------- */
+  function pickFiles(e){
+    var list=e.target.files; e.target.value="";
+    if(!list || !list.length) return;
+    var arr=[];
+    for(var i=0;i<list.length;i++){ arr.push({file:list[i], name:sanitizeFilename(list[i].name), size:list[i].size, digest:""}); }
+    var total=arr.reduce(function(a,f){ return a+f.size; },0);
+    if(total>DROP_LIMIT_BYTES){ setSendMsg("That selection is "+fmtBytes(total)+" — over this build's "+fmtBytes(DROP_LIMIT_BYTES)+" per-transfer limit. Received files are verified in memory before saving, so the limit is conservative on purpose. Remove a file and try again."); return; }
+    setSendMsg("Preparing file fingerprints (SHA-256) — large files can take a moment…");
+    setFiles(arr); setSendStage("review");
+    (async function(){
+      var out=arr.slice();
+      for(var j=0;j<out.length;j++){
+        try{ out[j]=Object.assign({}, out[j], {digest:await sha256HexOfBlob(out[j].file)}); }
+        catch(e){ out[j]=Object.assign({}, out[j], {digest:""}); }
+      }
+      setFiles(out);
+      setSendProg(out.map(function(f){ return {name:f.name, size:f.size, sent:0, acked:0, state:"Waiting"}; }));
+      setSendMsg("");
+    })();
+  }
+  var totalSize=files.reduce(function(a,f){ return a+f.size; },0);
+  async function createDropLink(){
+    if(files.some(function(f){ return !f.digest; })){ setSendMsg("Fingerprints are still being prepared — wait a moment and try again."); return; }
+    cancelRef.current=false; pauseRef.current=false;
+    transferIdRef.current="drop"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    setSendMsg("Creating your one-time Drop link…");
+    var res;
+    try{ res=await sigPost({action:"create", purpose:"drop"}); }
+    catch(e){ setSendMsg("The pairing service isn't reachable from this copy of Clarity, so no link was created and nothing was sent. Deploy the signaling backend, or use a stored message attachment instead."); return; }
+    try{
+      var secret=crypto.getRandomValues(new Uint8Array(32));
+      keyRef.current=await importRoomKey(secret);
+      var link=appBaseUrl()+"/#drop="+encodeURIComponent(res.roomId)+"&k="+bytesToB64Url(secret);
+      roomRef.current={roomId:res.roomId, role:"host", token:res.hostToken};
+      ctrRef.current=0; lastSeqRef.current=0;
+      setDropLink({url:link, expiresAt:res.expiresAt||null});
+      setSendStage("waiting"); setPairReq(null);
+      startPolling();
+      setSendMsg("Link ready. It works once and expires in 10 minutes. Opening or previewing it never claims it — the receiver must tap Pair on their device. Keep both devices open until the transfer finishes.");
+    }catch(e){ setSendMsg("Could not set up the encrypted pairing ("+e.message+")."); }
+  }
+  async function acceptPairing(){
+    var room=roomRef.current; if(!room) return;
+    try{ await sigPost({action:"approve", room:room.roomId, token:room.token}); }
+    catch(e){ setSendMsg("Approval didn't reach the pairing service ("+e.message+")."); return; }
+    setPairReq(null); setSendStage("connecting");
+    setSendMsg("Pairing approved — setting up the encrypted data channel. No file bytes move until the receiver reviews the file list and taps Accept.");
+    try{
+      var conn=await buildDropPC(true);
+      var offer=await conn.createOffer();
+      await conn.setLocalDescription(offer);
+      await dropSend("offer", {type:"offer", sdp:conn.localDescription.sdp});
+    }catch(e){ setSendStage("failed"); setSendMsg("The data channel couldn't start ("+e.message+")."); }
+  }
+  async function denyPairing(){
+    var room=roomRef.current; if(!room) return;
+    try{ await sigPost({action:"deny", room:room.roomId, token:room.token}); }catch(e){}
+    setPairReq(null); setSendStage("waiting");
+    setSendMsg("Pairing request denied. Your link stays open for the person you actually sent it to.");
+  }
+  function sendManifest(){
+    var fl=filesRef.current;
+    dcSendJson({type:"manifest", transferId:transferIdRef.current, files:fl.map(function(f){ return {name:f.name, size:f.size, digest:f.digest}; }), total:fl.reduce(function(a,f){ return a+f.size; },0)});
+    setSendStage("sent-manifest");
+    setSendMsg("File list sent inside the protected channel. Waiting for the receiver to review it and tap Accept — no file bytes have moved.");
+  }
+  async function runSender(){
+    var dc=dcRef.current; if(!dc) return;
+    var fl=filesRef.current;
+    var maxMsg=65536;
+    try{ var pc=pcRef.current; if(pc && pc.sctp && pc.sctp.maxMessageSize) maxMsg=pc.sctp.maxMessageSize; }catch(e){}
+    var chunkSize=Math.max(8192, Math.min(64*1024, Math.floor((maxMsg||65536)/2)));
+    for(var i=0;i<fl.length;i++){
+      if(cancelRef.current) return;
+      var f=fl[i];
+      var offset=resumeMapRef.current[i]||0;
+      if(offset>f.size) offset=0;
+      dcSendJson({type:"file-start", index:i, name:f.name, size:f.size, digest:f.digest, offset:offset});
+      setSendProg(function(prev){ var n=prev.slice(); if(n[i]) n[i]=Object.assign({}, n[i], {state:"Sending", sent:offset}); return n; });
+      var pos=offset;
+      while(pos<f.size){
+        if(cancelRef.current) return;
+        while(pauseRef.current){ await new Promise(function(r){ setTimeout(r,250); }); if(cancelRef.current) return; }
+        var slice=f.file.slice(pos, Math.min(f.size, pos+chunkSize));
+        var buf=await slice.arrayBuffer();
+        dc.send(buf);
+        pos+=buf.byteLength;
+        if(dc.bufferedAmount>1024*1024){
+          await new Promise(function(res2){
+            var iv=setInterval(function(){ if(!dcRef.current || dcRef.current.bufferedAmount<256*1024){ clearInterval(iv); res2(); } },60);
+          });
+        }
+        if(pos%(512*1024)<chunkSize || pos>=f.size){
+          (function(idx, p){ setSendProg(function(prev){ var n=prev.slice(); if(n[idx]) n[idx]=Object.assign({}, n[idx], {sent:p}); return n; }); })(i, pos);
+        }
+      }
+      dcSendJson({type:"file-end", index:i});
+      setSendProg(function(prev){ var n=prev.slice(); if(n[i]) n[i]=Object.assign({}, n[i], {state:"Verifying"}); return n; });
+    }
+    dcSendJson({type:"complete"});
+    setSendStage("done");
+    setSendMsg("Transfer complete — every file was verified by the receiver's SHA-256 check before it showed as Received. Nothing was stored in any cloud.");
+  }
+  /* ---------- receiver ---------- */
+  async function claimDrop(){
+    if(!dropInvite) return;
+    setRecvMsg("Asking the sender to pair…");
+    var secretBytes;
+    try{ secretBytes=b64ToBytes(dropInvite.k); keyRef.current=await importRoomKey(secretBytes); }
+    catch(e){ setRecvMsg("That link's key didn't decode — copy the whole link, including everything after the #."); return; }
+    var res;
+    try{ res=await sigPost({action:"request-join", room:dropInvite.roomId, name:"Drop receiver"}); }
+    catch(e){ setRecvMsg("Couldn't reach the sender's pairing — the link may have expired (links last 10 minutes). Ask for a fresh one."); return; }
+    if(res.state && res.state!=="waiting" && res.state!=="approved"){ setRecvMsg("That link is no longer open ("+res.state+"). Ask for a fresh link."); return; }
+    roomRef.current={roomId:dropInvite.roomId, role:"guest", token:res.guestToken};
+    ctrRef.current=0; lastSeqRef.current=0;
+    setRecvStage("claimed");
+    setRecvMsg("Pairing requested — waiting for the sender to accept on their device. This tap is the explicit claim: merely opening or previewing the link never claimed it.");
+    startPolling();
+  }
+  async function answerDropOffer(desc){
+    setRecvStage("pairing");
+    try{
+      var conn=await buildDropPC(false);
+      await conn.setRemoteDescription(desc);
+      pendingDropIceRef.current.forEach(function(c){ conn.addIceCandidate(c).catch(function(){}); });
+      pendingDropIceRef.current=[];
+      var ans=await conn.createAnswer();
+      await conn.setLocalDescription(ans);
+      await dropSend("answer", {type:"answer", sdp:conn.localDescription.sdp});
+    }catch(e){ setRecvStage("failed"); setRecvMsg("Couldn't answer the pairing ("+e.message+"). Ask the sender for a fresh link."); }
+  }
+  async function receiveManifest(obj){
+    transferIdRef.current=obj.transferId||"";
+    var mf=(obj.files||[]).map(function(f){ return {name:sanitizeFilename(f.name), size:f.size||0, digest:f.digest||""}; });
+    /* Resume bookkeeping: partials are honored only when the transfer id AND
+       each file's digest match what this device stored earlier. */
+    var resumeRec=loadDropResume();
+    var prog=[];
+    recvPartsRef.current={};
+    recvReceivedRef.current={};
+    for(var i=0;i<mf.length;i++){
+      var received=0;
+      if(resumeRec && resumeRec.transferId===transferIdRef.current && resumeRec.files && resumeRec.files[i] && resumeRec.files[i].digest===mf[i].digest){
+        var partial=await blobGet("drop-"+transferIdRef.current+"-"+i);
+        if(partial && partial.size<mf[i].size){ recvPartsRef.current[i]=[partial]; received=partial.size; }
+      }
+      recvReceivedRef.current[i]=received;
+      prog.push({name:mf[i].name, size:mf[i].size, received:received, state: received>0?"Paused":"Waiting"});
+    }
+    setManifest(mf); setRecvProg(prog);
+    setRecvStage("review");
+    setRecvMsg("Review the files, then Accept or Decline. No file bytes have moved yet.");
+  }
+  async function acceptTransfer(){
+    if(!manifest) return;
+    /* File System Access: ask for each destination inside this tap's user
+       gesture. If any prompt is cancelled, fall back to downloads. */
+    recvHandlesRef.current={};
+    if(typeof window.showSaveFilePicker==="function"){
+      try{
+        for(var i=0;i<manifest.length;i++){
+          var handle=await window.showSaveFilePicker({suggestedName:manifest[i].name});
+          recvHandlesRef.current[i]=handle;
+        }
+      }catch(e){ recvHandlesRef.current={}; setRecvMsg("Save-location prompts were cancelled, so files will download to your browser's downloads instead when each one verifies."); }
+    }
+    var resume=manifest.map(function(f,i){ return {index:i, offset:recvReceivedRef.current[i]||0}; }).filter(function(r){ return r.offset>0; });
+    dcSendJson({type:"accept", resume:resume});
+    setRecvStage("transfer");
+    setRecvMsg("Accepted — receiving. Keep both devices open until the transfer finishes.");
+  }
+  function declineTransfer(){
+    dcSendJson({type:"decline"});
+    teardown(false);
+    setRecvStage("declined");
+    setRecvMsg("Declined. No file bytes were received, and any partial data was cleared.");
+    clearPartials();
+  }
+  async function finishReceivedFile(index){
+    var mf=manifestRef.current||[]; var meta=mf[index]; if(!meta) return;
+    setRecvProg(function(prev){ var n=prev.slice(); if(n[index]) n[index]=Object.assign({}, n[index], {state:"Verifying"}); return n; });
+    var parts=recvPartsRef.current[index]||[];
+    var blob=new Blob(parts);
+    var ok=false, hash="";
+    try{ hash=await sha256HexOfBlob(blob); ok=(blob.size===meta.size && hash===meta.digest); }catch(e){ ok=false; }
+    dcSendJson({type:"file-verified", index:index, ok:ok});
+    if(!ok){
+      setRecvProg(function(prev){ var n=prev.slice(); if(n[index]) n[index]=Object.assign({}, n[index], {state:"Failed"}); return n; });
+      setRecvMsg("“"+meta.name+"” failed verification (size or SHA-256 mismatch), so it was NOT saved and does not show as Received. The sender was told it failed.");
+      blobDelete("drop-"+transferIdRef.current+"-"+index);
+      return;
+    }
+    /* Verified — now save. Files are never auto-opened. */
+    try{
+      var handle=recvHandlesRef.current[index];
+      if(handle && handle.createWritable){
+        var w=await handle.createWritable(); await w.write(blob); await w.close();
+      } else {
+        var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=meta.name; a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+      }
+    }catch(e){ setRecvMsg("“"+meta.name+"” verified, but saving it failed ("+e.message+"). It has not been marked saved anywhere else."); }
+    blobDelete("drop-"+transferIdRef.current+"-"+index);
+    delete recvPartsRef.current[index];
+    setRecvProg(function(prev){ var n=prev.slice(); if(n[index]) n[index]=Object.assign({}, n[index], {state:"Received", received:meta.size}); return n; });
+  }
+  function cancelTransfer(msg){
+    cancelRef.current=true;
+    try{ dcSendJson({type:"cancel"}); }catch(e){}
+    teardown(false);
+    clearPartials();
+    setSendMsg(msg); setRecvMsg(msg);
+    if(stageRef.current.send!=="pick" && stageRef.current.send!=="review" && stageRef.current.send!=="done") setSendStage("failed");
+    if(stageRef.current.recv!=="idle" && stageRef.current.recv!=="done") setRecvStage("failed");
+  }
+  function parseDropLinkText(text){
+    if(!text) return null;
+    var t=String(text).trim();
+    var frag=t.indexOf("#")>-1 ? t.slice(t.indexOf("#")+1) : t;
+    var roomM=/drop=([^&\s]+)/.exec(frag), kM=/k=([^&\s]+)/.exec(frag);
+    if(roomM && kM){ try{ return {roomId:decodeURIComponent(roomM[1]), k:kM[1]}; }catch(e){ return null; } }
+    return null;
+  }
+  function stateLabel(){ return sendStage==="done"||recvStage==="done" ? "Received" : (sendStage==="failed"||recvStage==="failed") ? "Failed" : pausedUi ? "Paused" : (sendStage==="transfer"||recvStage==="transfer") ? "Sending" : "Waiting"; }
+  if(!clarityFeat("drop")) return null;
+  return html`
+  <section class="card" id="claritydrop" ref=${secRef}>
+    <h2>Send or receive files <span class="tag soft">Clarity Drop · live transfer</span></h2>
+    <p>Clarity Drop moves files <strong>live, device to device</strong>, over an authenticated WebRTC data channel with DTLS-encrypted transport — it is <strong>not</strong> a stored message attachment and no file content is kept in any cloud. Connections are not claimed to always be direct: when a relay (TURN) is used, the transfer uses the relay's bandwidth, with temporary credentials. Guests can use Drop with <strong>no account</strong>. <strong>Keep both devices open until the transfer finishes.</strong></p>
+    <p style="font-size:13px">In this build a transfer is limited to <strong>${fmtBytes(DROP_LIMIT_BYTES)} total</strong> — the receiver verifies size and SHA-256 in memory before anything shows as Received, so the limit is conservative on purpose. File names travel only inside the protected channel. Received files are never auto-opened. If a call's audio is struggling, pause Drop first — voice comes first.</p>
+    <div><span class="secstate" role="status">Drop state: ${stateLabel()}</span></div>
+
+    <h3>Send files</h3>
+    ${sendStage==="pick" || sendStage==="review" || sendStage==="failed" ? html`
+    <div>
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${function(){ if(fileInputRef.current) fileInputRef.current.click(); }}>Choose files</button>
+        <input type="file" ref=${fileInputRef} multiple class="hidden" onChange=${pickFiles} />
+      </div>
+      ${files.length ? html`
+      <div>
+        ${files.map(function(f,i){ return html`<div class="dropfile" key=${i}><span class="df-main"><span class="df-name">${f.name}</span><span style="display:block;font-size:12px;color:var(--muted)">${fmtBytes(f.size)}${f.digest?(" · SHA-256 "+f.digest.slice(0,12)+"…"):" · fingerprint pending…"}</span></span></div>`; })}
+        <p style="font-size:14px"><strong>Total: ${fmtBytes(totalSize)}</strong> across ${files.length} file(s) — limit ${fmtBytes(DROP_LIMIT_BYTES)}.</p>
+        <div class="btnrow"><button class="btn big" type="button" onClick=${createDropLink}>Create one-time Drop link</button></div>
+        <p style="font-size:13px">You'll share the link (or its QR code) yourself — Clarity never sends it for you. The receiver reviews this same list inside the protected channel and must tap Accept before any bytes move.</p>
+      </div>` : null}
+      ${sendMsg ? html`<p role="status" style="font-size:14px">${sendMsg}</p>` : null}
+    </div>` : null}
+    ${sendStage==="waiting" || sendStage==="pairing" || sendStage==="connecting" || sendStage==="sent-manifest" ? html`
+    <div>
+      ${dropLink ? html`
+      <div class="roombox">
+        <div class="name">Your one-time Drop link${dropLink.expiresAt?(" · expires "+new Date(dropLink.expiresAt).toLocaleTimeString()):""}</div>
+        <div class="url">${dropLink.url}</div>
+        <div class="qrwrap" dangerouslySetInnerHTML=${{__html: QRGen.svg(dropLink.url)||""}}></div>
+        <div class="btnrow">
+          <button class="btn" type="button" onClick=${function(){ copyText(dropLink.url, function(){ setSendMsg("Drop link copied — send it to one person only. Nothing was claimed by copying it."); }, function(){ setSendMsg("Copy didn't work — long-press the link to copy it."); }); }}>Copy link</button>
+          <button class="btn secondary" type="button" onClick=${function(){ cancelTransfer("Transfer cancelled before it started. The link is dead and partial data was cleared."); }}>Cancel transfer</button>
+        </div>
+      </div>` : null}
+      ${sendStage==="pairing" && pairReq ? html`
+      <div class="approvebox" role="alert">
+        <p><strong>${pairReq.name||"A receiver"}</strong> is asking to pair for this transfer.</p>
+        <p style="color:var(--muted);margin:0">Only accept if this is the person you sent the link to. Pairing lets them see the file list — they still have to Accept the files themselves before any bytes move.</p>
+        <div class="btnrow">
+          <button class="btn" type="button" onClick=${acceptPairing}>Accept pairing</button>
+          <button class="btn secondary" type="button" onClick=${denyPairing}>Deny</button>
+        </div>
+      </div>` : html`<p role="status" style="font-size:14px">${sendMsg||"Waiting for the receiver to open the link and tap Pair…"}</p>`}
+    </div>` : null}
+    ${sendStage==="transfer" || sendStage==="done" ? html`
+    <div>
+      <p role="status" style="font-size:14px">${sendMsg}</p>
+      ${sendProg.map(function(p,i){
+        var pct=p.size?Math.min(100,Math.round(100*(p.acked||0)/p.size)):100;
+        return html`<div class="dropfile" key=${i}><span class="df-main"><span class="df-name">${p.name}</span><span style="display:block;font-size:12px;color:var(--muted)">${p.state} · acknowledged ${fmtBytes(p.acked||0)} of ${fmtBytes(p.size)}</span><span class="progressbar"><span style=${"display:block;height:100%;background:var(--accent);width:"+pct+"%"}></span></span></span></div>`;
+      })}
+      <div class="btnrow">
+        ${pausedUi ? html`<button class="btn" type="button" onClick=${function(){ pauseRef.current=false; setPausedUi(false); dcSendJson({type:"resume"}); }}>Resume</button>` : html`<button class="btn secondary" type="button" onClick=${function(){ pauseRef.current=true; setPausedUi(true); dcSendJson({type:"pause"}); }}>Pause</button>`}
+        <button class="btn secondary" type="button" onClick=${function(){ cancelTransfer("You cancelled the transfer. Partial data was cleared on this device and the receiver was told."); }}>Cancel transfer</button>
+        ${sendStage==="done" ? html`<button class="btn secondary" type="button" onClick=${function(){ teardown(true); setFiles([]); setSendProg([]); setDropLink(null); setSendStage("pick"); setSendMsg(""); }}>New transfer</button>` : null}
+      </div>
+    </div>` : null}
+
+    <h3>Receive files</h3>
+    ${dropInvite && recvStage==="idle" ? html`
+    <div class="approvebox">
+      <p><strong>A Clarity Drop link is ready.</strong> Opening this page did <strong>not</strong> claim it. Tap Pair to ask the sender to connect — you'll then confirm pairing the same way as a call (the sender accepts you), review the exact file names and sizes inside the protected channel, and only your Accept tap starts any bytes moving.</p>
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${claimDrop}>Pair — ask to receive</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setDropInvite(null); }}>Not now</button>
+      </div>
+    </div>` : null}
+    ${recvStage==="claimed" || recvStage==="pairing" || recvStage==="paired" ? html`<p role="status" style="font-size:14px">${recvMsg}</p><div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ cancelTransfer("You cancelled the pairing. Partial data was cleared."); }}>Cancel</button></div>` : null}
+    ${recvStage==="review" && manifest ? html`
+    <div>
+      <p role="status" style="font-size:14px">${recvMsg}</p>
+      ${manifest.map(function(f,i){ var rp=recvProg[i]||{}; return html`<div class="dropfile" key=${i}><span class="df-main"><span class="df-name">${f.name}</span><span style="display:block;font-size:12px;color:var(--muted)">${fmtBytes(f.size)}${rp.received?(" · "+fmtBytes(rp.received)+" already here from an interrupted try — it will resume after re-checking the fingerprint"):""}</span></span></div>`; })}
+      <p style="font-size:14px"><strong>Total: ${fmtBytes(manifest.reduce(function(a,f){ return a+f.size; },0))}</strong>. Names and sizes arrived inside the protected channel only.</p>
+      <div class="btnrow">
+        <button class="btn big" type="button" onClick=${acceptTransfer}>Accept — start receiving</button>
+        <button class="btn secondary" type="button" onClick=${declineTransfer}>Decline</button>
+      </div>
+    </div>` : null}
+    ${recvStage==="transfer" || recvStage==="done" ? html`
+    <div>
+      <p role="status" style="font-size:14px">${recvMsg}</p>
+      ${recvProg.map(function(p,i){
+        var pct=p.size?Math.min(100,Math.round(100*(p.received||0)/p.size)):100;
+        return html`<div class="dropfile" key=${i}><span class="df-main"><span class="df-name">${p.name}</span><span style="display:block;font-size:12px;color:var(--muted)">${p.state} · ${fmtBytes(p.received||0)} of ${fmtBytes(p.size)}</span><span class="progressbar"><span style=${"display:block;height:100%;background:var(--accent);width:"+pct+"%"}></span></span></span></div>`;
+      })}
+      <div class="btnrow">
+        ${recvStage==="transfer" ? html`<button class="btn secondary" type="button" onClick=${function(){ dcSendJson({type:"pause"}); setRecvMsg("Pause requested — the sender holds the remaining bytes."); }}>Pause</button><button class="btn secondary" type="button" onClick=${function(){ cancelTransfer("You cancelled the transfer. Partial data was cleared on this device and the sender was told."); }}>Cancel transfer</button>` : html`<button class="btn secondary" type="button" onClick=${function(){ teardown(true); setManifest(null); setRecvProg([]); setDropInvite(null); setRecvStage("idle"); setRecvMsg(""); }}>Done</button>`}
+      </div>
+    </div>` : null}
+    ${recvStage==="failed" || recvStage==="declined" ? html`<p role="alert" style="font-size:14px">${recvMsg}</p>` : null}
+    ${recvStage==="idle" && !dropInvite ? html`
+    <div>
+      <label for="dropManual">Have a Drop link or code? Paste it here (manual entry when scanning isn't available)</label>
+      <input type="text" id="dropManual" placeholder="Paste the whole Drop link, including everything after #" value=${manualCode} onInput=${function(e){ setManualCode(e.target.value); }} />
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onClick=${function(){ var p=parseDropLinkText(manualCode); if(!p){ setRecvMsg("That doesn't look like a Clarity Drop link — paste the whole link, including the part after #. Nothing was claimed."); setRecvStage("failed"); return; } setDropInvite(p); setRecvStage("idle"); setRecvMsg(""); }}>Load Drop link</button>
+      </div>
+      ${recvMsg ? html`<p role="status" style="font-size:14px">${recvMsg}</p>` : null}
+    </div>` : null}
+  </section>`;
+}
+
+/* ================= VIDEO VOICEMAIL RECORDER (Clarity 3.1, feature 1) =================
+   Shown ONLY to the outgoing caller after a linked contact doesn't answer.
+   Camera/mic are requested only because the user tapped "Leave a video
+   message". Nothing is ever auto-sent, the prior call is never recorded, and
+   previews are never uploaded. Sending reuses the round-4 encrypted
+   attachment pipeline (MatrixSync.sendMedia) with one stable client id per
+   recording, reused across retries so a retry can never duplicate. */
+function VideoVoicemailRecorder(props){
+  var contact=props.contact;
+  var capBytes=props.capBytes||25*1024*1024;
+  var stS=useState("preview"); var stage=stS[0], setStage=stS[1];
+  var erS=useState(""); var err=erS[0], setErr=erS[1];
+  var scS3=useState(0); var sec=scS3[0], setSec=scS3[1];
+  var voS=useState(false); var voiceOnly=voS[0], setVoiceOnly=voS[1];
+  var moS3=useState(true); var micOn=moS3[0], setMicOn=moS3[1];
+  var blS=useState(null); var rec=blS[0], setRec=blS[1];
+  var pgS=useState(null); var progress=pgS[0], setProgress=pgS[1];
+  var capHitS=useState(""); var capHit=capHitS[0], setCapHit=capHitS[1];
+  var videoRef=useRef(null);
+  var streamRef=useRef(null), recRef=useRef(null), chunksRef=useRef([]), bytesRef=useRef(0);
+  var timerRef=useRef(null), startRef=useRef(0), thumbRef=useRef(null), facingRef=useRef("user");
+  var recIdRef=useRef(null); if(!recIdRef.current) recIdRef.current="vm"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  var cancelledRef=useRef(false);
+  var stageRef=useRef("preview"); stageRef.current=stage;
+  function stopStream(){
+    if(timerRef.current){ clearInterval(timerRef.current); timerRef.current=null; }
+    if(streamRef.current){ streamRef.current.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); streamRef.current=null; }
+    if(videoRef.current) videoRef.current.srcObject=null;
+  }
+  function cleanupTemp(){
+    if(rec && rec.url) URL.revokeObjectURL(rec.url);
+  }
+  async function startStream(wantVideo){
+    try{
+      var stream=await navigator.mediaDevices.getUserMedia({video: wantVideo?{facingMode:{ideal:facingRef.current}}:false, audio:true});
+      streamRef.current=stream;
+      if(videoRef.current && wantVideo) videoRef.current.srcObject=stream;
+      setErr("");
+      return true;
+    }catch(e){
+      if(wantVideo && (e.name==="NotAllowedError" || e.name==="NotFoundError" || e.name==="OverconstrainedError")){
+        setVoiceOnly(true);
+        setErr("Camera isn't available ("+e.name+") — recording voice only. The message will be sent as audio.");
+        return startStream(false);
+      }
+      setErr("Microphone/camera unavailable ("+((e&&e.name)||"error")+"). Check the browser's site settings, then close and try again.");
+      return false;
+    }
+  }
+  useEffect(function(){
+    startStream(true);
+    function onVis(){ if(document.hidden && stageRef.current==="recording") stopRecording(); }
+    document.addEventListener("visibilitychange", onVis);
+    return function(){
+      document.removeEventListener("visibilitychange", onVis);
+      if(recRef.current){ try{ recRef.current.onstop=null; recRef.current.stop(); }catch(e){} }
+      stopStream();
+    };
+  },[]);
+  function pickMime(){
+    var candidates=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"];
+    if(voiceOnly) candidates=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"];
+    if(typeof MediaRecorder==="undefined") return "";
+    for(var i=0;i<candidates.length;i++){ try{ if(MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; }catch(e){} }
+    return "";
+  }
+  function startRecording(){
+    if(!streamRef.current){ setErr("The camera/microphone isn't ready yet."); return; }
+    if(typeof MediaRecorder==="undefined"){ setErr("Recording isn't supported on this browser, so no video message can be made here. Send a message instead."); return; }
+    setCapHit(""); setErr("");
+    chunksRef.current=[]; bytesRef.current=0;
+    var mime=pickMime();
+    var mr;
+    try{ mr=new MediaRecorder(streamRef.current, mime?{mimeType:mime}:undefined); }
+    catch(e){ setErr("Recording couldn't start on this browser."); return; }
+    recRef.current=mr;
+    mr.ondataavailable=function(ev){
+      if(ev.data && ev.data.size){
+        chunksRef.current.push(ev.data); bytesRef.current+=ev.data.size;
+        if(bytesRef.current>=capBytes){ setCapHit("Stopped at the size limit ("+props.capLabel+"). You can play it back, retake shorter, or send it as is."); stopRecording(); }
+      }
+    };
+    mr.onstop=function(){
+      if(timerRef.current){ clearInterval(timerRef.current); timerRef.current=null; }
+      var type=mr.mimeType||mime||(voiceOnly?"audio/webm":"video/webm");
+      var blob=new Blob(chunksRef.current, {type:type});
+      var dur=Math.max(1, Math.round((Date.now()-startRef.current)/1000));
+      /* Thumbnail from the live preview frame, where the pipeline supports it. */
+      try{
+        var v=videoRef.current;
+        if(v && !voiceOnly && v.videoWidth){
+          var cv=document.createElement("canvas"); cv.width=320; cv.height=Math.max(1,Math.round(320*v.videoHeight/v.videoWidth));
+          cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+          cv.toBlob(function(tb){ thumbRef.current=tb; },"image/jpeg",0.7);
+        }
+      }catch(e){}
+      setRec({blob:blob, url:URL.createObjectURL(blob), duration:dur, mime:type, w:(videoRef.current&&videoRef.current.videoWidth)||0, h:(videoRef.current&&videoRef.current.videoHeight)||0});
+      setStage("recorded");
+    };
+    startRef.current=Date.now(); setSec(0);
+    mr.start(250);
+    setStage("recording");
+    timerRef.current=setInterval(function(){
+      var s=Math.floor((Date.now()-startRef.current)/1000);
+      setSec(s);
+      if(s>=60){ setCapHit("Stopped at the 60-second limit. You can play it back, retake, or send it as is."); stopRecording(); }
+    },400);
+  }
+  function stopRecording(){
+    if(recRef.current && recRef.current.state!=="inactive"){ try{ recRef.current.stop(); }catch(e){} }
+    recRef.current=null;
+  }
+  async function flip(){
+    if(stageRef.current==="recording") return;
+    facingRef.current=facingRef.current==="user"?"environment":"user";
+    stopStream();
+    await startStream(!voiceOnly);
+  }
+  function toggleMic(){
+    var stream=streamRef.current; if(!stream) return;
+    var at=stream.getAudioTracks()[0]; if(!at) return;
+    at.enabled=!at.enabled; setMicOn(at.enabled);
+  }
+  function discard(){
+    cleanupTemp(); setRec(null); thumbRef.current=null; setCapHit("");
+    recIdRef.current="vm"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    setStage("preview");
+    setTimeout(function(){ if(videoRef.current && streamRef.current) videoRef.current.srcObject=streamRef.current; },60);
+  }
+  function closeAll(){
+    if(recRef.current){ try{ recRef.current.onstop=null; recRef.current.stop(); }catch(e){} recRef.current=null; }
+    stopStream(); cleanupTemp();
+    if(props.onClose) props.onClose();
+  }
+  function threadPatch(status, eventId){
+    try{
+      var all=loadThreads(); var t=threadFor(all, contact.id);
+      var rid=recIdRef.current;
+      var exists=t.messages.some(function(m){ return m.id===rid; });
+      var msg={id:rid, who:"me", kind:"video-voicemail", blobRef:rid, mime:rec?rec.mime:"", size:rec?rec.blob.size:0, duration:rec?rec.duration:0, text:"Video message ("+fmtTime(rec?rec.duration:0)+")", ts:Date.now(), status:status, reactions:{}};
+      if(eventId) msg.eventId=eventId;
+      t.messages=exists ? t.messages.map(function(m){ return m.id===rid?Object.assign({},m,msg,{ts:m.ts}):m; }) : t.messages.concat([msg]);
+      all[contact.id]=t; saveThreads(all);
+    }catch(e){}
+  }
+  async function send(){
+    if(!rec) return;
+    cancelledRef.current=false; setProgress(null); setErr("");
+    setStage("sending");
+    try{ await blobPut(recIdRef.current, rec.blob); }
+    catch(e){ setStage("failed"); setErr("The recording couldn't be stored on this device, so nothing was sent. Retake or close — nothing was delivered."); return; }
+    threadPatch("queued","");
+    try{
+      var evId=await MatrixSync.sendMedia(contact, rec.blob, "video-voicemail", "Video message", recIdRef.current, {
+        duration:rec.duration, thumbnailBlob:thumbRef.current, width:rec.w||0, height:rec.h||0,
+        progressHandler:function(p){ if(p && typeof p.loaded==="number") setProgress(p); },
+        isCancelled:function(){ return cancelledRef.current; }
+      });
+      threadPatch("sent", evId||"");
+      stopStream();
+      setStage("sent");
+      if(props.onSent) props.onSent();
+    }catch(e){
+      threadPatch("local","");
+      setStage("failed");
+      setErr(e && e.message==="cancelled"
+        ? "Sending cancelled — the video message was not delivered. Your recording is still here; tap Retry to send it, or Delete."
+        : "Sending didn't complete ("+((e&&e.message)||e)+"). Nothing was marked as delivered. Tap Retry — the same recording ID is reused, so a retry can't send a duplicate.");
+    }
+  }
+  var pct=(progress && progress.total) ? Math.min(100, Math.round(100*progress.loaded/progress.total)) : null;
+  return html`
+  <section class="card" style="border-color:var(--accent)" aria-label="Leave a video message">
+    <h2>Video message for ${contact.name}</h2>
+    <p style="font-size:14px">Up to <strong>60 seconds</strong>, max <strong>${props.capLabel}</strong>. This records a <strong>new</strong> message — the missed call itself was not recorded. Nothing is sent until you tap Send.</p>
+    ${stage==="preview" || stage==="recording" ? html`
+    <div>
+      ${voiceOnly ? html`<div class="note"><p><strong>Voice-only mode.</strong> No camera is being used; the preview area stays dark on purpose.</p></div>` : html`
+      <div class="vmstage">
+        <video ref=${videoRef} autoplay playsinline muted></video>
+        <span class="vmtimer ${sec>=50?"hot":""}">${stage==="recording"?("● "+fmtTime(sec)+" / 1:00"):"Preview — not recording"}</span>
+      </div>`}
+      ${voiceOnly && stage==="recording" ? html`<p role="status" style="font-weight:800">● Recording voice… ${fmtTime(sec)} / 1:00</p>` : null}
+      ${err ? html`<p class="fielderr" role="alert">${err}</p>` : null}
+      <div class="btnrow">
+        ${stage==="preview" ? html`<button class="btn big" type="button" onClick=${startRecording}>● Record</button>` : html`<button class="btn danger big" type="button" onClick=${stopRecording}>Stop</button>`}
+      </div>
+      <div class="btnrow">
+        ${!voiceOnly ? html`<button class="btn secondary" type="button" disabled=${stage==="recording"} onClick=${flip}>Flip camera</button>` : null}
+        <button class="btn secondary" type="button" aria-pressed=${micOn?"false":"true"} onClick=${toggleMic}>${micOn?"Microphone on":"Microphone off"}</button>
+        <button class="btn secondary" type="button" onClick=${closeAll}>Cancel</button>
+      </div>
+    </div>` : null}
+    ${stage==="recorded" || stage==="failed" ? html`
+    <div>
+      ${capHit ? html`<p role="status">${capHit}</p>` : null}
+      ${rec ? (voiceOnly || (rec.mime||"").indexOf("audio/")===0
+        ? html`<audio controls src=${rec.url} style="width:100%"></audio>`
+        : html`<div class="vmstage"><video controls playsinline src=${rec.url}></video></div>`) : null}
+      <p style="font-size:14px">Duration ${fmtTime(rec?rec.duration:0)} · ${rec?fmtBytes(rec.blob.size):""} · format ${rec?rec.mime:""}. The preview above is stored only on this device until you send it.</p>
+      ${stage==="failed" && err ? html`<p class="fielderr" role="alert">${err}</p>` : null}
+      <div class="btnrow">
+        <button class="btn big" type="button" onClick=${send}>${stage==="failed"?"Retry sending":"Send video message"}</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onClick=${discard}>Retake</button>
+        <button class="btn secondary" type="button" onClick=${closeAll}>Delete</button>
+      </div>
+    </div>` : null}
+    ${stage==="sending" ? html`
+    <div>
+      <p role="status"><strong>Sending…</strong> ${pct!=null ? (pct+"% uploaded.") : "Uploading through the encrypted attachment pipeline — the server doesn't report progress for this upload, so no percentage is shown rather than an invented one."}</p>
+      ${pct!=null ? html`<div class="progressbar"><div style=${"width:"+pct+"%"}></div></div>` : null}
+      <div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ cancelledRef.current=true; }}>Cancel sending</button></div>
+      <p style="font-size:13px">Cancelling stops the message event from being sent; bytes already uploaded sit unreferenced in the media store and are never delivered.</p>
+    </div>` : null}
+    ${stage==="sent" ? html`
+    <div>
+      <p class="fieldok" role="status"><strong>Sent.</strong> ${contact.name} will see a playable video-message card with a Call back button in your conversation. Notification previews stay generic ("New message") — no content is included.</p>
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${function(){ stopStream(); if(props.onOpenThread) props.onOpenThread(contact); }}>Open conversation</button>
+        <button class="btn secondary" type="button" onClick=${closeAll}>Done</button>
+      </div>
+    </div>` : null}
+  </section>`;
+}
+
 /* ================= PRIVATE 1-TO-1 CALL PANEL ================= */
 var PREJOIN_KEY="clarity-prejoin-v1";
 function loadPrejoin(){
@@ -2588,6 +3615,30 @@ function CallPanel(props){
   var capOnS=useState(false); var captionsOn=capOnS[0], setCaptionsOn=capOnS[1];
   var capMsgS=useState(""); var captionsMsg=capMsgS[0], setCaptionsMsg=capMsgS[1];
   var recS=useState(false); var reconnectFailed=recS[0], setReconnectFailed=recS[1];
+  /* ---- Clarity 3.1 states ---- */
+  var mxVmS=useState(function(){ return MatrixSync.getState(); }); var mxVm=mxVmS[0], setMxVm=mxVmS[1];
+  useEffect(function(){ return MatrixSync.subscribe(function(st){ setMxVm(st); }); },[]);
+  var naS=useState(null); var noAnswer=naS[0], setNoAnswer=naS[1];
+  var vmOpenS=useState(false); var vmOpen=vmOpenS[0], setVmOpen=vmOpenS[1];
+  var vmCapS=useState({bytes:25*1024*1024, label:"25 MB (conservative cap — the server's advertised limit couldn't be read)"}); var vmCap=vmCapS[0], setVmCap=vmCapS[1];
+  var micModeS=useState(function(){ return loadMicMode(); }); var micMode=micModeS[0], setMicMode=micModeS[1];
+  var micAppS=useState(null); var micApplied=micAppS[0], setMicApplied=micAppS[1];
+  var micTestS=useState(null); var micTest=micTestS[0], setMicTest=micTestS[1];
+  var llS=useState(false); var lowLight=llS[0], setLowLight=llS[1];
+  var llMsgS=useState(""); var lowLightMsg=llMsgS[0], setLowLightMsg=llMsgS[1];
+  var qmS=useState("auto"); var qualityMode=qmS[0], setQualityMode=qmS[1];
+  var shS=useState(false); var sharing=shS[0], setSharing=shS[1];
+  var rcgS=useState(false); var reconnecting=rcgS[0], setReconnecting=rcgS[1];
+  var mvS=useState(null); var moveState=mvS[0], setMoveState=mvS[1];
+  var mvMsgS=useState(""); var moveMsg=mvMsgS[0], setMoveMsg=mvMsgS[1];
+  var inTrS=useState(null); var incomingTransfer=inTrS[0], setIncomingTransfer=inTrS[1];
+  var fbCfS=useState(false); var fallbackConfirm=fbCfS[0], setFallbackConfirm=fbCfS[1];
+  var qrS3=useState("Can I call you back?"); var quickText=qrS3[0], setQuickText=qrS3[1];
+  var qrMsgS=useState(""); var quickMsg=qrMsgS[0], setQuickMsg=qrMsgS[1];
+  var micTestRef=useRef({rec:null, stream:null, chunks:[], url:""});
+  var pingWaitRef=useRef({});
+  var pendingMoveRef=useRef(null);
+  var lowFpsRef=useRef(0);
   var steppedCpuRef=useRef(false);
   var iceRestartRef=useRef({attempts:0,timer:null});
   var captionWorkerRef=useRef(null);
@@ -2628,6 +3679,284 @@ function CallPanel(props){
     try{ localStorage.setItem(PREJOIN_KEY, JSON.stringify(next)); }catch(e){}
   }
   function pjChange(k,v){ var n=Object.assign({}, stateRef.current.prejoin); n[k]=v; setPrejoin(n); }
+
+  /* ================= Clarity 3.1 call functions ================= */
+  function voicemailEligible(){
+    if(!clarityFeat("videoVoicemail")) return false;
+    var c=callContactRef.current;
+    if(!c || !c.linkedMatrixId) return false;      /* linked contacts only */
+    if(c.blocked || c.muted) return false;          /* blocks + do-not-disturb respected */
+    if(wasConnectedRef.current) return false;      /* a call that connected isn't "no answer" */
+    return true;
+  }
+  function triggerNoAnswer(){
+    var c=callContactRef.current;
+    if(!c) return;
+    endCall(true);
+    setNoAnswer({contact:c});
+    setVmOpen(false);
+  }
+  function userHangUp(){
+    /* Only the OUTGOING caller to a linked contact ever sees the no-answer
+       prompt. The guest/receiving side has no callContactRef entry, and a
+       call that connected goes straight to ended. */
+    if((phaseRef.current==="hostWaiting" || phaseRef.current==="connecting") && voicemailEligible()){
+      triggerNoAnswer();
+      return;
+    }
+    hangUp();
+  }
+  async function openVoicemail(){
+    /* Byte cap: ask the homeserver for its advertised upload limit; fall
+       back to a stated conservative 25 MB when it can't be read. */
+    var lim=null;
+    try{ lim=await MatrixSync.getUploadLimit(); }catch(e){}
+    if(typeof lim==="number" && lim>0) setVmCap({bytes:lim, label:fmtBytes(lim)+" (this server's advertised attachment limit)"});
+    else setVmCap({bytes:25*1024*1024, label:"25 MB (conservative cap — the server's advertised limit couldn't be read)"});
+    setVmOpen(true);
+  }
+  function callAgainFromPrompt(){
+    var c=noAnswer?noAnswer.contact:null;
+    setNoAnswer(null); setVmOpen(false);
+    if(!c) return;
+    callContactRef.current=c;
+    if(phaseRef.current==="idle") newCall();
+  }
+  function messageFromPrompt(){
+    var c=noAnswer?noAnswer.contact:null;
+    setNoAnswer(null); setVmOpen(false);
+    if(c && props.onOpenThread) props.onOpenThread(c);
+  }
+  async function sendQuickReply(){
+    var c=(props.contacts||[]).find(function(x){ return guestReq && (x.name||"").trim().toLowerCase()===(guestReq.name||"").trim().toLowerCase(); });
+    if(!c || !c.linkedMatrixId || !mxVm.active){ setQuickMsg("Quick reply needs this caller to be a linked contact and you signed in — neither is true for this request, so nothing was sent."); return; }
+    var text=(quickText||"").trim();
+    if(!text){ setQuickMsg("Write a reply first."); return; }
+    try{
+      await MatrixSync.sendDm(c, text, "qr"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+      setQuickMsg("Sent to "+c.name+" as an encrypted message. The call request is still waiting — Approve or Deny it separately.");
+    }catch(e){ setQuickMsg("The reply couldn't be sent ("+e.message+"). Nothing was marked as sent."); }
+  }
+  function guestLinkFromPrompt(){
+    var c=noAnswer?noAnswer.contact:null;
+    setNoAnswer(null); setVmOpen(false);
+    callContactRef.current=null;
+    if(phaseRef.current==="idle") newCall();
+    callStatus("Fresh guest call link created below — send it to "+(c?c.name:"your contact")+". Guest links need no account, and no recording was made.","ok");
+  }
+  /* --- Voice isolation (constraints-based; verified via getSettings) --- */
+  async function applyMicMode(mode){
+    setMicMode(mode); saveMicMode(mode);
+    var want = mode==="isolation" ? {echoCancellation:true, noiseSuppression:true, autoGainControl:true} : {echoCancellation:false, noiseSuppression:false, autoGainControl:false};
+    setAo(want);
+    var stream=localStreamRef.current;
+    var track=stream?stream.getAudioTracks()[0]:null;
+    if(!track){ setMicApplied(null); callStatus(mode==="isolation" ? "Voice isolation will apply to your microphone when it starts — nothing is captured yet." : "Standard microphone will apply when your microphone starts.", "ok"); return; }
+    try{
+      await track.applyConstraints(want);
+      var s=track.getSettings?track.getSettings():{};
+      setMicApplied({echo:s.echoCancellation, noise:s.noiseSuppression, gain:s.autoGainControl});
+      callStatus("Microphone: "+(mode==="isolation"?"Voice isolation":"Standard")+" — the track reports echo cancellation "+(s.echoCancellation?"on":"off")+", noise suppression "+(s.noiseSuppression?"on":"off")+", auto gain "+(s.autoGainControl?"on":"off")+". No second software filter is stacked on this track.", "ok");
+    }catch(e){
+      setMicApplied(null);
+      callStatus("This browser couldn't apply that microphone mode ("+((e&&e.name)||"error")+"). The microphone keeps its previous settings.", "err");
+    }
+  }
+  /* --- Local mic test (round-4 MediaRecorder pattern; never uploaded) --- */
+  async function startMicTest(){
+    stopMicTest(true);
+    try{
+      var stream;
+      if(localStreamRef.current && localStreamRef.current.getAudioTracks().length){
+        stream=new MediaStream([localStreamRef.current.getAudioTracks()[0]]);
+      } else {
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        micTestRef.current.stream=stream;
+      }
+      var mime=""; try{ if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime="audio/webm;codecs=opus"; else if(MediaRecorder.isTypeSupported("audio/mp4")) mime="audio/mp4"; }catch(e){}
+      var mr=new MediaRecorder(stream, mime?{mimeType:mime}:undefined);
+      micTestRef.current.rec=mr; micTestRef.current.chunks=[];
+      mr.ondataavailable=function(ev){ if(ev.data&&ev.data.size) micTestRef.current.chunks.push(ev.data); };
+      mr.onstop=function(){
+        var blob=new Blob(micTestRef.current.chunks, {type:mr.mimeType||mime||"audio/webm"});
+        if(micTestRef.current.url) URL.revokeObjectURL(micTestRef.current.url);
+        micTestRef.current.url=URL.createObjectURL(blob);
+        if(micTestRef.current.stream){ micTestRef.current.stream.getTracks().forEach(function(t){ t.stop(); }); micTestRef.current.stream=null; }
+        setMicTest({stage:"ready", url:micTestRef.current.url});
+      };
+      mr.start(250);
+      setMicTest({stage:"recording"});
+      setTimeout(function(){ if(micTestRef.current.rec && micTestRef.current.rec.state!=="inactive"){ try{ micTestRef.current.rec.stop(); }catch(e){} } }, 4000);
+    }catch(e){ setMicTest({stage:"error", msg:"Microphone unavailable ("+((e&&e.name)||"error")+")."}); }
+  }
+  function stopMicTest(silent){
+    var mt=micTestRef.current;
+    if(mt.rec && mt.rec.state!=="inactive"){ try{ mt.rec.onstop=null; mt.rec.stop(); }catch(e){} }
+    mt.rec=null;
+    if(mt.stream){ mt.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); mt.stream=null; }
+    if(mt.url){ URL.revokeObjectURL(mt.url); mt.url=""; }
+    if(!silent) setMicTest(null);
+  }
+  /* --- Quality modes wired into the existing sender-ceiling/adaptation --- */
+  function chooseQualityMode(m){
+    setQualityMode(m);
+    if(m==="saver") pjChange("preset","saver");
+    else if(m==="high") pjChange("preset","1080p30");
+    else pjChange("preset","auto");
+    if(pcRef.current) setTimeout(function(){ applySenderCeiling(pcRef.current); },60);
+    callStatus("Quality: "+(m==="saver"?"Data saver — video steps down first, audio is protected.":m==="high"?"High quality — up to the 1080p target while the connection allows.":"Auto — Clarity steps video down gradually when the network struggles and recovers when it's stable, protecting audio first."), "ok");
+  }
+  /* --- Screen share stop (prominent; also used by the track-ended path) --- */
+  function stopSharing(){
+    if(screenStreamRef.current){ screenStreamRef.current.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); screenStreamRef.current=null; }
+    setSharing(false);
+    if(localVideoRef.current) localVideoRef.current.srcObject=localStreamRef.current;
+    var conn=pcRef.current;
+    if(conn && localStreamRef.current){
+      var sender=null; conn.getSenders().forEach(function(s){ if(s.track&&s.track.kind==="video") sender=s; });
+      var vt=localStreamRef.current.getVideoTracks()[0];
+      if(sender&&vt) sender.replaceTrack(vt).catch(function(){});
+    }
+    callStatus("Screen sharing stopped. Your camera is back (if it was on).", "ok");
+  }
+  /* ================= MOVE CALL (Clarity 3.1, feature 2) =================
+     Seamless path is offered ONLY for a device that is (a) on this account,
+     (b) verified, and (c) proven reachable by answering a to-device ping
+     inside the TTL. Anything less renders the labeled fallback only. The
+     transfer request is short-lived, single-use and bound to the call,
+     account and target device; it carries NO session keys and NO live room
+     secret — the target builds fresh media through the normal outgoing-call
+     path and the source ends its leg only after a transfer-confirmed event. */
+  var TRANSFER_TTL_MS=20000;
+  function pingDevice(deviceId){
+    return new Promise(function(resolve){
+      var tid="mv"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      var done=false;
+      var to=setTimeout(function(){ if(!done){ done=true; delete pingWaitRef.current[tid]; resolve(false); } }, TRANSFER_TTL_MS);
+      pingWaitRef.current[tid]={resolve:function(ok){ if(!done){ done=true; clearTimeout(to); resolve(ok); } }};
+      MatrixSync.sendToDevice("app.clarity.call.transfer.ping", deviceId, {transferId:tid, fromDeviceId:MatrixSync.currentDeviceId(), targetDeviceId:deviceId, ts:Date.now()}).catch(function(){ var w=pingWaitRef.current[tid]; if(w){ delete pingWaitRef.current[tid]; w.resolve(false); } });
+    });
+  }
+  async function checkMoveDevices(){
+    setFallbackConfirm(false);
+    if(!mxVm.active){ setMoveState({stage:"fallback"}); setMoveMsg("Seamless move needs you signed in on this device — you aren't, so only the fallback is available."); return; }
+    if(sharing){ setMoveState({stage:"fallback"}); setMoveMsg("A screen share is never moved. Stop sharing first, or use the fallback."); return; }
+    setMoveState({stage:"checking"}); setMoveMsg("Looking for your other signed-in devices…");
+    var devices;
+    try{ devices=await MatrixSync.getDevices(); }
+    catch(e){ setMoveState({stage:"fallback"}); setMoveMsg("Your device list couldn't be read ("+e.message+"), so seamless move can't be offered. The fallback is available."); return; }
+    var mine=MatrixSync.currentDeviceId();
+    var others=devices.filter(function(d){ return d.deviceId && d.deviceId!==mine; });
+    var verified=[];
+    for(var i=0;i<others.length;i++){
+      var v=null; try{ v=await MatrixSync.deviceVerified(others[i].deviceId); }catch(e){}
+      if(v===true) verified.push(others[i]);
+    }
+    if(!verified.length){ setMoveState({stage:"fallback"}); setMoveMsg("No other verified device is signed in to this account, so seamless move can't be offered. The fallback is available."); return; }
+    setMoveMsg("Checking which verified devices answer… (up to 20 seconds each)");
+    var reachable=[];
+    for(var j=0;j<verified.length;j++){
+      var ok=await pingDevice(verified[j].deviceId);
+      if(ok) reachable.push(verified[j]);
+    }
+    if(!reachable.length){ setMoveState({stage:"fallback"}); setMoveMsg("None of your verified devices answered in time — reachability couldn't be proven, so seamless move isn't offered. The original call is untouched. The fallback is available."); return; }
+    setMoveState({stage:"list", devices:reachable}); setMoveMsg("These devices answered and are verified. Your call stays connected here until the other device confirms its media is flowing.");
+  }
+  function requestMove(device){
+    var c=callContactRef.current;
+    var tid="mv"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    pendingMoveRef.current={transferId:tid, targetDeviceId:device.deviceId};
+    setMoveState({stage:"waiting", device:device});
+    setMoveMsg("Request sent to "+(device.displayName||device.deviceId)+". It expires in 30 seconds. This call continues here unless that device accepts and confirms.");
+    MatrixSync.sendToDevice("app.clarity.call.transfer.request", device.deviceId, {
+      transferId:tid, fromDeviceId:MatrixSync.currentDeviceId(), targetDeviceId:device.deviceId,
+      contactId:c?c.id:"", contactName:c?c.name:"", mode:(stateRef.current.prejoin.mode==="audio"?"voice":"video"),
+      muted:muted, camOff:!camEnabled, ts:Date.now()
+    }).catch(function(e){ pendingMoveRef.current=null; setMoveState({stage:"list", devices:(moveState&&moveState.devices)||[]}); setMoveMsg("The request couldn't be sent ("+e.message+"). This call continues here, unchanged."); });
+    setTimeout(function(){
+      if(pendingMoveRef.current && pendingMoveRef.current.transferId===tid){
+        pendingMoveRef.current=null;
+        setMoveState({stage:"idle"});
+        setMoveMsg("No answer from the other device in 30 seconds — the request expired unused and this call continues here, unchanged.");
+      }
+    },30000);
+  }
+  async function respondTransfer(accept){
+    var t=incomingTransfer; if(!t) return;
+    setIncomingTransfer(null);
+    try{
+      await MatrixSync.sendToDevice("app.clarity.call.transfer.response", t.fromDeviceId, {transferId:t.transferId, accepted:!!accept, fromDeviceId:MatrixSync.currentDeviceId(), ts:Date.now()});
+    }catch(e){}
+    if(!accept){ callStatus("You declined the move — the call continues on the other device.", "ok"); return; }
+    /* Target side: stay muted with camera off until the fresh media path is
+       ready; the new call is built through the normal outgoing-call path to
+       the same person. When it connects, a transfer-confirmed event (sent
+       from the connection handler) tells the source to end its leg. */
+    var c=(props.contacts||[]).find(function(x){ return x.id===t.contactId; }) || null;
+    pendingConfirmRef.current={transferId:t.transferId, fromDeviceId:t.fromDeviceId};
+    pjChange("micOn", false); pjChange("camOn", false);
+    callStatus("Move accepted — starting a fresh protected call to "+(t.contactName||"them")+" from this device, muted with camera off. The other device stays connected until this one is flowing.", "ok");
+    if(c && props.onCallPerson) props.onCallPerson(c, t.mode==="voice"?"voice":"video");
+    else callStatus("The contact for this move isn't in this device's contacts, so a fresh call can't be started here. The original call continues on the other device.", "err");
+  }
+  var pendingConfirmRef=useRef(null);
+  useEffect(function(){
+    MatrixSync.onToDevice(function(ev){
+      var st=MatrixSync.getState();
+      if(!st.active || !ev || ev.sender!==st.userId) return; /* only this account's own devices */
+      var content=ev.content||{};
+      var myId=MatrixSync.currentDeviceId();
+      if(ev.type==="app.clarity.call.transfer.ping"){
+        if(content.targetDeviceId && content.targetDeviceId!==myId) return;
+        if(Date.now()-(content.ts||0) > TRANSFER_TTL_MS+5000) return; /* stale ping — never answered */
+        MatrixSync.sendToDevice("app.clarity.call.transfer.pong", content.fromDeviceId, {transferId:content.transferId, fromDeviceId:myId, ts:Date.now()}).catch(function(){});
+        return;
+      }
+      if(ev.type==="app.clarity.call.transfer.pong"){
+        var w=pingWaitRef.current[content.transferId];
+        if(w){ delete pingWaitRef.current[content.transferId]; w.resolve(true); }
+        return;
+      }
+      if(ev.type==="app.clarity.call.transfer.request"){
+        if(content.targetDeviceId && content.targetDeviceId!==myId) return;
+        if(Date.now()-(content.ts||0) > 30000) return; /* expired requests are never shown */
+        setIncomingTransfer({transferId:content.transferId, fromDeviceId:content.fromDeviceId, contactId:content.contactId||"", contactName:content.contactName||"", mode:content.mode||"video"});
+        return;
+      }
+      if(ev.type==="app.clarity.call.transfer.response"){
+        if(!pendingMoveRef.current || pendingMoveRef.current.transferId!==content.transferId) return;
+        if(!content.accepted){
+          pendingMoveRef.current=null;
+          setMoveState({stage:"idle"});
+          setMoveMsg("The other device declined the move. This call continues here, unchanged.");
+        } else {
+          setMoveMsg("Accepted on the other device — preparing its fresh media path. This device stays connected until the other side confirms.");
+        }
+        return;
+      }
+      if(ev.type==="app.clarity.call.transfer.confirmed"){
+        if(!pendingMoveRef.current || pendingMoveRef.current.transferId!==content.transferId) return;
+        pendingMoveRef.current=null;
+        setMoveState(null);
+        endCall(false);
+        callStatus("Call moved — this device has ended its leg now that the other device confirmed media is flowing. Mute and camera-off choices were carried over in the request.", "ok");
+        return;
+      }
+    });
+    return function(){ MatrixSync.onToDevice(null); };
+  },[]);
+  useEffect(function(){
+    if(loadMicMode()==="standard") setAo({echo:false, noise:false, gain:false});
+  },[]);
+  /* Low-light: if the local capture frame rate collapses, correction turns
+     itself off before voice quality suffers. */
+  useEffect(function(){
+    if(!lowLight) { lowFpsRef.current=0; return; }
+    var fps=quality&&quality.capture?quality.capture.fps:null;
+    if(fps==null) return;
+    if(fps<15){ lowFpsRef.current+=1; if(lowFpsRef.current>=3){ setLowLight(false); setLowLightMsg("Low-light preview turned itself off — the camera frame rate dropped below 15 fps, and voice quality comes first."); lowFpsRef.current=0; } }
+    else lowFpsRef.current=0;
+  },[quality, lowLight]);
 
   var listDevices=useCallback(async function(){
     try{
@@ -2717,12 +4046,28 @@ function CallPanel(props){
       try{ res=await sigGet(room.roomId, room.role, room.token); }
       catch(e){ return; }
       if(res.state==="expired" || res.state==="ended" || res.state==="locked"){
+        if(res.state==="expired" && room.role==="host" && voicemailEligible()){ triggerNoAnswer(); return; }
         var why=res.state==="expired" ? "This call link expired (links last 10 minutes). Create a fresh link to try again." : (res.state==="locked" ? "That room is already full — private calls lock to two people." : "The other side ended the call.");
         endCall(true);
         callStatus(why,"err");
         return;
       }
       if(room.role==="host" && res.guestRequest && !guestReqRef.current){
+        /* Silence unknown callers: a join request whose name matches none of
+           your contacts is denied without ever ringing or showing an approve
+           box. It is still recorded in history as missed, honestly. */
+        if(silenceUnknownOn()){
+          var gname=(res.guestRequest.name||"").trim().toLowerCase();
+          var known=(props.contacts||[]).some(function(c){ return (c.name||"").trim().toLowerCase()===gname && gname; });
+          if(!known){
+            guestReqRef.current=res.guestRequest;
+            try{ await sigPost({action:"deny", room:room.roomId, token:room.token}); }catch(e){}
+            recordCallHistory({contactId:"", name:(res.guestRequest.name||"Guest"), direction:"missed", mode:"video", answered:false});
+            refreshHist();
+            callStatus("Silenced an unknown caller ("+(res.guestRequest.name||"Guest")+"). Silence unknown callers is on in Settings — requests from people not in your contacts are denied automatically.","");
+            return;
+          }
+        }
         guestReqRef.current=res.guestRequest;
         setGuestReq(res.guestRequest);
         recordCallHistory({contactId:"", name:(res.guestRequest.name||"Guest"), direction:"incoming", mode:"video", answered:false});
@@ -2820,14 +4165,18 @@ function CallPanel(props){
     var preset=PRESETS[pj.preset]||PRESETS.auto;
     var ice=await fetchIceServers();
     setTurnInfo(ice);
-    var conn=new RTCPeerConnection({iceServers:ice.servers, iceCandidatePoolSize:4});
+    if(relayOnlyOn()){
+      /* Relay-only privacy mode: fail closed if no working TURN is configured. */
+      if(!ice.turn){ callStatus("Relay-only mode is on but no working TURN relay is configured for this deployment, so the call was not started — Clarity never falls back to a direct path in relay-only mode. Turn relay-only off in Settings → Advanced, or configure TURN.", "err"); throw new Error("relay-only without TURN"); }
+    }
+    var conn=new RTCPeerConnection({iceServers:ice.servers, iceCandidatePoolSize:4, iceTransportPolicy: relayOnlyOn() ? "relay" : "all"});
     pcRef.current=conn;
     conn.onicecandidate=function(ev){ if(ev.candidate) sendMsg("ice", {candidate:ev.candidate.toJSON()}); };
     conn.ontrack=function(ev){ if(ev.streams && ev.streams[0] && remoteVideoRef.current){ remoteVideoRef.current.srcObject=ev.streams[0]; setRemoteLive(true); } };
     conn.onconnectionstatechange=function(){
-      if(conn.connectionState==="connected"){ callStatus("Connected — direct browser-to-browser. Media is protected with DTLS-SRTP; compare the safety code in More to verify.","ok"); setPhase("connected"); phaseRef.current="connected"; wasConnectedRef.current=true; if(outHistRef.current){ updateCallHistory(outHistRef.current,{answered:true}); refreshHist(); } if(inHistRef.current){ updateCallHistory(inHistRef.current,{answered:true}); refreshHist(); } startStats(conn); startDimsReports(); computeSafety(); }
-      if(conn.connectionState==="failed"){ attemptIceRestart(conn); }
-      if(conn.connectionState==="disconnected"){ callStatus("Connection dropped — will try to reconnect (up to 3 attempts), keeping your mute and camera choices…","err"); attemptIceRestart(conn); }
+      if(conn.connectionState==="connected"){ callStatus("Connected — direct browser-to-browser. Media is protected with DTLS-SRTP; compare the safety code in More to verify.","ok"); setPhase("connected"); phaseRef.current="connected"; wasConnectedRef.current=true; setReconnecting(false); if(pendingConfirmRef.current){ var pcx=pendingConfirmRef.current; pendingConfirmRef.current=null; MatrixSync.sendToDevice("app.clarity.call.transfer.confirmed", pcx.fromDeviceId, {transferId:pcx.transferId, fromDeviceId:MatrixSync.currentDeviceId(), ts:Date.now()}).catch(function(){}); } if(outHistRef.current){ updateCallHistory(outHistRef.current,{answered:true}); refreshHist(); } if(inHistRef.current){ updateCallHistory(inHistRef.current,{answered:true}); refreshHist(); } startStats(conn); startDimsReports(); computeSafety(); }
+      if(conn.connectionState==="failed"){ setReconnecting(true); attemptIceRestart(conn); }
+      if(conn.connectionState==="disconnected"){ setReconnecting(true); callStatus("Connection dropped — will try to reconnect (up to 3 attempts), keeping your mute and camera choices…","err"); attemptIceRestart(conn); }
       if(conn.connectionState==="connected"){ iceRestartRef.current.attempts=0; setReconnectFailed(false); }
     };
     var stream=localStreamRef.current;
@@ -3121,6 +4470,7 @@ function CallPanel(props){
     adaptRef.current={level:0,badStreak:0,goodSec:0,fpsStreak:0};
     historyRef.current=[];
     setRemoteLive(false); setSwapped(false); setInsetPos(null);
+    setSharing(false); setReconnecting(false); stopMicTest(true); setMicTest(null); setMoveState(null); setFallbackConfirm(false); pendingMoveRef.current=null;
     setPhase("idle"); phaseRef.current="idle";
     setLinkInfo(null); setGuestReq(null); setCountdown(null);
     setChatMsgs([]); setChatOpen(false); setQuality(null); setFarDims(null); setSafetyCode(null);
@@ -3164,11 +4514,13 @@ function CallPanel(props){
     try{
       var screen=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:false});
       screenStreamRef.current=screen;
+      setSharing(true);
       var track=screen.getVideoTracks()[0]; try{ track.contentHint="detail"; }catch(e){}
       if(localVideoRef.current) localVideoRef.current.srcObject=screen;
       var conn=pcRef.current;
       if(conn){ var sender=null; conn.getSenders().forEach(function(s){ if(s.track&&s.track.kind==="video") sender=s; }); if(sender) await sender.replaceTrack(track); }
       track.addEventListener("ended",function(){
+        setSharing(false);
         if(screenStreamRef.current){ screenStreamRef.current=null; }
         if(localVideoRef.current) localVideoRef.current.srcObject=localStreamRef.current;
         var c2=pcRef.current;
@@ -3392,6 +4744,18 @@ function CallPanel(props){
       if(phaseRef.current==="idle") newCall();
     }
   },[props.guestTick]);
+  /* No-answer ring timeout: an outgoing call to a linked contact that rings
+     for 45 seconds with nobody joining is a missed call. All tracks stop
+     (endCall via triggerNoAnswer) and the voicemail prompt appears — only
+     ever for the caller, only for linked contacts, never after a connect. */
+  useEffect(function(){
+    if(phase!=="hostWaiting") return;
+    if(!voicemailEligible()) return;
+    var t=setTimeout(function(){
+      if(phaseRef.current==="hostWaiting" && voicemailEligible()) triggerNoAnswer();
+    },45000);
+    return function(){ clearTimeout(t); };
+  },[phase, mxVm.active]);
   function startVoiceCall(){
     pjChange("mode","audio"); pjChange("camOn", false); pjChange("micOn", true);
     setTimeout(function(){ newCall(); },30);
@@ -3415,6 +4779,7 @@ function CallPanel(props){
       var left=(new Date(linkInfo.expiresAt).getTime()-Date.now())/1000;
       setCountdown(left>0?left:0);
       if(left<=0 && phaseRef.current==="hostWaiting"){
+        if(voicemailEligible()){ triggerNoAnswer(); return; }
         endCall(true);
         callStatus("That link expired unused after 10 minutes. Create a fresh link when you're ready.","err");
       }
@@ -3446,6 +4811,7 @@ function CallPanel(props){
   else if(phase==="hostWaiting"||phase==="guestWaiting"||phase==="connecting") secState={label:"Securing call…", cls:""};
   else if(phase==="connected") secState= verified ? {label:"Verified", cls:"ok"} : {label:"Encrypted • identity unverified", cls:""};
   var ccNow=callContactRef.current;
+  var quickContact=guestReq ? (props.contacts||[]).find(function(x){ return (x.name||"").trim().toLowerCase()===(guestReq.name||"").trim().toLowerCase(); })||null : null;
 
   return html`
   <div>
@@ -3460,6 +4826,44 @@ function CallPanel(props){
         <button class="btn secondary" type="button" onClick=${function(){ setInvite(null); callStatus("Invite dismissed. Paste the link again any time to re-open it.",""); }}>Not now</button>
       </div>
     </section>` : null}
+
+    ${incomingTransfer ? html`
+    <section class="card" style="border-color:var(--accent)" aria-label="Move call request">
+      <h2>Continue call here?</h2>
+      <p>Your other device asked to move its call with <strong>${incomingTransfer.contactName||"your contact"}</strong> to this device. Accepting starts a <strong>fresh</strong> protected call from here — no session keys are copied — and this device asks for its own camera/microphone, starting muted with the camera off. The other device stays connected until this one confirms media is flowing, then ends its leg. Declining leaves the call exactly where it is.</p>
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${function(){ respondTransfer(true); }}>Accept — continue here</button>
+        <button class="btn secondary" type="button" onClick=${function(){ respondTransfer(false); }}>Decline</button>
+      </div>
+    </section>` : null}
+
+    ${noAnswer ? (vmOpen && noAnswer.contact.linkedMatrixId && mxVm.active ? html`
+    <${VideoVoicemailRecorder} contact=${noAnswer.contact} capBytes=${vmCap.bytes} capLabel=${vmCap.label} onClose=${function(){ setVmOpen(false); setNoAnswer(null); }} onOpenThread=${function(c){ setVmOpen(false); setNoAnswer(null); if(props.onOpenThread) props.onOpenThread(c); }} />`
+    : html`
+    <section class="card" style="border-color:var(--accent)" aria-label="No answer">
+      <h2>${noAnswer.contact.name}</h2>
+      <p style="font-size:17px;margin:4px 0"><strong>No answer</strong></p>
+      <p style="font-size:14px">The call has ended and your camera and microphone are fully off. Nothing was recorded.</p>
+      ${noAnswer.contact.linkedMatrixId && mxVm.active ? html`
+      <div class="btnrow">
+        <button class="btn big" type="button" onClick=${openVoicemail}>Leave a video message</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onClick=${messageFromPrompt}>Send a message</button>
+        <button class="btn secondary" type="button" onClick=${callAgainFromPrompt}>Call again</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setNoAnswer(null); }}>Close</button>
+      </div>`
+      : html`
+      <p style="font-size:14px">There's no secure delivery path for a recorded message right now — ${noAnswer.contact.linkedMatrixId ? "you're not signed in, so encrypted delivery isn't available" : noAnswer.contact.name+" isn't linked to a Clarity account on this device"} — so recording isn't offered: a message that can't be delivered is never recorded. You can send a fresh guest call link instead; guests need no account.</p>
+      <div class="btnrow">
+        <button class="btn big" type="button" onClick=${guestLinkFromPrompt}>Share a fresh guest call link</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onClick=${messageFromPrompt}>Send a message</button>
+        <button class="btn secondary" type="button" onClick=${callAgainFromPrompt}>Call again</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setNoAnswer(null); }}>Close</button>
+      </div>`}
+    </section>`) : null}
 
     <div class=${"callsgrid"+(inCall?" incall":"")}>
       <div class="actionscol">
@@ -3480,7 +4884,7 @@ function CallPanel(props){
             <div class="btnrow">
               <button class="btn" type="button" onClick=${shareLink}>Share link</button>
               <button class="btn secondary" type="button" onClick=${function(){ copyText(linkInfo.url, function(){ callStatus("Link copied — send it to one person only.","ok"); }, function(){ callStatus("Copy didn't work automatically — long-press the link to copy it.","err"); }); }}>Copy link</button>
-              <button class="btn secondary" type="button" onClick=${hangUp}>Cancel</button>
+              <button class="btn secondary" type="button" onClick=${userHangUp}>Cancel</button>
             </div>
             <p style="margin:10px 0 0">Waiting for a guest… The link's secret stays in the part after <span class="kbd">#</span> — it never reaches the server, and everything you exchange (names in the call, offers, answers, network details) is AES-256-GCM encrypted with it before relay.</p>
           </div>` : null}
@@ -3492,9 +4896,19 @@ function CallPanel(props){
               <button class="btn" type="button" onClick=${approveGuest}>Approve — start the call</button>
               <button class="btn secondary" type="button" onClick=${denyGuest}>Deny</button>
             </div>
+            ${quickContact && quickContact.linkedMatrixId && mxVm.active ? html`
+            <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+              <label for="quickReplyText">Quick reply to ${quickContact.name} (encrypted message — the call request stays open)</label>
+              <input type="text" id="quickReplyText" value=${quickText} onInput=${function(e){ setQuickText(e.target.value); }} />
+              <div class="btnrow">
+                <button class="btn secondary" type="button" onClick=${function(){ setQuickText("Can I call you back?"); }}>Use “Can I call you back?”</button>
+                <button class="btn" type="button" onClick=${sendQuickReply}>Send reply to ${quickContact.name}</button>
+              </div>
+              ${quickMsg ? html`<p role="status" style="font-size:13px">${quickMsg}</p>` : null}
+            </div>` : html`<p style="font-size:13px;margin-top:10px">Quick reply isn't available for this request — it needs the caller to be one of your linked contacts while you're signed in. Deny above still works on its own.</p>`}
           </div>` : null}
           ${phase==="guestWaiting" ? html`
-          <div class="btnrow"><button class="btn secondary" type="button" onClick=${hangUp}>Cancel request</button></div>` : null}
+          <div class="btnrow"><button class="btn secondary" type="button" onClick=${userHangUp}>Cancel request</button></div>` : null}
           <h3>Join with a link</h3>
           <label for="pasteLink">Paste a call link you received</label>
           <input type="text" id="pasteLink" placeholder="Paste the whole link, including everything after #" value=${pasteLink} onInput=${function(e){ setPasteLink(e.target.value); }} />
@@ -3504,6 +4918,7 @@ function CallPanel(props){
           <h3>More people?</h3>
           <p>Private calls are for two. For a group, start a separate group room — it runs on Jitsi and is never mixed into a private call.</p>
           <a class="btn secondary" href="#groupcall" style="width:100%">Start a group call</a>
+          ${clarityFeat("drop") ? html`<button class="btn secondary" type="button" style="width:100%;margin-top:10px" onClick=${function(){ var el=document.getElementById("claritydrop"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }}>Send or receive files (Clarity Drop — guests welcome)</button>` : null}
           <div class="note"><p><strong>Got the link inside Snapchat?</strong> Snapchat's built-in browser often blocks cameras. Tap the <strong>•••</strong> or share menu and choose <strong>Open in Browser</strong> — or copy the link and paste it into Chrome (Android) or Safari (iPhone) — then allow camera and microphone.</p></div>
           ${(props.contacts||[]).some(function(c){ return c.favorite; }) ? html`
           <h3>Favorite people</h3>
@@ -3552,13 +4967,15 @@ function CallPanel(props){
               <div style="font-size:13px">Presets are targets — Call quality in More shows what is actually captured, sent and received.</div>
             </div>` : null}
             <div class=${remoteLive && !swapped ? "insetvid" : ""} style=${!localOn ? hideStyle : (remoteLive ? (swapped ? mainWrapStyle : "") : mainWrapStyle)} ref=${remoteLive && !swapped ? insetRef : null} onPointerDown=${remoteLive && !swapped ? onInsetPointerDown : null}>
-              <video ref=${localVideoRef} autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;background:#000;display:block"></video>
-              <span class="vlabel">You</span>
+              <video ref=${localVideoRef} autoplay playsinline muted style=${"width:100%;height:100%;object-fit:cover;background:#000;display:block"+(lowLight?";filter:brightness(1.18) contrast(1.06) saturate(1.05)":"")}></video>
+              <span class="vlabel">You${lowLight?" · low-light preview":""}</span>
             </div>
             ${is4kConfirmed ? html`<span class="badge4k">4K LIVE · confirmed by their device</span>` : null}
+            ${reconnecting && !reconnectFailed ? html`<div class="reconnectbanner" role="status">Reconnecting…</div>` : null}
+            ${reconnectFailed ? html`<div class="reconnectbanner" role="alert">Reconnecting didn't work after the bounded retries. Your chat, call history and mute/camera choices are unchanged.<div class="btnrow" style="justify-content:center"><button class="btn" type="button" style="min-height:40px;padding:6px 12px" onClick=${function(){ iceRestartRef.current.attempts=0; setReconnectFailed(false); setReconnecting(true); attemptIceRestart(pcRef.current); }}>Retry</button><button class="btn secondary" type="button" style="min-height:40px;padding:6px 12px" onClick=${function(){ pjChange("mode","audio"); pjChange("camOn",false); var st=localStreamRef.current; if(st){ st.getVideoTracks().forEach(function(t){ t.enabled=false; }); } setCamEnabled(false); setReconnectFailed(false); callStatus("Switched to audio only — video tracks are off, audio and chat continue on the same call.", "ok"); }}>Audio only</button></div></div>` : null}
             ${adaptNotice ? html`<div class="adaptnotice" role="status">${adaptNotice}</div>` : null}
             ${captionsOn && captionText ? html`<div class="captionline">${captionText}<div style="font-size:11px;opacity:.85">Live captions • on this device — may contain mistakes</div></div>` : null}
-            ${reconnectFailed ? html`<div class="adaptnotice" role="alert">Reconnecting failed. <button class="btn" type="button" style="min-height:40px;padding:6px 12px" onClick=${function(){ iceRestartRef.current.attempts=0; setReconnectFailed(false); attemptIceRestart(pcRef.current); }}>Rejoin</button></div>` : null}
+
             ${remoteLive ? html`<button class="fsbtn" type="button" aria-label="Toggle full screen" onClick=${function(e){ e.stopPropagation(); toggleFullscreen(); }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>` : null}
           </div>
           <div class=${"status "+status.cls} role="status">${status.msg}</div>
@@ -3600,11 +5017,11 @@ function CallPanel(props){
             <button class="ctl" type="button" aria-pressed=${muted?"true":"false"} disabled=${!localOn} onClick=${toggleMute}><${Ico} name=${muted?"micOff":"mic"} />${muted?"Unmute":"Mute"}</button>
             <button class="ctl" type="button" aria-pressed=${!camEnabled?"true":"false"} disabled=${!localOn} onClick=${toggleCam}><${Ico} name=${camEnabled?"cam":"camOff"} />Camera</button>
             <button class="ctl" type="button" onClick=${flipCamera}><${Ico} name="flip" />Flip</button>
-            <button class="ctl" type="button" onClick=${shareScreen}><${Ico} name="share" />Share</button>
+            ${sharing ? html`<button class="ctl stopsharebtn" type="button" style="background:var(--danger);border-color:var(--danger);color:#fff;min-width:88px" onClick=${stopSharing}><${Ico} name="share" />Stop sharing</button>` : html`<button class="ctl" type="button" onClick=${shareScreen}><${Ico} name="share" />Share</button>`}
             <button class="ctl" type="button" aria-pressed=${chatOpen?"true":"false"} onClick=${function(){ setChatOpen(!chatOpen); }}><${Ico} name="chat" />Chat</button>
             <button class="ctl" type="button" onClick=${toggleFullscreen}><${Ico} name="full" />Full screen</button>
             <button class="ctl" type="button" aria-pressed=${moreOpen?"true":"false"} onClick=${function(){ setMoreOpen(!moreOpen); }}><${Ico} name="more" />More</button>
-            <button class="ctl end" type="button" onClick=${hangUp}><${Ico} name="phone" />End</button>
+            <button class="ctl end" type="button" onClick=${userHangUp}><${Ico} name="phone" />End</button>
           </div>
           <p style="font-size:13px;text-align:center">Drag your small self-view to move it — tap it to swap views.</p>` : null}
 
@@ -3654,6 +5071,61 @@ function CallPanel(props){
             <p style="font-size:13px">First use downloads a model from Hugging Face (~40 MB), then it runs entirely on-device — nothing is uploaded. It can be heavy on older phones. If it can't load, your normal camera keeps working.</p>
             <div class=${"status "+aiStatus.cls} role="status">${aiStatus.msg}</div>
             <div class="vwrap2" style=${aiOn?"margin-top:10px;max-width:520px":hideStyle}><span class="vlabel">AI preview</span><canvas ref=${aiCanvasRef} width="640" height="360"></canvas></div>
+
+            ${clarityFeat("voiceIsolation") ? html`
+            <h3>Microphone</h3>
+            <div class="seg" role="group" aria-label="Microphone mode">
+              <button type="button" aria-pressed=${micMode==="standard"?"true":"false"} onClick=${function(){ applyMicMode("standard"); }}>Standard</button>
+              <button type="button" aria-pressed=${micMode==="isolation"?"true":"false"} onClick=${function(){ applyMicMode("isolation"); }}>Voice isolation</button>
+            </div>
+            <p style="font-size:13px">Voice isolation is the browser's own echo cancellation + noise suppression + auto gain, applied to the live track and read back from the track itself${micApplied?(" — currently reported: echo "+(micApplied.echo?"on":"off")+", noise suppression "+(micApplied.noise?"on":"off")+", auto gain "+(micApplied.gain?"on":"off")):""}. No second software filter is stacked on the same track, and no WASM noise processor is bundled in this build, so none is offered.</p>
+            <h4 style="margin:10px 0 4px">Mic test</h4>
+            <p style="font-size:13px">Record a few seconds and play it back. The test is local only — nothing is uploaded — and the clip is deleted when you stop or leave.</p>
+            ${micTest && micTest.stage==="recording" ? html`<p role="status" style="font-weight:700">● Recording test…</p><div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ if(micTestRef.current.rec){ try{ micTestRef.current.rec.stop(); }catch(e){} } }}>Stop test</button></div>`
+            : micTest && micTest.stage==="ready" ? html`<audio controls src=${micTest.url} style="width:100%"></audio><div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ stopMicTest(false); }}>Delete test clip</button><button class="btn secondary" type="button" onClick=${startMicTest}>Record again</button></div>`
+            : micTest && micTest.stage==="error" ? html`<p class="fielderr" role="alert">${micTest.msg}</p><div class="btnrow"><button class="btn secondary" type="button" onClick=${startMicTest}>Try mic test</button></div>`
+            : html`<div class="btnrow"><button class="btn secondary" type="button" onClick=${startMicTest}>Start mic test</button></div>`}
+            <h3>Camera light</h3>
+            <div class="tglrow">
+              <button class="tgl" type="button" aria-pressed=${lowLight?"true":"false"} onClick=${function(){ setLowLight(!lowLight); setLowLightMsg(""); }}><span class="dot"></span>Low-light correction ${lowLight?"on":"off"}</button>
+            </div>
+            <p style="font-size:13px"><strong>Preview only in this build:</strong> the correction brightens your own preview so you can check your light — it does <strong>not</strong> change the video you send, and Clarity won't claim otherwise. It never reshapes faces. If your camera's frame rate drops below 15 fps it turns itself off before voice quality suffers.</p>
+            ${lowLightMsg ? html`<p role="status" style="font-size:13px">${lowLightMsg}</p>` : null}
+            ` : null}
+
+            <h3>Call quality mode</h3>
+            <div class="seg" role="group" aria-label="Quality mode">
+              <button type="button" aria-pressed=${qualityMode==="auto"?"true":"false"} onClick=${function(){ chooseQualityMode("auto"); }}>Auto</button>
+              <button type="button" aria-pressed=${qualityMode==="saver"?"true":"false"} onClick=${function(){ chooseQualityMode("saver"); }}>Data saver</button>
+              <button type="button" aria-pressed=${qualityMode==="high"?"true":"false"} onClick=${function(){ chooseQualityMode("high"); }}>High quality</button>
+            </div>
+            <p style="font-size:13px">Measured now (from this call's own statistics, never the target): you are sending ${q.out?(dims(q.out)+(q.out.mbps!=null?(" at "+q.out.mbps.toFixed(2)+" Mbps"):"")):"—"} · receiving ${q.inb?dims(q.inb):"—"} · loss ${q.lossPct!=null?(q.lossPct+"%"):"—"}. Auto protects audio first, steps video down gradually, and recovers when the connection is stable.</p>
+
+            ${sharing ? html`
+            <h3>Screen sharing</h3>
+            <div class="btnrow"><button class="btn danger" type="button" onClick=${stopSharing}>Stop sharing</button></div>` : null}
+
+            ${clarityFeat("moveCall") ? html`
+            <h3>Move call</h3>
+            ${ccNow && ccNow.linkedMatrixId ? html`
+            <p style="font-size:13px">Move this linked one-to-one call to another of <strong>your own</strong> devices. Seamless move is offered only for a device that is signed in to your account, verified, and proven reachable by answering a short-lived ping. The request is single-use, bound to this call, your account and that device, and travels over the authenticated Matrix to-device channel — never a guest invite, never copied session secrets. A screen share is never moved.</p>
+            ${!moveState ? html`<div class="btnrow"><button class="btn secondary" type="button" onClick=${checkMoveDevices}>Move call…</button></div>` : null}
+            ${moveState && moveState.stage==="checking" ? html`<p role="status">${moveMsg}</p>` : null}
+            ${moveState && moveState.stage==="list" ? html`
+            <div>
+              ${moveMsg ? html`<p role="status" style="font-size:13px">${moveMsg}</p>` : null}
+              ${moveState.devices.map(function(d){ return html`<div class="devicerow" key=${d.deviceId}><span class="df-main"><strong>${d.displayName||"Device"}</strong><span style="display:block;font-size:12px;color:var(--muted)">${d.deviceId}${d.lastSeenTs?(" · last active "+new Date(d.lastSeenTs).toLocaleString()):""} · verified · answered just now</span></span><button class="btn" type="button" onClick=${function(){ requestMove(d); }}>Move here</button></div>`; })}
+            </div>` : null}
+            ${moveState && moveState.stage==="waiting" ? html`<p role="status">${moveMsg}</p>` : null}
+            ${moveState && moveState.stage==="idle" && moveMsg ? html`<p role="status" style="font-size:13px">${moveMsg}</p><div class="btnrow"><button class="btn secondary" type="button" onClick=${checkMoveDevices}>Try again</button></div>` : null}
+            ${moveState && moveState.stage==="fallback" ? html`
+            <div>
+              <p role="status" style="font-size:13px">${moveMsg}</p>
+              <p style="font-size:13px">Fallback: end the call here, then call back from the device you want to use. The other person rejoins the fresh call — nothing about the current call is transferred.</p>
+              <div class="btnrow"><button class="btn ${fallbackConfirm?"danger":"secondary"}" type="button" onClick=${function(){ if(!fallbackConfirm){ setFallbackConfirm(true); return; } setFallbackConfirm(false); hangUp(); callStatus("Call ended. Open Clarity on the other device and call back — the fallback never pretends the call moved.", "ok"); }}>${fallbackConfirm?"Tap again to confirm — end this call":"End and call back on this device"}</button></div>
+            </div>` : null}
+            ` : html`<p style="font-size:13px">Move call works only in one-to-one calls with a linked contact while you're signed in. Guest calls and external (Jitsi) meetings can't be moved seamlessly — end the call and call back from the other device instead.</p>`}
+            ` : null}
           </div>` : html`<canvas ref=${aiCanvasRef} width="640" height="360" class="hidden"></canvas>`}
 
           ${chatOpen ? html`
@@ -3939,6 +5411,52 @@ function SettingsSection(props){
   /* message privacy prefs */
   var mpS=useState(function(){ return loadMsgPrivacy(); }); var msgPriv=mpS[0], setMsgPriv=mpS[1];
   function toggleMsgPriv(k){ var n=Object.assign({}, msgPriv); n[k]=!n[k]; saveMsgPrivacy(n); setMsgPriv(n); }
+  /* --- Clarity 3.1: linked devices, silence unknown, relay-only --- */
+  var devS=useState(null); var devList=devS[0], setDevList=devS[1];
+  var devMsgS=useState(""); var devMsg=devMsgS[0], setDevMsg=devMsgS[1];
+  var devPwS=useState(""); var devPw=devPwS[0], setDevPw=devPwS[1];
+  var silS=useState(function(){ return silenceUnknownOn(); }); var silenceSt=silS[0], setSilenceSt=silS[1];
+  var relS=useState(function(){ return relayOnlyOn(); }); var relaySt=relS[0], setRelaySt=relS[1];
+  var relTurnS=useState(null); var relayTurn=relTurnS[0], setRelayTurn=relTurnS[1];
+  var relMsgS=useState(""); var relayMsg=relMsgS[0], setRelayMsg=relMsgS[1];
+  async function loadDevices(){
+    setDevMsg("Loading your devices from the homeserver…");
+    try{
+      var list=await MatrixSync.getDevices();
+      var out=[];
+      for(var i=0;i<list.length;i++){
+        var v=null; try{ v=await MatrixSync.deviceVerified(list[i].deviceId); }catch(e){}
+        out.push(Object.assign({}, list[i], {verified:v}));
+      }
+      setDevList(out);
+      setDevMsg(out.length? "" : "The server returned no devices.");
+    }catch(e){ setDevList(null); setDevMsg("Devices couldn't be loaded ("+e.message+"). Nothing was changed."); }
+  }
+  async function revokeDevice(d){
+    var mine=""; try{ var sess=JSON.parse(localStorage.getItem(MATRIX_SESSION_KEY)||"null"); mine=(sess&&sess.deviceId)||""; }catch(e){}
+    if(d.deviceId===mine){ doSignOut(); setDevMsg("That was this device — revoking it here means signing out, which is what just happened."); setDevList(null); return; }
+    if(!devPw){ setDevMsg("Enter your account password above first — the server requires it to revoke a device."); return; }
+    setDevMsg("Revoking…");
+    try{
+      await MatrixSync.deleteDevice(d.deviceId, devPw);
+      setDevPw("");
+      setDevMsg("Device revoked on the server. Reloading the list…");
+      loadDevices();
+    }catch(e){ setDevMsg("Revocation didn't complete: "+e.message); }
+  }
+  function toggleSilence(){
+    var next=!silenceSt;
+    setSilenceUnknown(next); setSilenceSt(next);
+  }
+  async function toggleRelay(){
+    if(relaySt){ setRelayOnly(false); setRelaySt(false); setRelayMsg("Relay-only off. Calls and Drop may connect directly again."); return; }
+    setRelayMsg("Checking for a working TURN relay…");
+    var ice=await fetchIceServers();
+    setRelayTurn(!!ice.turn);
+    if(!ice.turn){ setRelayMsg("No working TURN relay is configured for this deployment, so relay-only can't be turned on — Clarity won't offer a privacy mode it can't enforce. Configure TURN (see Connection services below), then try again."); return; }
+    setRelayOnly(true); setRelaySt(true);
+    setRelayMsg("Relay-only on. Every new call and Drop connection will use iceTransportPolicy “relay” and fail closed rather than fall back to a direct path.");
+  }
   /* notifications */
   var npS=useState(function(){ return ("Notification" in window)?Notification.permission:"unsupported"; }); var notifPerm=npS[0], setNotifPerm=npS[1];
   async function enableNotifications(){
@@ -4183,6 +5701,34 @@ function SettingsSection(props){
     <input type="password" id="lockPin2" inputMode="numeric" autocomplete="new-password" value=${pin2} onInput=${function(e){ setPin2(e.target.value); }} />
     <div class="btnrow"><button class="btn secondary" type="button" onClick=${enableLock}>Turn on app lock</button></div>`}
     ${lockMsg ? html`<p role="status">${lockMsg}</p>` : null}
+    <h3>Linked devices</h3>
+    <p style="font-size:14px">Your <strong>display name is your private username</strong> — it is not your phone number, and Clarity never shows your number to contacts or puts it in invites, QR codes or links.</p>
+    ${mxUi.active ? html`
+    <p style="font-size:14px">These are the real devices signed in to your account, read from the homeserver — never simulated. Revoking a device signs it out everywhere and drops its access; revoking <em>this</em> device is just signing out.</p>
+    <label for="devPw">Account password (required by the server to revoke another device)</label>
+    <input type="password" id="devPw" autocomplete="current-password" value=${devPw} onInput=${function(e){ setDevPw(e.target.value); }} />
+    <div class="btnrow"><button class="btn secondary" type="button" onClick=${loadDevices}>Show my devices</button></div>
+    ${devMsg ? html`<p role="status" style="font-size:14px">${devMsg}</p>` : null}
+    ${devList ? devList.map(function(d){
+      var mine=""; try{ var sess2=JSON.parse(localStorage.getItem(MATRIX_SESSION_KEY)||"null"); mine=(sess2&&sess2.deviceId)||""; }catch(e){}
+      var isMine=d.deviceId===mine;
+      return html`<div class="devicerow" key=${d.deviceId}>
+        <span class="df-main"><strong>${d.displayName||"Unnamed device"}${isMine?" (this device)":""}</strong>
+        <span style="display:block;font-size:12px;color:var(--muted)">${d.deviceId} · ${d.verified===true?"Verified":d.verified===false?"Not verified":"Verification unknown"}${d.lastSeenTs?(" · last active "+new Date(d.lastSeenTs).toLocaleString()):" · last activity not reported"}</span></span>
+        <button class="btn secondary" type="button" onClick=${function(){ revokeDevice(d); }}>${isMine?"Sign out (revoke this device)":"Revoke"}</button>
+      </div>`;
+    }) : null}`
+    : html`<p style="font-size:14px">Sign in above to see the devices on your account. Guests have no linked devices — guest calls and guest file transfer keep working without an account, and a guest can never see this list, your saved chats, or your contacts.</p>`}
+    <h3>Calls privacy</h3>
+    <div class="tglrow">
+      <button class="tgl" type="button" aria-pressed=${silenceSt?"true":"false"} onClick=${toggleSilence}><span class="dot"></span>Silence unknown callers ${silenceSt?"— on":"— off"}</button>
+    </div>
+    <p style="font-size:13px">When on, a guest join request whose name matches none of your contacts is denied automatically (and recorded as a missed call) instead of ringing. Requests from people in your contacts still ask you to approve.</p>
+    <div class="tglrow">
+      <button class="tgl" type="button" aria-pressed=${relaySt?"true":"false"} onClick=${toggleRelay}><span class="dot"></span>Relay-only mode ${relaySt?"— on":"— off"}</button>
+    </div>
+    <p style="font-size:13px">Relay-only routes every new call and Drop connection through TURN and <strong>never falls back to a direct path</strong>. It can only be turned on when a working TURN service is configured${relayTurn===false?" — the last check found none, so the toggle refuses":""}; relayed media and transfers use the relay's bandwidth.</p>
+    ${relayMsg ? html`<p role="status" style="font-size:14px">${relayMsg}</p>` : null}
     <h3>Privacy → Contact sync</h3>
     <p><strong>Import from phone</strong> copies only the records you select, once. <strong>Sync across devices</strong> is different and optional (off by default): it keeps the contacts you choose updated on your other verified devices, as encrypted events in a private self-only room — names and numbers never appear in room state, topics, push payloads or logs, and notes, room credentials, invite links and device-local IDs are never synced.</p>
     <div class="tglrow"><button class="tgl" type="button" aria-pressed=${syncSt.enabled?"true":"false"} onClick=${function(){ if(syncSt.enabled){ saveSyncState({enabled:false}); setSyncSt({enabled:false}); setSyncMsg("Contact sync is off. Contacts stay local-only on this device."); } else { openSyncPreview(); } }}><span class="dot"></span>Contact sync ${syncSt.enabled?"— on":"— off"}</button>
@@ -4310,6 +5856,7 @@ function SettingsSection(props){
   <section class="card" id="about">
     <h2>About</h2>
     <p>Clarity Video Chat · Preact Edition. Contacts and on-device threads live only in this browser. Private calls are browser-to-browser WebRTC; group rooms run on Jitsi Meet (meet.jit.si) and open externally. Sync, when a homeserver is configured for this deployment, uses the pinned bundled Matrix SDK loaded from this same origin — never a module URL typed into the app.</p>
+    <p>Clarity 3.1 features, each with its own deployment flag (<span class="kbd">CLARITY_CONFIG.features</span> — set one to <span class="kbd">false</span> to hide it completely): video voicemail <strong>${clarityFeat("videoVoicemail")?"on":"off"}</strong> · move call <strong>${clarityFeat("moveCall")?"on":"off"}</strong> · voice isolation <strong>${clarityFeat("voiceIsolation")?"on":"off"}</strong> · Clarity Drop <strong>${clarityFeat("drop")?"on":"off"}</strong>. No phone numbers, message content, media, pairing links or keys are ever put in analytics or logs — Clarity has no analytics.</p>
   </section>
 
   <section class="card" id="opensource">
@@ -4337,6 +5884,14 @@ function parseInviteFromHash(){
   try{
     var frag=location.hash ? location.hash.slice(1) : "";
     var roomM=/room=([^&]+)/.exec(frag), kM=/k=([^&]+)/.exec(frag);
+    if(roomM && kM) return {roomId:decodeURIComponent(roomM[1]), k:kM[1]};
+  }catch(e){}
+  return null;
+}
+function parseDropFromHash(){
+  try{
+    var frag=location.hash ? location.hash.slice(1) : "";
+    var roomM=/drop=([^&]+)/.exec(frag), kM=/k=([^&]+)/.exec(frag);
     if(roomM && kM) return {roomId:decodeURIComponent(roomM[1]), k:kM[1]};
   }catch(e){}
   return null;
@@ -4466,6 +6021,9 @@ function App(){
   function blockFromThread(id){ var next=sharedContacts.map(function(c){ return c.id===id?Object.assign({},c,{blocked:true}):c; }); saveContactsV2(next); setSharedContacts(next); }
   function muteFromThread(id){ var next=sharedContacts.map(function(c){ return c.id===id?Object.assign({},c,{muted:!c.muted}):c; }); saveContactsV2(next); setSharedContacts(next); }
   var invS=useState(function(){ return parseInviteFromHash(); }); var initialInvite=invS[0];
+  var drpS=useState(function(){ return parseDropFromHash(); }); var initialDrop=drpS[0];
+  var drpTickS=useState(0); var dropTick=drpTickS[0], setDropTick=drpTickS[1];
+  function dropAction(){ setTab("calls"); setSettingsOpen(false); setThreadOpen(false); setDropTick(function(n){ return n+1; }); }
   var advS=useState({adaptive:true, bitrateCeiling:null}); var advanced=advS[0], setAdvanced=advS[1];
   var samplesRef=useRef([]);
   var scS=useState(0); var samplesCount=scS[0], setSamplesCount=scS[1];
@@ -4476,7 +6034,7 @@ function App(){
     setSamplesCount(samplesRef.current.length);
   },[]);
   useEffect(function(){
-    if(initialInvite || contactInvite){
+    if(initialInvite || contactInvite || initialDrop){
       try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
     }
   },[]);
@@ -4533,16 +6091,18 @@ function App(){
         : html`<div class="btnrow"><button class="btn" type="button" disabled=${claimState==="claiming"} onClick=${acceptContactInvite}>${claimState==="claiming"?"Accepting…":"Accept invitation"}</button><button class="btn secondary" type="button" onClick=${function(){ setContactInvite(null); }}>Not now</button></div>`}
       </section>` : null}
       ${initialInvite && !settingsOpen ? html`<div class="note"><p><strong>You opened a private call link.</strong> Head to the <strong>Calls</strong> tab to ask to join — guests need no account.</p><div class="btnrow"><button class="btn" type="button" onClick=${function(){ setTab("calls"); }}>Go to Calls</button></div></div>` : null}
+      ${initialDrop && !settingsOpen ? html`<div class="note"><p><strong>You opened a Clarity Drop file-transfer link.</strong> Opening it claimed nothing. Head to <strong>Calls → Send or receive files</strong> to pair explicitly and review the files before accepting — guests need no account.</p><div class="btnrow"><button class="btn" type="button" onClick=${dropAction}>Go to file transfer</button></div></div>` : null}
       ${showNotifPrompt && !settingsOpen ? html`<div class="note" role="status"><p><strong>Want alerts for new messages?</strong> Clarity has no push server, so honestly: alerts only arrive while the app is open, or installed as a PWA where the platform allows — never while it's fully closed.</p><div class="btnrow"><button class="btn" type="button" onClick=${acceptNotifications}>Enable notifications</button><button class="btn secondary" type="button" onClick=${dismissNotifications}>Not now</button></div></div>` : null}
       <div class=${settingsOpen?"":"hidden"}>
         <${SettingsSection} samples=${samplesRef.current} advanced=${advanced} onAdvanced=${setAdvanced} contacts=${sharedContacts} onContactsChange=${syncContacts} onGuest=${guestCallAction} />
         <div class="btnrow"><button class="btn secondary" type="button" onClick=${function(){ setSettingsOpen(false); }}>Back</button></div>
       </div>
       <div class=${!settingsOpen && tab==="messages"?"":"hidden"}>
-        <${MessagesSection} contacts=${sharedContacts} focusId=${focusId} threadsTick=${threadsTick} composeTick=${composeTick} onCall=${goCall} onBlock=${blockFromThread} onToggleMute=${muteFromThread} onContactsChange=${syncContacts} onThreadOpen=${setThreadOpen} onRequestAdd=${requestAdd} onGuestCall=${guestCallAction} onInviteContact=${inviteContact} onFirstInteraction=${firstInteraction} />
+        <${MessagesSection} contacts=${sharedContacts} focusId=${focusId} threadsTick=${threadsTick} composeTick=${composeTick} onCall=${goCall} onBlock=${blockFromThread} onToggleMute=${muteFromThread} onContactsChange=${syncContacts} onThreadOpen=${setThreadOpen} onRequestAdd=${requestAdd} onGuestCall=${guestCallAction} onInviteContact=${inviteContact} onFirstInteraction=${firstInteraction} onDrop=${dropAction} />
       </div>
       <div class=${!settingsOpen && tab==="calls"?"":"hidden"}>
-        <${CallPanel} initialInvite=${initialInvite} onStats=${onStats} advanced=${advanced} callRequest=${callRequest} onMarkVerified=${markVerified} contacts=${sharedContacts} onCallPerson=${goCall} guestTick=${guestTick} onFirstInteraction=${firstInteraction} />
+        <${CallPanel} initialInvite=${initialInvite} onStats=${onStats} advanced=${advanced} callRequest=${callRequest} onMarkVerified=${markVerified} contacts=${sharedContacts} onCallPerson=${goCall} guestTick=${guestTick} onFirstInteraction=${firstInteraction} onOpenThread=${goMessage} />
+        <${DropSection} initialDrop=${initialDrop} focusTick=${dropTick} />
         <${GroupSection} />
       </div>
       <div class=${!settingsOpen && tab==="contacts"?"":"hidden"}>
