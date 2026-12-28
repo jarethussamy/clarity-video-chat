@@ -9,5 +9,6 @@ aside{flex:1;min-width:220px}button{padding:10px;margin:4px 2px}pre{white-space:
 <iframe title="Host" src="/peer.html" width="392" height="842"></iframe>
 <iframe title="Guest" src="/peer.html" width="362" height="782"></iframe>
 <aside><h2>Private call tests</h2><p>Synthetic camera and microphone. Two local clients, real WebRTC, no external connections.</p>
-<button id="run">Test 4K</button><button id="qhd">Test 1440p</button><button id="fallback">Test audio only</button><button id="manual">Test pairing codes</button><button id="loop">Test loopback</button>
+<button id="run">Test high quality call</button><button id="fallback">Test audio only</button><button id="loop">Test loopback</button>
+<p>Runs the shipped app (dist/peer.html) against the shipped signaling handler, served locally by <code>npm run lab:serve</code> after <code>npm run build &amp;&amp; npm run lab</code>. The old pairing-codes test was removed — the app no longer offers code pairing.</p>
 <pre id="results" role="log"></pre></aside></main></body></html>

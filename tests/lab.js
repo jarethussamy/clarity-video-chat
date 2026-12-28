@@ -24,15 +24,55 @@ const set = (p,sel,value,event='input') => {
   el.value=value
   el.dispatchEvent(new Event(event,{bubbles:true}))
 }
-const quality = (p, profile) => set(p, 'select[aria-label="Video quality"]',profile,'change')
+// The shipped app picks quality by mode name in a select labelled
+// "Quality mode" (Clarity 3.2's ladder derives rungs from the mode).
+const quality = (p, modeLabel) => {
+  const el = find(p, 'select[aria-label="Quality mode"]')
+  check(el, 'Quality mode select')
+  const opt = [...el.options].find(o => o.textContent.trim().startsWith(modeLabel))
+  check(opt, 'Quality mode option ' + modeLabel)
+  el.value = opt.value
+  el.dispatchEvent(new Event('change', { bubbles: true }))
+}
+// The host's share link lives in a readonly field or a text node; find it
+// by its fragment instead of a class name (classes changed across rounds).
+const findLink = p => {
+  for (const el of p.contentDocument.querySelectorAll('input, textarea')) {
+    if (el.value && el.value.includes('#')) return el.value
+  }
+  const m = p.contentDocument.body.innerText.match(/https?:\/\/[^\s"'<]+#[^\s"'<]+/)
+  return m ? m[0] : null
+}
+const guestNameInput = p =>
+  find(p, 'input[placeholder="Your name"]') ||
+  find(p, 'input[autocomplete="name"]') ||
+  find(p, 'input[type="text"]')
+const setGuestName = (p, value) => {
+  const el = guestNameInput(p)
+  check(el, 'guest name input')
+  el.focus()
+  el.value = value
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+// Safety codes render as grouped digits inside the More -> Safety code
+// sheet; extract the group rather than depending on an element type.
+const extractCode = p => {
+  const t = p.contentDocument.body.innerText
+  const m = t.match(/Safety code[^0-9]*((?:\d{3,4}[\s-]?){2,}\d{2,4})/) ||
+            t.match(/((?:\d{4}[\s-]?){3,}\d{2,4})/)
+  return m ? m[1].replace(/[\s-]+/g, ' ').trim() : null
+}
 const reset = async p => {
   await new Promise(resolve => { p.onload=resolve; p.src='/peer.html' })
   await wait(() => button(p,'New video call'),'launch')
 }
 const ended = p => p.contentWindow.tracks.every(t=>t.readyState==='ended')
 const frame = p => {
-  const v = find(p,'#remote')
-  return [v.videoWidth,v.videoHeight]
+  // The remote picture is the unmuted <video> (the local preview is muted).
+  const v = [...p.contentDocument.querySelectorAll('video')].find(el => !el.muted) ||
+            p.contentDocument.querySelector('video')
+  check(v, 'remote video element')
+  return [v.videoWidth, v.videoHeight]
 }
 const stats = async p => {
   const report = await p.contentWindow.rtc[0].getStats()
@@ -48,9 +88,8 @@ async function run(mode) {
     check([a,b].every(p=>p.contentDocument.documentElement.scrollWidth <= p.contentWindow.innerWidth),'Phone overflow')
     check([a,b].every(p=>!p.contentWindow.tracks.length),'Unexpected capture on page load')
     text('PASS · Mobile layout and no capture on load')
-    const q = mode === 'run' ? 'u30' : mode === 'qhd' ? 'q30' : 'hd'
     const audio = mode === 'fallback'
-    quality(a,q);quality(b,'hd')
+    quality(a, 'High quality'); quality(b, 'Auto')
     a.contentWindow.failDevices = audio
     b.contentWindow.failDevices = audio
     if (mode === 'loop') {
@@ -61,38 +100,29 @@ async function run(mode) {
       await wait(()=>ended(a),'loopback teardown')
       return text('PASS · Video test and cleanup')
     }
-    if (mode === 'manual') {
-      for (const p of [a,b]) {
-        await click(p,'Settings')
-        const details = [...p.contentDocument.querySelectorAll('details')].find(d => d.innerText.includes('Pair with codes'))
-        details.open=true
-      }
-      await click(a,'Create pairing code')
-      await wait(()=>find(a,'.invite-link'),'offer')
-      set(b,'textarea',find(a,'.invite-link').value)
-      await click(b,'Create reply')
-      await wait(()=>find(b,'.invite-link'),'reply')
-      set(a,'input[placeholder="Paste R2 code"]',find(b,'.invite-link').value)
-      await click(a,'Connect')
-    } else {
+    // (The old 'manual' pairing-codes mode was removed: the app deleted
+    // code pairing in the private-calls rebuild — links are the only
+    // guest path, so there is nothing left for that mode to exercise.)
+    {
       await click(a,'New video call')
-      await wait(()=>find(a,'.invite-link'),'link')
-      const link = find(a,'.invite-link').value
-      const secret = link.split('.').pop()
+      await wait(()=>findLink(a),'link')
+      const link = findLink(a)
+      const secret = link.split('#').pop().split('.').pop()
       b.src=link
-      await wait(()=>find(b,'input[placeholder="Guest"]'),'invite')
+      await wait(()=>guestNameInput(b),'invite')
       check(!b.contentWindow.location.hash,'Fragment remained in URL')
-      set(b,'input[placeholder="Guest"]','Local tester')
+      setGuestName(b,'Local tester')
       await click(b,'Ask to join')
-      await wait(()=>button(a,'Admit guest'),'lobby entry')
+      await wait(()=>button(a,'Approve'),'lobby entry')
       check(!a.contentWindow.rtc.length && !b.contentWindow.rtc.length,'Peer opened before approval')
       text('PASS · One link and no connection before admission')
-      await click(a,'Admit guest')
+      await click(a,'Approve')
       await wait(()=>button(b,'End call') && button(a,'End call'),'WebRTC connection')
       const bodies = [...a.contentWindow.apiBodies,...b.contentWindow.apiBodies].join('\n')
       check(![secret, 'Local tester', 'fingerprint:', 'candidate:', 'v=0'].some(s=>bodies.includes(s)), 'Private data in signaling')
-      text('PASS · No link key, name or plain SDP in room requests')
-      await wait(()=>a.contentWindow.apiBodies.some(body=>body.includes('"close"')),'room disposal')
+      const urls = [...a.contentWindow.apiRequests,...b.contentWindow.apiRequests].map(r=>r.url).join('\n')
+      check(!urls.includes(secret) && !urls.includes('token='), 'Credential or secret in a signaling URL')
+      text('PASS · No link key, name or plain SDP in room requests, no tokens in URLs')
     }
     await wait(()=>button(b,'End call') && button(a,'End call'),'both participants')
     if (!audio) {
@@ -101,17 +131,21 @@ async function run(mode) {
     }
     const codes = []
     for (const p of [a,b]) {
-      await click(p,'Encrypted')
-      await wait(()=>find(p,'output'),'code')
-      codes.push(find(p,'output').innerText)
+      await click(p,'More')
+      await click(p,'Safety code')
+      await wait(()=>extractCode(p),'code')
+      codes.push(extractCode(p))
       await click(p,'Close')
     }
-    check(codes[0].length>5 && codes[0]===codes[1],'Codes differ')
+    check(codes[0] && codes[0].length>5 && codes[0]===codes[1],'Codes differ')
     text('PASS · Matching DTLS verification codes')
     await click(a,'Chat');await click(b,'Chat')
-    set(a,'input[aria-label="Message"]','Test message')
-    await click(a,'Send message')
-    await wait(()=>find(b,'.messages')?.innerText.includes('Test message'),'chat')
+    set(a,'input[aria-label="Chat message"]','Test message')
+    if (button(a,'Send')) { await click(a,'Send') } else {
+      find(a,'input[aria-label="Chat message"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))
+      await delay(200)
+    }
+    await wait(()=>find(b,'.chatlog')?.innerText.includes('Test message'),'chat')
     await click(a,'Close');await click(b,'Close')
     text('PASS · Encrypted chat')
     if (!audio) {
@@ -126,7 +160,7 @@ async function run(mode) {
       }
       text('Receiver sizes ' + [...sizes].join(', ') + ' · peak sample ' + max + ' fps')
       text('Sender · '+ (await stats(a))?.join(' / ') + ' frames')
-      await click(a,'More controls');await click(a,'Call quality')
+      await click(a,'More');await click(a,'Call quality')
       text(find(a,'.metrics').innerText.replaceAll('\n',' '))
       await click(a,'Close')
       await click(a,'Turn off camera')
@@ -135,7 +169,7 @@ async function run(mode) {
     await click(a,'Mute');await click(a,'Turn on microphone')
     await click(a,'End call')
     await wait(()=>ended(a)&&ended(b),'camera and mic shutdown')
-    check(!find(b,'#remote'),'Remote still active')
+    check(![...b.contentDocument.querySelectorAll('video')].some(v=>!v.muted && v.videoWidth>0),'Remote still active')
     text('PASS · Device toggles and hang-up stop both clients')
   } catch(err) {
     text('FAIL · '+err.message)

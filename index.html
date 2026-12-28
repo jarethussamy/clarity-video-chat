@@ -358,8 +358,32 @@ var PRESETS={
   "1080p60":{label:"1080p · 1920×1080 · 60 fps", w:1920,h:1080,fps:60,ceiling:12},
   "1080p30":{label:"1080p · 1920×1080 · 30 fps", w:1920,h:1080,fps:30,ceiling:8},
   "720p30": {label:"720p · 1280×720 · 30 fps",   w:1280,h:720,fps:30,ceiling:5},
-  "saver":  {label:"Data Saver · 480p",          w:640, h:480, fps:30,ceiling:1}
+  "saver":  {label:"Data Saver · 480p",          w:640, h:480, fps:30,ceiling:1},
+  "360p":   {label:"360p · 640×360 · 30 fps",    w:640, h:360, fps:30,ceiling:0.8}
 };
+/* Clarity 3.2 — ONE quality ladder. chooseQualityMode, the pre-call selector
+   and the in-call menu all derive from this list; nothing else hard-codes a
+   resolution. High quality starts at the top rung the camera and connection
+   allow and steps down this list; Data saver targets the 480p rung. */
+var QUALITY_LADDER=[
+  {id:"4k",    label:"4K",    w:3840,h:2160,fps:30, preset:"4k30",    ceiling:34},
+  {id:"1440p", label:"1440p", w:2560,h:1440,fps:30, preset:"qhd30",   ceiling:16},
+  {id:"1080p", label:"1080p", w:1920,h:1080,fps:30, preset:"1080p30", ceiling:8},
+  {id:"720p",  label:"720p",  w:1280,h:720, fps:30, preset:"720p30",  ceiling:5},
+  {id:"480p",  label:"480p",  w:854, h:480, fps:30, preset:"saver",   ceiling:1},
+  {id:"360p",  label:"360p",  w:640, h:360, fps:30, preset:"360p",    ceiling:0.8}
+];
+function ladderRung(id){ for(var i=0;i<QUALITY_LADDER.length;i++) if(QUALITY_LADDER[i].id===id) return QUALITY_LADDER[i]; return null; }
+function rungForDims(w,h){
+  var short=Math.min(w||0,h||0);
+  if(short>=2160) return ladderRung("4k");
+  if(short>=1440) return ladderRung("1440p");
+  if(short>=1080) return ladderRung("1080p");
+  if(short>=720) return ladderRung("720p");
+  if(short>=480) return ladderRung("480p");
+  if(short>0) return ladderRung("360p");
+  return null;
+}
 var LADDER=["4k60","4k30","qhd60","qhd30","1080p60","1080p30","720p30","saver"];
 var STUN_ONLY=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
 
@@ -382,14 +406,32 @@ function turnUrl(){
   return "/.netlify/functions/turn";
 }
 async function sigPost(body){
-  var r=await fetch(sigBase(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(!r.ok) throw new Error("Signaling service answered HTTP "+r.status);
+  /* v2: the role token travels ONLY in the Authorization header. The body
+     keeps a copy as the one-version compat field the backend accepts when
+     no header is present; new code never puts a token in a URL. */
+  var headers={"Content-Type":"application/json"};
+  if(body && body.token) headers["Authorization"]="Bearer "+body.token;
+  var r=await fetch(sigBase(),{method:"POST",headers:headers,body:JSON.stringify(body)});
+  if(!r.ok){
+    var st=""; try{ var ej=await r.json(); st=(ej&&(ej.state||ej.error))||""; }catch(e){}
+    var err=new Error("Signaling service answered HTTP "+r.status+(st?(" ("+st+")"):""));
+    err.status=r.status; err.state=st;
+    throw err;
+  }
   return r.json();
 }
-async function sigGet(room, role, token){
-  var u=sigBase()+"?room="+encodeURIComponent(room)+"&role="+encodeURIComponent(role)+"&token="+encodeURIComponent(token);
-  var r=await fetch(u);
-  if(!r.ok) throw new Error("Signaling service answered HTTP "+r.status);
+async function sigGet(room, role, token, since){
+  /* v2: header-only auth; the query carries room, role and the incremental
+     sequence cursor (since) — never the token. */
+  var u=sigBase()+"?room="+encodeURIComponent(room)+"&role="+encodeURIComponent(role);
+  if(typeof since==="number" && since>0) u+="&since="+encodeURIComponent(since);
+  var r=await fetch(u,{headers:{"Authorization":"Bearer "+token}});
+  if(!r.ok){
+    var st2=""; try{ var ej2=await r.json(); st2=(ej2&&(ej2.state||ej2.error))||""; }catch(e){}
+    var err2=new Error("Signaling service answered HTTP "+r.status+(st2?(" ("+st2+")"):""));
+    err2.status=r.status; err2.state=st2;
+    throw err2;
+  }
   return r.json();
 }
 async function fetchIceServers(){
@@ -439,7 +481,7 @@ async function safetyCodeFromSdp(localSdp, remoteSdp){
 }
 
 /* ---------- Codec preference: capabilities + Media Capabilities ---------- */
-var CODEC_PREF=["video/av1","video/h265","video/hevc","video/vp9","video/h264","video/vp8"];
+var CODEC_PREF=["video/av1","video/vp9","video/h264","video/h265","video/hevc","video/vp8"];
 async function mediaCapSmooth(mime, w, hgt, fps){
   if(!navigator.mediaCapabilities || !navigator.mediaCapabilities.decodingInfo) return null;
   try{
@@ -462,7 +504,7 @@ async function buildCodecList(w, hgt, fps){
   function rank(c){
     var m=c.mimeType.toLowerCase(), i=CODEC_PREF.indexOf(m);
     if(i===-1) i=50;
-    if(m==="video/av1" && av1Smooth===false) i=2.5; /* AV1 present but not smooth here — let VP9/H.265 lead */
+    if(m==="video/av1" && av1Smooth===false) i=1.5; /* AV1 present but not smooth at this size/fps — let VP9 lead */
     return i;
   }
   primaries.sort(function(a,b){ return rank(a)-rank(b); });
@@ -473,7 +515,13 @@ async function applyCodecPrefs(conn, w, hgt, fps){
   if(!list) return false;
   var done=false;
   conn.getTransceivers().forEach(function(tr){
-    if(tr.sender && tr.setCodecPreferences){ try{ tr.setCodecPreferences(list); done=true; }catch(e){} }
+    /* VIDEO transceiver only — never touch the audio transceiver. A
+       transceiver counts as video when either endpoint track says video,
+       or when neither track exists yet and it is not identifiable as audio. */
+    var sk=tr.sender&&tr.sender.track?tr.sender.track.kind:null;
+    var rk=tr.receiver&&tr.receiver.track?tr.receiver.track.kind:null;
+    var isVideo = sk==="video" || rk==="video" || (sk!=="audio" && rk!=="audio" && sk===null && rk===null && tr.mid!=null && done===false && conn.getTransceivers().length>1 ? false : (sk==="video"||rk==="video"));
+    if((sk==="video"||rk==="video") && tr.setCodecPreferences){ try{ tr.setCodecPreferences(list); done=true; }catch(e){} }
   });
   return done;
 }
@@ -581,6 +629,7 @@ function adaptStep(state, sample, isAuto){
   if(!isAuto) return s;
   var bad=false;
   if(sample.limitation==="bandwidth"||sample.limitation==="cpu") bad=true;
+  if(sample.encMs!=null && sample.encMs>40) bad=true; /* sustained encode time per frame too high for this stream */
   if(sample.lossPct!=null && sample.lossPct>8) bad=true;
   var fpsBad=(sample.targetFps && sample.fps!=null && sample.fps < sample.targetFps*0.6);
   if(fpsBad){ s.fpsStreak=(state.fpsStreak||0)+1; if(s.fpsStreak>=3) bad=true; } else s.fpsStreak=0;
@@ -2211,7 +2260,7 @@ function ContactsSection(props){
       ${Object.keys(pendingInvites).map(function(cid){ var c=contacts.find(function(x){ return x.id===cid; }); if(!c) return null; return html`<div class="pvrow" key=${cid}>
         <strong>${c.name}</strong> <span class="badge">Invite pending</span>
         <div class="pvnum"><input type="text" placeholder="@their-id:server" aria-label=${"Matrix ID for "+c.name} value=${confirmIds[cid]||""} onInput=${function(e){ var v=e.target.value; setConfirmIds(function(p){ var n=Object.assign({},p); n[cid]=v; return n; }); }} /></div>
-        <div class="btnrow"><button class="btn" type="button" onClick=${function(){ confirmPendingLink(cid); }}>Confirm account &amp; link</button><button class="btn secondary" type="button" onClick=${function(){ cancelPendingLink(cid); }}>Cancel invitation</button></div>
+        <div class="btnrow"><button class="btn" type="button" onClick=${function(){ confirmPendingLink(cid); }}>Confirm account and link</button><button class="btn secondary" type="button" onClick=${function(){ cancelPendingLink(cid); }}>Cancel invitation</button></div>
       </div>`; })}
     </div>` : null}
     ${justSaved ? html`
@@ -2249,7 +2298,7 @@ function ContactsSection(props){
     ${editingId ? html`<h3>Edit contact</h3><${ContactForm} form=${form} editingId=${editingId} onChange=${changeField} onSubmit=${submit} onCancel=${cancelEdit} />` : null}
     <div class=${"status "+status.cls} role="status">${status.msg}</div>
     <details>
-    <summary>Manage contacts — backup &amp; import</summary>
+    <summary>Manage contacts — backup and import</summary>
     <p>Plain export saves all contacts as JSON (the format older Clarity backups used). The encrypted backup locks the file with a password (PBKDF2 + AES-256-GCM, decrypted only on this device). Import never overwrites silently: a same name opens the conflict preview above. Identity is never inferred from a name alone.</p>
     <label for="backupPw">Backup password (only needed for encrypted backups)</label>
     <input type="password" id="backupPw" autocomplete="new-password" placeholder="At least 8 characters" value=${backupPw} onInput=${function(e){ setBackupPw(e.target.value); }} />
@@ -2612,7 +2661,7 @@ function MessagesSection(props){
       <div class="recbar">
         ${voiceRec && voiceRec.recording ? html`
           <span role="status" style="font-weight:700">● Recording… ${fmtTime(voiceSec)}</span>
-          <button class="btn" type="button" onClick=${stopVoiceRec}>Stop &amp; preview</button>
+          <button class="btn" type="button" onClick=${stopVoiceRec}>Stop and preview</button>
           <button class="btn secondary" type="button" onClick=${cancelVoiceRec}>Cancel</button>`
         : voiceRec && voiceRec.blob ? html`
           <audio controls src=${voiceRec.url} style="max-width:220px"></audio>
@@ -2670,7 +2719,7 @@ function MessagesSection(props){
       <button class="iconbtn ghost" type="button" aria-label="Privacy details" aria-expanded=${infoOpen?"true":"false"} onClick=${function(){ setInfoOpen(!infoOpen); }}>i</button>
       ${contacts.length?html`<button class="iconbtn" type="button" aria-label="New message" onClick=${function(){ setComposing(true); setQuery(""); }}>✎</button>`:null}
     </div>
-    ${infoOpen?html`<div class="note"><p>Threads with linked contacts send through an end-to-end encrypted Matrix conversation when you're signed in to sync. Anything else is saved on this device only and labeled “Saved here • not sent”. Guest in-call chat is separate and clears at hang-up. Full details live in Settings → Help &amp; privacy.</p></div>`:null}
+    ${infoOpen?html`<div class="note"><p>Threads with linked contacts send through an end-to-end encrypted Matrix conversation when you're signed in to sync. Anything else is saved on this device only and labeled “Saved here • not sent”. Guest in-call chat is separate and clears at hang-up. Full details live in Settings → Help and privacy.</p></div>`:null}
     ${!matrixConfigured() ? html`<div class="note" role="status" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><p style="flex:1 1 240px">Messaging is unavailable right now. You can still share a guest call link.</p><button class="btn" type="button" onClick=${function(){ if(props.onGuestCall) props.onGuestCall(); }}>Share a guest call link</button></div>` : null}
     ${contacts.length===0 ? html`
     <div class="emptyhero">
@@ -2810,12 +2859,15 @@ function DropSection(props){
       await sigPost({action:"send", room:room.roomId, token:room.token, role:room.role, payload:payload});
     }catch(e){}
   }
+  var dropPollBusyRef=useRef(false);
   function startPolling(){
     stopPolling();
     pollRef.current=setInterval(async function(){
-      var room=roomRef.current; if(!room){ stopPolling(); return; }
+      if(dropPollBusyRef.current) return; /* never overlap polls */
+      dropPollBusyRef.current=true;
+      var room=roomRef.current; if(!room){ stopPolling(); dropPollBusyRef.current=false; return; }
       var res;
-      try{ res=await sigGet(room.roomId, room.role, room.token); }catch(e){ return; }
+      try{ res=await sigGet(room.roomId, room.role, room.token, lastSeqRef.current); }catch(e){ dropPollBusyRef.current=false; return; }
       if(res.state==="expired" || res.state==="ended"){
         teardown(true);
         if(room.role==="host"){ setSendStage("failed"); setSendMsg("The pairing link expired (links last 10 minutes) before the transfer finished. Partial data was cleared — create a fresh link to try again."); }
@@ -2832,9 +2884,11 @@ function DropSection(props){
       for(var i=0;i<msgs.length;i++){
         var m=msgs[i];
         if(typeof m.seq==="number"){ if(m.seq<=lastSeqRef.current) continue; lastSeqRef.current=m.seq; }
+        if(m.from && m.from===room.role) continue;
         if(m.role && m.role===room.role) continue;
         await handleDropSignal(m);
       }
+      dropPollBusyRef.current=false;
     },1500);
   }
   async function handleDropSignal(m){
@@ -3633,8 +3687,17 @@ function CallPanel(props){
   var mvMsgS=useState(""); var moveMsg=mvMsgS[0], setMoveMsg=mvMsgS[1];
   var inTrS=useState(null); var incomingTransfer=inTrS[0], setIncomingTransfer=inTrS[1];
   var fbCfS=useState(false); var fallbackConfirm=fbCfS[0], setFallbackConfirm=fbCfS[1];
+  var lcS=useState(null); var linkClosed=lcS[0], setLinkClosed=lcS[1];
+  var fbS2=useState(null); var farBadge=fbS2[0], setFarBadge=fbS2[1];
+  var sessionRef=useRef(null);       /* v2 session object after approval — the ONLY deadline that matters then */
+  var admittedRef=useRef(false);     /* true once the host approved: invite expiry is ignored from here on */
+  var pollGenRef=useRef(0);          /* increments per polling loop; stale loops stop themselves */
+  var pollFailRef=useRef({n:0, auth:0, nf:0});
+  var restartRef=useRef({epoch:0, remoteEpoch:0, inFlight:false, inFlightEpoch:0, progressBase:null, dcPingAt:0});
+  var farReportRef=useRef({last:null, prev:null, lastAt:0, confirmed:null});
   var qrS3=useState("Can I call you back?"); var quickText=qrS3[0], setQuickText=qrS3[1];
   var qrMsgS=useState(""); var quickMsg=qrMsgS[0], setQuickMsg=qrMsgS[1];
+  var grpS=useState(false); var groupNotice=grpS[0], setGroupNotice=grpS[1];
   var micTestRef=useRef({rec:null, stream:null, chunks:[], url:""});
   var pingWaitRef=useRef({});
   var pendingMoveRef=useRef(null);
@@ -3728,8 +3791,8 @@ function CallPanel(props){
     if(c && props.onOpenThread) props.onOpenThread(c);
   }
   async function sendQuickReply(){
-    var c=(props.contacts||[]).find(function(x){ return guestReq && (x.name||"").trim().toLowerCase()===(guestReq.name||"").trim().toLowerCase(); });
-    if(!c || !c.linkedMatrixId || !mxVm.active){ setQuickMsg("Quick reply needs this caller to be a linked contact and you signed in — neither is true for this request, so nothing was sent."); return; }
+    var c=knownCallerFor(guestReq);
+    if(!c || !c.linkedMatrixId || !mxVm.active){ setQuickMsg("Quick reply needs this caller bound to a linked contact by an authenticated ID — a matching typed name is not identity, so nothing was sent."); return; }
     var text=(quickText||"").trim();
     if(!text){ setQuickMsg("Write a reply first."); return; }
     try{
@@ -3800,11 +3863,68 @@ function CallPanel(props){
   /* --- Quality modes wired into the existing sender-ceiling/adaptation --- */
   function chooseQualityMode(m){
     setQualityMode(m);
-    if(m==="saver") pjChange("preset","saver");
-    else if(m==="high") pjChange("preset","1080p30");
+    /* ONE ladder (QUALITY_LADDER) drives pre-call and in-call alike:
+       Auto = start at the top the camera allows and adapt; High quality =
+       prefer 3840×2160@30, then 2560×1440, 1920×1080, 1280×720; Data saver
+       targets the 480p rung. Manual limits and 60 fps live under Advanced
+       (the preset select), never here. */
+    if(m==="saver") pjChange("preset", ladderRung("480p").preset);
+    else if(m==="high") pjChange("preset", ladderRung("4k").preset);
     else pjChange("preset","auto");
     if(pcRef.current) setTimeout(function(){ applySenderCeiling(pcRef.current); },60);
-    callStatus("Quality: "+(m==="saver"?"Data saver — video steps down first, audio is protected.":m==="high"?"High quality — up to the 1080p target while the connection allows.":"Auto — Clarity steps video down gradually when the network struggles and recovers when it's stable, protecting audio first."), "ok");
+    var startRung = m==="saver" ? ladderRung("480p") : ladderRung("4k");
+    applyLiveQuality(startRung);
+    callStatus("Quality: "+(m==="saver"?"Data saver — targets 480p, video steps down first, audio is protected.":m==="high"?"High quality — prefers 3840×2160 at 30 fps, then 2560×1440, 1920×1080 and 1280×720 as the camera and connection allow. The Call quality rows show what is actually captured and sent — a bitrate change alone never counts as a resolution change.":"Auto — Clarity starts at the sharpest rung the camera allows, steps video down promptly under sustained stress and back up one rung after stable recovery, protecting audio first."), "ok");
+  }
+  /* Apply a ladder rung to the LIVE camera track + video sender, verified
+     against actual track settings. Never turns a camera on, never touches
+     audio, never upscales past the camera's own maximum, and rolls back
+     to the previous constraints if every attempt fails. Screen sharing is
+     a separate path and is never touched here. */
+  async function applyLiveQuality(rung){
+    if(!rung) return;
+    var stream=localStreamRef.current;
+    var track=stream?stream.getVideoTracks()[0]:null;
+    if(!track || !camEnabled || sharing) return; /* camera off stays off */
+    var prev=null;
+    try{ var st0=track.getSettings?track.getSettings():{}; prev={width:st0.width, height:st0.height, frameRate:st0.frameRate}; }catch(e){}
+    var caps=null;
+    try{ caps=track.getCapabilities?track.getCapabilities():null; }catch(e){}
+    var maxW=caps&&caps.width&&caps.width.max?caps.width.max:rung.w;
+    var maxH=caps&&caps.height&&caps.height.max?caps.height.max:rung.h;
+    var idx=QUALITY_LADDER.indexOf(rung);
+    var applied=null;
+    for(var attempt=0; attempt<3; attempt++){
+      var r=QUALITY_LADDER[Math.min(QUALITY_LADDER.length-1, idx+attempt)];
+      var wantW=Math.min(r.w, maxW), wantH=Math.min(r.h, maxH);
+      try{
+        await track.applyConstraints({width:{ideal:wantW, max:maxW}, height:{ideal:wantH, max:maxH}, frameRate:{ideal:Math.min(r.fps, (caps&&caps.frameRate&&caps.frameRate.max)||r.fps)}});
+        applied=r; break;
+      }catch(e){ /* step down one rung and retry (max 3 attempts) */ }
+    }
+    if(!applied){
+      if(prev && prev.width){ try{ await track.applyConstraints({width:{ideal:prev.width}, height:{ideal:prev.height}}); }catch(e){} }
+      callStatus("That quality change couldn't be applied to the live camera — the previous settings were kept and audio was never interrupted.","err");
+      return;
+    }
+    /* Sender parameters follow the ACTUAL track settings, not the wish. */
+    var conn=pcRef.current;
+    if(conn){
+      var nowSet={}; try{ nowSet=track.getSettings?track.getSettings():{}; }catch(e){}
+      var senders=conn.getSenders();
+      for(var i=0;i<senders.length;i++){
+        var snd=senders[i];
+        if(snd.track && snd.track.kind==="video"){
+          try{
+            var params=snd.getParameters(); if(!params.encodings) params.encodings=[{}];
+            params.encodings[0].maxBitrate=applied.ceiling*1000000;
+            if(nowSet.width && nowSet.width<applied.w) params.encodings[0].scaleResolutionDownBy=Math.max(1, applied.w/nowSet.width);
+            else params.encodings[0].scaleResolutionDownBy=1;
+            await snd.setParameters(params);
+          }catch(e){}
+        }
+      }
+    }
   }
   /* --- Screen share stop (prominent; also used by the track-ended path) --- */
   function stopSharing(){
@@ -4031,61 +4151,169 @@ function CallPanel(props){
   /* ---------- signaling session ---------- */
   function stopPolling(){ if(pollRef.current){ clearInterval(pollRef.current); pollRef.current=null; } }
   async function sendMsg(type, data){
-    var room=roomRef.current; if(!room||!keyRef.current) return;
+    var room=roomRef.current; if(!room||!keyRef.current) return false;
     ctrRef.current+=1;
-    try{
-      var payload=await sealPayload(keyRef.current, room.roomId, room.role, ctrRef.current, type, data);
-      await sigPost({action:"send", room:room.roomId, token:room.token, role:room.role, payload:payload});
-    }catch(e){ /* relay hiccup — ICE/SDP loss surfaces as a failed connection, handled there */ }
+    var payload;
+    try{ payload=await sealPayload(keyRef.current, room.roomId, room.role, ctrRef.current, type, data); }
+    catch(e){ return false; }
+    /* Bounded retries with a per-attempt timeout: a signaling send that
+       fails is retried twice (250 ms, 750 ms) and then reported honestly
+       to the caller instead of vanishing. */
+    var delays=[0,250,750];
+    for(var attempt=0; attempt<delays.length; attempt++){
+      if(delays[attempt]) await new Promise(function(r){ setTimeout(r, delays[attempt]); });
+      try{
+        await Promise.race([
+          sigPost({action:"send", room:room.roomId, token:room.token, role:room.role, payload:payload}),
+          new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("send timeout")); },4000); })
+        ]);
+        return true;
+      }catch(e){ /* fall through to the next bounded attempt */ }
+    }
+    return false;
+  }
+  /* Authenticated-caller test (3.2): identity comes ONLY from an
+     authenticated contact ID — a linked Matrix identity or a completed
+     safety-code verification on the contact record. A typed display name
+     is never identity: name equality is not consulted anywhere here. */
+  function knownCallerFor(req){
+    if(!req) return null;
+    var authId=req.contactId||req.authId||req.matrixId||"";
+    if(!authId) return null;
+    return (props.contacts||[]).find(function(c){ return c.linkedMatrixId && c.linkedMatrixId===authId; })
+        || (props.contacts||[]).find(function(c){ return c.id===authId && (c.linkedMatrixId || c.identityVerified); })
+        || null;
+  }
+  async function decodeGuestName(raw){
+    if(!raw) return "Guest";
+    if(keyRef.current && roomRef.current){
+      try{
+        var opened=await openPayload(keyRef.current, roomRef.current.roomId, "guest", raw);
+        if(opened.type==="join" && opened.data && opened.data.name) return String(opened.data.name).slice(0,60);
+      }catch(e){}
+    }
+    /* Legacy v1 rooms carried the name in the clear; anything that looks
+       like an encrypted envelope but won't open is shown as a guest, never
+       as the raw ciphertext. */
+    return raw.length>80 ? "Guest" : raw;
   }
   function startPolling(){
     stopPolling();
-    pollRef.current=setInterval(async function(){
-      var room=roomRef.current; if(!room) { stopPolling(); return; }
-      var res;
-      try{ res=await sigGet(room.roomId, room.role, room.token); }
-      catch(e){ return; }
-      if(res.state==="expired" || res.state==="ended" || res.state==="locked"){
-        if(res.state==="expired" && room.role==="host" && voicemailEligible()){ triggerNoAnswer(); return; }
-        var why=res.state==="expired" ? "This call link expired (links last 10 minutes). Create a fresh link to try again." : (res.state==="locked" ? "That room is already full — private calls lock to two people." : "The other side ended the call.");
-        endCall(true);
-        callStatus(why,"err");
+    var gen=++pollGenRef.current;
+    pollFailRef.current={n:0, auth:0, nf:0};
+    var delay=1500;
+    (async function loop(){
+      if(gen!==pollGenRef.current) return;
+      var room=roomRef.current; if(!room){ return; }
+      var res=null, transportErr=null;
+      try{ res=await sigGet(room.roomId, room.role, room.token, lastSeqRef.current); }
+      catch(e){ transportErr=e; }
+      if(gen!==pollGenRef.current || roomRef.current!==room) return;
+      if(transportErr || !res){
+        /* UNREACHABLE: a network/HTTP failure while polling is never a
+           reason to end a call. Media keeps running untouched; back off
+           1s -> 2s -> 4s -> 8s (cap, with jitter) and retry. A 403 on an
+           admitted session counts the same way ONCE — only 3 consecutive
+           403s surface the recovery choices; pre-approval a 403 is a real
+           authorization failure. not-found post-approval is tolerated the
+           same way; pre-approval it ends the wait. */
+        var stCode=transportErr?transportErr.status:0;
+        if(stCode===403 && admittedRef.current){
+          pollFailRef.current.auth+=1;
+          if(pollFailRef.current.auth>=3){ setReconnecting(true); setReconnectFailed(true); callStatus("The signaling service keeps refusing this session. Your media is untouched — choose Retry or End call.","err"); }
+        } else if(stCode===403){
+          endCall(true); callStatus("This link's authorization was refused by the signaling service. Create a new link to try again.","err"); setLinkClosed({kind:"denied"}); return;
+        } else if(stCode===404 && !admittedRef.current){
+          endCall(true); callStatus("That link no longer exists — it may have expired or been closed. Ask for a new link.","err"); setLinkClosed({kind:"expired"}); return;
+        } else if(stCode===404 && admittedRef.current){
+          pollFailRef.current.nf+=1;
+          if(pollFailRef.current.nf>=3){ setReconnecting(true); setReconnectFailed(true); callStatus("The session could not be found after several retries. Your media is untouched — choose Retry or End call.","err"); }
+        }
+        pollFailRef.current.n+=1;
+        if(admittedRef.current || phaseRef.current==="connected" || phaseRef.current==="connecting"){ setReconnecting(true); }
+        else callStatus("Waiting — the signaling service is unreachable right now. Retrying automatically; nothing about your call has changed.","");
+        delay=Math.min(8000, 1000*Math.pow(2, Math.min(3, pollFailRef.current.n-1))) + Math.floor(Math.random()*300);
+        pollRef.current=setTimeout(loop, delay);
         return;
       }
+      pollFailRef.current={n:0, auth:0, nf:0};
+      delay=1500;
+      /* Session bookkeeping (v2): once a session object exists, ONLY its
+         deadlines govern the call. The invite deadline is admission-only
+         and is ignored completely from approval onward. */
+      if(res.session){ sessionRef.current=res.session; admittedRef.current=true; }
+      var state=res.state||"";
+      if(state==="denied"){
+        var wasHost = room.role==="host";
+        endCall(true);
+        if(wasHost){ callStatus("That request was denied and the link is closed — it is no longer open. Create a new link for a new call.","err"); }
+        else { callStatus("The host didn't let this request in — the request was denied. Ask them for a new link if that wasn't expected.","err"); }
+        setLinkClosed({kind:"denied"});
+        return;
+      }
+      if(state==="ended"){
+        if(admittedRef.current || phaseRef.current==="connected"){ endCall(true); callStatus("The other side ended the call.","ok"); }
+        else { endCall(true); callStatus("That link was closed before the call started.","err"); setLinkClosed({kind:"ended"}); }
+        return;
+      }
+      if(state==="expired" || state==="not-found"){
+        if(admittedRef.current){
+          /* The invite expiring mid-call is EXPECTED and ignored. Only a
+             passed SESSION deadline may end an admitted call. */
+          var sess=sessionRef.current;
+          var sessDeadline = sess ? Math.min(sess.expiresAt?new Date(sess.expiresAt).getTime():Infinity, sess.idleExpiresAt?new Date(sess.idleExpiresAt).getTime():Infinity) : 0;
+          if(sess && isFinite(sessDeadline) && Date.now()>sessDeadline){
+            endCall(true); callStatus("This call's session reached its time limit and has ended.","err"); return;
+          }
+          /* otherwise: fall through and keep polling — the call lives */
+        } else {
+          if(state==="expired" && room.role==="host" && voicemailEligible()){ triggerNoAnswer(); return; }
+          endCall(true);
+          callStatus(state==="expired" ? "This call link expired unused (links last 10 minutes for joining). Create a new link to try again." : "That link no longer exists. Ask for a new link.","err");
+          setLinkClosed({kind:"expired"});
+          return;
+        }
+      }
+      if(state==="locked" && !admittedRef.current){
+        endCall(true); callStatus("That room is already full — private calls lock to two people.","err"); setLinkClosed({kind:"ended"}); return;
+      }
       if(room.role==="host" && res.guestRequest && !guestReqRef.current){
-        /* Silence unknown callers: a join request whose name matches none of
-           your contacts is denied without ever ringing or showing an approve
-           box. It is still recorded in history as missed, honestly. */
+        var decodedName=await decodeGuestName(res.guestRequest.name||"");
+        if(gen!==pollGenRef.current || roomRef.current!==room) return;
+        var reqObj=Object.assign({}, res.guestRequest, {name:decodedName});
+        /* Silence unknown callers (3.2): the test is an authenticated
+           contact ID only. An unlinked guest — even one whose typed name
+           matches a saved contact exactly — is UNVERIFIED and is silenced
+           here when the setting is on. */
         if(silenceUnknownOn()){
-          var gname=(res.guestRequest.name||"").trim().toLowerCase();
-          var known=(props.contacts||[]).some(function(c){ return (c.name||"").trim().toLowerCase()===gname && gname; });
+          var known=knownCallerFor(reqObj);
           if(!known){
-            guestReqRef.current=res.guestRequest;
+            guestReqRef.current=reqObj;
             try{ await sigPost({action:"deny", room:room.roomId, token:room.token}); }catch(e){}
-            recordCallHistory({contactId:"", name:(res.guestRequest.name||"Guest"), direction:"missed", mode:"video", answered:false});
+            recordCallHistory({contactId:"", name:decodedName||"Guest", direction:"missed", mode:"video", answered:false});
             refreshHist();
-            callStatus("Silenced an unknown caller ("+(res.guestRequest.name||"Guest")+"). Silence unknown callers is on in Settings — requests from people not in your contacts are denied automatically.","");
+            callStatus("Silenced an unverified caller ("+(decodedName||"Guest")+"). Silence unknown callers is on — only callers bound to a linked, verified contact ring through; a matching typed name does not count as identity.","");
+            pollRef.current=setTimeout(loop, delay);
             return;
           }
         }
-        guestReqRef.current=res.guestRequest;
-        setGuestReq(res.guestRequest);
-        recordCallHistory({contactId:"", name:(res.guestRequest.name||"Guest"), direction:"incoming", mode:"video", answered:false});
+        guestReqRef.current=reqObj;
+        setGuestReq(reqObj);
+        recordCallHistory({contactId:"", name:decodedName||"Guest", direction:"incoming", mode:"video", answered:false});
         var hi=loadCallHistory(); inHistRef.current=hi.length?hi[0].id:null; refreshHist();
       }
-      if(room.role==="guest" && res.state==="denied"){
-        endCall(true);
-        callStatus("The host didn't let this request in. Ask them for a fresh link if that wasn't expected.","err");
-        return;
-      }
+      if(room.role==="guest" && state==="approved"){ admittedRef.current=true; }
       var msgs=res.messages||[];
       for(var i=0;i<msgs.length;i++){
         var m=msgs[i];
         if(typeof m.seq==="number"){ if(m.seq<=lastSeqRef.current) continue; lastSeqRef.current=m.seq; }
+        if(m.from && m.from===room.role) continue;
         if(m.role && m.role===room.role) continue;
         await handleSignalMessage(m);
+        if(gen!==pollGenRef.current) return;
       }
-    },1500);
+      pollRef.current=setTimeout(loop, delay);
+    })();
   }
   var guestReqRef=useRef(null);
   async function handleSignalMessage(m){
@@ -4102,37 +4330,95 @@ function CallPanel(props){
       else pendingIceRef.current.push(cand);
       return;
     }
-    if(opened.type==="offer" && room.role==="guest"){ await answerOffer(data); return; }
-    if(opened.type==="answer" && room.role==="host"){
-      var conn=pcRef.current; if(!conn) return;
+    if(opened.type==="offer"){
+      /* Restart offers carry an epoch. Stale or duplicate epochs are
+         ignored; when both sides drive at once the HOST's epoch wins —
+         a guest abandons its own in-flight restart and answers the
+         host's, while a host ignores a guest restart it is racing. */
+      var rep2=restartRef.current;
+      if(data && data.restart){
+        var ep=typeof data.epoch==="number"?data.epoch:0;
+        if(ep<=rep2.remoteEpoch) return;
+        if(rep2.inFlight && room.role==="host") return; /* host wins the tiebreak */
+        rep2.remoteEpoch=ep;
+        if(rep2.inFlight && room.role==="guest"){ rep2.inFlight=false; rep2.inFlightEpoch=0; }
+        await answerOffer(data);
+        return;
+      }
+      if(room.role==="guest"){ await answerOffer(data); return; }
+      /* A host receiving a plain (non-restart) offer from the guest is a
+         guest-driven recovery attempt: answer it the same way. */
+      if(room.role==="host"){ await answerOffer(data); return; }
+      return;
+    }
+    if(opened.type==="answer"){
+      var conn2=pcRef.current; if(!conn2) return;
+      var rr=restartRef.current;
+      if(data && typeof data.epoch==="number" && rr.inFlight && data.epoch!==rr.inFlightEpoch) return; /* stale answer */
       try{
-        await conn.setRemoteDescription(data);
+        await conn2.setRemoteDescription(data);
         flushIce();
         computeSafety();
-      }catch(e){ callStatus("The reply from your guest didn't apply ("+e.message+"). End the call and try a fresh link.","err"); }
+        if(rr.inFlight){ rr.inFlight=false; rr.inFlightEpoch=0; /* recovery still clears only on observed progress — see the stats loop */ }
+      }catch(e){ callStatus("The reply from the other side didn't apply ("+e.message+"). End the call and try a fresh link.","err"); }
       return;
     }
   }
   function attemptIceRestart(conn){
     if(!conn || conn!==pcRef.current) return;
+    var rr=restartRef.current;
+    if(rr.inFlight) return; /* ONE coordinated exchange at a time */
     var st=iceRestartRef.current;
-    if(st.attempts>=3){ setReconnectFailed(true); callStatus("Reconnecting failed after 3 attempts. Your mute and camera choices are kept — tap Rejoin to try a fresh connection, or End the call.","err"); return; }
+    if(st.attempts>=3){ setReconnectFailed(true); setReconnecting(true); callStatus("Reconnecting failed after 3 attempts. Your mute, camera-off, listen-only, chat and this call's single history entry are all preserved — tap Retry, switch to Audio only, or End the call.","err"); return; }
     if(st.timer) return;
     var delay=1000*Math.pow(2, st.attempts);
     st.attempts+=1;
-    callStatus("Network changed or dropped — reconnect attempt "+st.attempts+" of 3…","err");
+    setReconnecting(true);
+    callStatus("Network changed or dropped — reconnect attempt "+st.attempts+" of 3. Media keeps running while signaling recovers…","err");
     st.timer=setTimeout(async function(){
       st.timer=null;
+      var pc=pcRef.current;
+      if(!pc || pc.connectionState==="closed") return;
+      if(pc.connectionState==="connected" && !rr.progressBase){ return; }
+      rr.epoch+=1;
+      rr.inFlight=true; rr.inFlightEpoch=rr.epoch;
+      rr.progressBase={inb:lastBytesRef.current.inb||0, outb:lastBytesRef.current.outb||0};
       try{
-        if(!pcRef.current || pcRef.current.connectionState==="connected" || pcRef.current.connectionState==="closed") return;
-        pcRef.current.restartIce();
-        if(roomRef.current && roomRef.current.role==="host"){
-          var off=await pcRef.current.createOffer({iceRestart:true}); off.sdp=tuneOpus(off.sdp);
-          await pcRef.current.setLocalDescription(off);
-          await sendMsg("offer", {type:"offer", sdp:pcRef.current.localDescription.sdp});
-        }
-      }catch(e){ attemptIceRestart(pcRef.current); }
+        pc.restartIce();
+        var off=await pc.createOffer({iceRestart:true}); off.sdp=tuneOpus(off.sdp);
+        await pc.setLocalDescription(off);
+        var sentOk=await sendMsg("offer", {type:"offer", sdp:pc.localDescription.sdp, restart:true, epoch:rr.epoch});
+        if(!sentOk){ rr.inFlight=false; rr.inFlightEpoch=0; attemptIceRestart(pc); }
+      }catch(e){ rr.inFlight=false; rr.inFlightEpoch=0; attemptIceRestart(pc); }
     }, delay);
+  }
+  /* Observed-progress check, run from the stats loop: Reconnecting clears
+     ONLY when RTP bytes have actually advanced past the restart baseline
+     or a data-channel pong/chat arrives — never because a method ran. */
+  function noteMediaProgress(){
+    if(!reconnecting && !restartRef.current.inFlight) return;
+    restartRef.current.progressBase=null;
+    restartRef.current.inFlight=false; restartRef.current.inFlightEpoch=0;
+    iceRestartRef.current.attempts=0;
+    setReconnectFailed(false);
+    setReconnecting(false);
+  }
+  async function audioOnlyRecover(){
+    /* Audio only after failed recovery: renegotiate with NO video track
+       sent at all — the video sender is emptied and the camera track is
+       stopped, not merely muted. Audio, chat and history are untouched. */
+    pjChange("mode","audio"); pjChange("camOn",false);
+    var conn=pcRef.current, stream=localStreamRef.current;
+    if(conn){
+      var vs=null; conn.getSenders().forEach(function(x){ if(x.track&&x.track.kind==="video") vs=x; });
+      if(vs){ try{ await vs.replaceTrack(null); }catch(e){} }
+    }
+    if(stream){ stream.getVideoTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }
+    setCamEnabled(false); setLocalOn(!!(stream && stream.getAudioTracks().length));
+    iceRestartRef.current.attempts=0;
+    setReconnectFailed(false); setReconnecting(true);
+    callStatus("Switching to audio only — reconnecting with no video track sent. Audio and chat continue on this same call.","ok");
+    if(conn) attemptIceRestart(conn);
   }
   function flushIce(){
     var conn=pcRef.current; if(!conn) return;
@@ -4154,7 +4440,7 @@ function CallPanel(props){
       if(pair){
         setFpPair(pair);
         var cc=callContactRef.current;
-        if(cc && cc.identityVerified && cc.verifiedFingerprint && cc.verifiedFingerprint!==pair) setIdentityWarning(true);
+        if(cc && cc.identityVerified && cc.verifiedFingerprint && cc.verifiedFingerprint!==pair){ setIdentityWarning(true); setVerified(false); }
       }
     }catch(e){}
   }
@@ -4174,7 +4460,7 @@ function CallPanel(props){
     conn.onicecandidate=function(ev){ if(ev.candidate) sendMsg("ice", {candidate:ev.candidate.toJSON()}); };
     conn.ontrack=function(ev){ if(ev.streams && ev.streams[0] && remoteVideoRef.current){ remoteVideoRef.current.srcObject=ev.streams[0]; setRemoteLive(true); } };
     conn.onconnectionstatechange=function(){
-      if(conn.connectionState==="connected"){ callStatus("Connected — direct browser-to-browser. Media is protected with DTLS-SRTP; compare the safety code in More to verify.","ok"); setPhase("connected"); phaseRef.current="connected"; wasConnectedRef.current=true; setReconnecting(false); if(pendingConfirmRef.current){ var pcx=pendingConfirmRef.current; pendingConfirmRef.current=null; MatrixSync.sendToDevice("app.clarity.call.transfer.confirmed", pcx.fromDeviceId, {transferId:pcx.transferId, fromDeviceId:MatrixSync.currentDeviceId(), ts:Date.now()}).catch(function(){}); } if(outHistRef.current){ updateCallHistory(outHistRef.current,{answered:true}); refreshHist(); } if(inHistRef.current){ updateCallHistory(inHistRef.current,{answered:true}); refreshHist(); } startStats(conn); startDimsReports(); computeSafety(); }
+      if(conn.connectionState==="connected"){ callStatus("Connected — media is protected with DTLS-SRTP; compare the safety code in More to verify. (Whether the path is direct or relayed is shown from the selected candidate pair in Call quality.)","ok"); setPhase("connected"); phaseRef.current="connected"; wasConnectedRef.current=true; /* NB: Reconnecting is NOT cleared here — only observed media/data progress clears it (noteMediaProgress). */ if(pendingConfirmRef.current){ var pcx=pendingConfirmRef.current; pendingConfirmRef.current=null; MatrixSync.sendToDevice("app.clarity.call.transfer.confirmed", pcx.fromDeviceId, {transferId:pcx.transferId, fromDeviceId:MatrixSync.currentDeviceId(), ts:Date.now()}).catch(function(){}); } if(outHistRef.current){ updateCallHistory(outHistRef.current,{answered:true}); refreshHist(); } if(inHistRef.current){ updateCallHistory(inHistRef.current,{answered:true}); refreshHist(); } startStats(conn); startDimsReports(); computeSafety(); }
       if(conn.connectionState==="failed"){ setReconnecting(true); attemptIceRestart(conn); }
       if(conn.connectionState==="disconnected"){ setReconnecting(true); callStatus("Connection dropped — will try to reconnect (up to 3 attempts), keeping your mute and camera choices…","err"); attemptIceRestart(conn); }
       if(conn.connectionState==="connected"){ iceRestartRef.current.attempts=0; setReconnectFailed(false); }
@@ -4227,24 +4513,92 @@ function CallPanel(props){
       }
     }
   }
+  function validQrpt(o){
+    /* Fixed schema, strictly validated — anything else is dropped silently
+       and never logged beyond the derived badge state. */
+    if(!o || o.t!=="qrpt") return false;
+    if(!Number.isInteger(o.w) || !Number.isInteger(o.h)) return false;
+    if(o.w<16 || o.w>7680 || o.h<16 || o.h>7680) return false;
+    if(typeof o.dec!=="number" || !(o.dec>=0)) return false;
+    if(o.src!=null && o.src!=="camera" && o.src!=="screen") return false;
+    return true;
+  }
+  function handleQrpt(o){
+    var fr=farReportRef.current;
+    var now=Date.now();
+    var rung=rungForDims(o.w, o.h);
+    var prev=fr.last;
+    var advanced = prev && o.dec>prev.dec;
+    var rec={w:o.w, h:o.h, dec:o.dec, src:o.src||"camera", rung:rung?rung.id:null, at:now};
+    /* Their dimensions count ONLY while their framesDecoded advances. */
+    if(prev && !advanced && prev.dec===o.dec){
+      /* decoding stalled — the badge cannot be sustained on frozen numbers */
+      fr.last=rec; fr.lastAt=now;
+      if(fr.confirmed){ fr.confirmed=null; setFarBadge({state:"waiting"}); }
+      return;
+    }
+    fr.prev=prev; fr.last=rec; fr.lastAt=now;
+    if(rung && advanced && prev && prev.rung===rung.id){
+      /* TWO consecutive fresh reports at this rung, decoding advancing. */
+      fr.confirmed={rung:rung.id, label:rung.label, src:rec.src, w:o.w, h:o.h};
+      setFarBadge({state:"confirmed", rung:rung.id, label:rung.label, src:rec.src, w:o.w, h:o.h});
+      setFarDims({w:o.w, h:o.h});
+    } else if(rung && prev && prev.rung && rung.id!==prev.rung){
+      /* A lower (or changed) report clears the confirmed badge at once. */
+      fr.confirmed=null;
+      setFarBadge({state:"waiting"});
+      setFarDims(null);
+    } else {
+      setFarBadge(function(b){ return b&&b.state==="confirmed"?b:{state:"waiting"}; });
+    }
+  }
+  function expireFarBadge(){
+    var fr=farReportRef.current;
+    if(fr.lastAt && Date.now()-fr.lastAt>6000){
+      /* Two missed reporting intervals (reports are every 3 s). */
+      fr.confirmed=null; fr.last=null; fr.prev=null;
+      setFarBadge({state:"unavailable"});
+      setFarDims(null);
+    }
+  }
   function wireDataChannel(dc){
     dcRef.current=dc;
     dc.onmessage=function(ev){
+      if(typeof ev.data!=="string") return;
+      if(ev.data.length>1024) return; /* size cap: chat and reports are small */
       var obj=null; try{ obj=JSON.parse(ev.data); }catch(e){ return; }
       if(!obj) return;
-      if(obj.kind==="chat"){ setChatMsgs(function(prev){ return prev.concat([{who:"them", text:String(obj.text||""), ts:obj.ts||Date.now()}]); }); }
-      if(obj.kind==="dims"){ if(obj.w&&obj.h) setFarDims({w:obj.w, h:obj.h}); }
+      if(obj.kind==="chat"){ noteMediaProgress(); setChatMsgs(function(prev){ return prev.concat([{who:"them", text:String(obj.text||"").slice(0,2000), ts:obj.ts||Date.now()}]); }); return; }
+      if(obj.t==="qrpt"){ if(validQrpt(obj)){ noteMediaProgress(); handleQrpt(obj); } return; }
+      if(obj.kind==="ping"){ try{ dc.send(JSON.stringify({kind:"pong", ts:obj.ts||0})); }catch(e){} return; }
+      if(obj.kind==="pong"){ noteMediaProgress(); return; }
+      /* Legacy {kind:"dims"} reports are ignored in 3.2 — an unvalidated
+         single report must never drive the received-quality badge. */
     };
   }
   function startDimsReports(){
     if(dimsTimerRef.current) clearInterval(dimsTimerRef.current);
     dimsTimerRef.current=setInterval(async function(){
       var conn=pcRef.current, dc=dcRef.current;
+      expireFarBadge();
       if(!conn || !dc || dc.readyState!=="open") return;
+      /* While reconnecting, a 5 s data-channel ping runs; a pong (or any
+         advancing RTP byte count in the stats loop) is the ONLY thing
+         that may clear the Reconnecting state. */
+      if(reconnecting || restartRef.current.inFlight){
+        if(Date.now()-(restartRef.current.dcPingAt||0)>=5000){
+          restartRef.current.dcPingAt=Date.now();
+          try{ dc.send(JSON.stringify({kind:"ping", ts:Date.now()})); }catch(e){}
+        }
+      }
       try{
-        var report=await conn.getStats(); var inw=0, inh=0;
-        report.forEach(function(s){ if(s.type==="inbound-rtp" && s.kind==="video"){ inw=s.frameWidth||0; inh=s.frameHeight||0; } });
-        if(inw&&inh) dc.send(JSON.stringify({kind:"dims", w:inw, h:inh}));
+        /* Report what THIS device is actually decoding from the other
+           side right now: inbound dimensions + framesDecoded, every 3 s.
+           That is what lets the other device show what it is truly
+           delivering — never a preset, preview or local test number. */
+        var report=await conn.getStats(); var inw=0, inh=0, dec=0;
+        report.forEach(function(st2){ if(st2.type==="inbound-rtp" && (st2.kind==="video"||st2.mediaType==="video")){ inw=st2.frameWidth||0; inh=st2.frameHeight||0; dec=st2.framesDecoded||0; } });
+        if(inw&&inh) dc.send(JSON.stringify({t:"qrpt", w:inw, h:inh, dec:dec, src: sharing?"screen":"camera"}));
       }catch(e){}
     },3000);
   }
@@ -4258,15 +4612,23 @@ function CallPanel(props){
       try{
         var report=await conn.getStats(); var codecs={};
         report.forEach(function(s){ if(s.type==="codec") codecs[s.id]=s.mimeType; });
-        var inbound=null,outbound=null,pair=null, candById={};
+        var inbound=null,outbound=null,pair=null, candById={}, remoteInbound=null;
         report.forEach(function(s){ if(s.type==="local-candidate"||s.type==="remote-candidate") candById[s.id]=s; });
         report.forEach(function(s){
           if(s.type==="inbound-rtp" && s.kind==="video") inbound=s;
           if(s.type==="outbound-rtp" && s.kind==="video") outbound=s;
           if(s.type==="candidate-pair" && (s.state==="succeeded"||s.nominated)) pair=s;
+          if(s.type==="remote-inbound-rtp" && (s.kind==="video"||s.mediaType==="video")) remoteInbound=s;
         });
-        var relayStatus=null;
-        if(pair){ var lc=candById[pair.localCandidateId]; var ct=lc?(lc.candidateType||lc.type||""):""; if(ct==="relay") relayStatus="Relay (TURN)"; else if(ct) relayStatus="Direct"; }
+        var relayStatus="Unknown";
+        if(pair){
+          var lc2=candById[pair.localCandidateId], rc2=candById[pair.remoteCandidateId];
+          var lt=lc2?(lc2.candidateType||lc2.type||""):"", rt=rc2?(rc2.candidateType||rc2.type||""):"";
+          var directTypes={host:1,srflx:1,prflx:1};
+          if(lt==="relay" || rt==="relay") relayStatus="Relayed";
+          else if(directTypes[lt] && directTypes[rt]) relayStatus="Direct";
+          else relayStatus="Unknown";
+        }
         var freezes=(inbound&&(inbound.freezeCount!=null?inbound.freezeCount:(inbound.freezes!=null?inbound.freezes:null)));
         var now=performance.now();
         var inBps=null,outBps=null;
@@ -4296,6 +4658,8 @@ function CallPanel(props){
           resolution:(w&&hgt)?(w+"x"+hgt):null,
           fps:(src&&src.framesPerSecond!=null?Math.round(src.framesPerSecond):null),
           codec:(src&&src.codecId&&codecs[src.codecId]?codecs[src.codecId]:null),
+          outCodec:(outbound&&outbound.codecId&&codecs[outbound.codecId]?codecs[outbound.codecId]:null),
+          inCodec:(inbound&&inbound.codecId&&codecs[inbound.codecId]?codecs[inbound.codecId]:null),
           bitrateMbps:+total.toFixed(3),
           jitterMs:(inbound&&inbound.jitter!=null?Math.round(inbound.jitter*1000):null),
           packetLossPct:(inbound&&(recv+lost)>0?+(100*lost/(recv+lost)).toFixed(2):null),
@@ -4313,6 +4677,8 @@ function CallPanel(props){
           out:outbound?{w:outbound.frameWidth||null,h:outbound.frameHeight||null,fps:outbound.framesPerSecond!=null?Math.round(outbound.framesPerSecond):null,mbps:outBps}:null,
           inb:inbound?{w:inbound.frameWidth||null,h:inbound.frameHeight||null,fps:inbound.framesPerSecond!=null?Math.round(inbound.framesPerSecond):null,mbps:inBps,decoded:inbound.framesDecoded||null}:null,
           codec:(src&&src.codecId&&codecs[src.codecId]?codecs[src.codecId].replace("video/",""):null),
+          outCodec:(outbound&&outbound.codecId&&codecs[outbound.codecId]?codecs[outbound.codecId].replace("video/",""):null),
+          inCodec:(inbound&&inbound.codecId&&codecs[inbound.codecId]?codecs[inbound.codecId].replace("video/",""):null),
           lossPct:(inbound&&(recv+lost)>0?+(100*lost/(recv+lost)).toFixed(2):null),
           jitterMs:(inbound&&inbound.jitter!=null?Math.round(inbound.jitter*1000):null),
           rttMs:(pair&&pair.currentRoundTripTime!=null?Math.round(pair.currentRoundTripTime*1000):null),
@@ -4320,15 +4686,35 @@ function CallPanel(props){
           limitation:limitation, score:score, relay:relayStatus, freezes:(freezes!=null?freezes:null)
         });
         props.onStats(sample, historyRef.current.slice());
+        /* Recovery progress: RTP bytes advancing past the restart
+           baseline is observed media progress — the only stats-based way
+           Reconnecting clears. */
+        if(restartRef.current.progressBase){
+          var pb=restartRef.current.progressBase;
+          if(((inbound?(inbound.bytesReceived||0):0)>pb.inb) || ((outbound?(outbound.bytesSent||0):0)>pb.outb)) noteMediaProgress();
+        }
         /* Adaptation (Auto only): 3 bad samples step down one rung; 20 stable seconds step up one. Audio never stepped down. */
         var adv2=stateRef.current.advanced||{};
         if(adv2.adaptive!==false && phaseRef.current==="connected"){
           var pjNow=stateRef.current.prejoin; var isAuto=(pjNow.preset==="auto");
           var tgtFps=(PRESETS[pjNow.preset]||PRESETS.auto).fps;
           var prevLevel=adaptRef.current.level||0;
-          var stepped=adaptStep(adaptRef.current, {limitation:limitation, lossPct:(inbound&&(recv+lost)>0?+(100*lost/(recv+lost)).toFixed(2):null), fps:(outbound&&outbound.framesPerSecond!=null?outbound.framesPerSecond:null), targetFps:tgtFps}, isAuto);
+          /* Upload vs download are kept separate: the step-down decision
+             uses THIS stream's outbound limitation, encode time, fps,
+             available bitrate and the RECEIVER-reported loss for our
+             outgoing stream (remote-inbound-rtp). Local inbound loss is a
+             download problem — it never steps our sending down. */
+          var recvLossPct = remoteInbound ? (remoteInbound.fractionLost!=null ? +(remoteInbound.fractionLost*100).toFixed(2) : (remoteInbound.packetsLost!=null?null:null)) : null;
+          var encMs=null;
+          if(outbound && outbound.framesEncoded && outbound.totalEncodeTime!=null){ encMs=+(outbound.totalEncodeTime*1000/outbound.framesEncoded).toFixed(1); }
+          var stepped=adaptStep(adaptRef.current, {limitation:limitation, lossPct:recvLossPct, fps:(outbound&&outbound.framesPerSecond!=null?outbound.framesPerSecond:null), targetFps:tgtFps, encMs:encMs}, isAuto);
+          /* Expensive effects are reduced BEFORE resolution: if a step
+             down is due while low-light preview processing is on, turn
+             the effect off first and hold the rung this cycle. */
+          if(stepped.level!==prevLevel && lowLight){ setLowLight(false); setLowLightMsg("Low-light preview was turned off first to protect call quality, before any resolution change."); stepped.level=prevLevel; stepped.notice=false; }
           adaptRef.current=stepped;
           if(stepped.level!==prevLevel){ applySenderCeiling(conn); }
+          if(inbound && (recv+lost)>0 && (100*lost/(recv+lost))>8 && limitation==null){ setAdaptNotice("Your download is struggling — that affects what you receive, not what you send, so your sending quality is unchanged."); }
           if(stepped.notice){ setAdaptNotice("Video reduced to keep voices clear."); setTimeout(function(){ setAdaptNotice(""); },6000); if(steppedCpuRef) steppedCpuRef.current=(limitation==="cpu"); }
           if(!isAuto && (limitation==="bandwidth"||limitation==="cpu")){ setAdaptNotice("Connection is struggling — consider a lower quality preset in Devices & sound. (Manual presets are never changed automatically.)"); }
         }
@@ -4354,7 +4740,8 @@ function CallPanel(props){
       var link=appBaseUrl()+"/#room="+encodeURIComponent(res.roomId)+"&k="+bytesToB64Url(secret);
       roomRef.current={roomId:res.roomId, role:"host", token:res.hostToken};
       ctrRef.current=0; lastSeqRef.current=0; guestReqRef.current=null; setGuestReq(null);
-      setLinkInfo({url:link, expiresAt:res.expiresAt||null});
+      sessionRef.current=null; admittedRef.current=false; setLinkClosed(null);
+      setLinkInfo({url:link, expiresAt:res.inviteExpiresAt||res.expiresAt||null});
       setPhase("hostWaiting"); phaseRef.current="hostWaiting";
       var cc0=callContactRef.current;
       recordCallHistory({contactId:cc0?cc0.id:"", name:cc0?cc0.name:"Guest call", direction:"outgoing", mode:(stateRef.current.prejoin.mode==="audio"?"voice":"video"), answered:false});
@@ -4373,8 +4760,16 @@ function CallPanel(props){
   }
   async function approveGuest(){
     var room=roomRef.current; if(!room) return;
-    try{ await sigPost({action:"approve", room:room.roomId, token:room.token}); }
+    var apRes;
+    try{ apRes=await sigPost({action:"approve", room:room.roomId, token:room.token}); }
     catch(e){ callStatus("Approval didn't reach the signaling service ("+e.message+").","err"); return; }
+    /* v2: approval consumes the invite and returns the SESSION. From this
+       moment the 10-minute invite deadline no longer applies to the call —
+       only the session's own expiry/idle values or an explicit ended or
+       denied state can end it. The link can never admit anyone else. */
+    if(apRes && apRes.session) sessionRef.current=apRes.session;
+    admittedRef.current=true;
+    setLinkInfo(null); setCountdown(null);
     setGuestReq(null); guestReqRef.current=null;
     setPhase("connecting"); phaseRef.current="connecting";
     callStatus("Approved — setting up the encrypted connection. Your camera/microphone start sending only now.","ok");
@@ -4393,7 +4788,11 @@ function CallPanel(props){
     try{ await sigPost({action:"deny", room:room.roomId, token:room.token}); }catch(e){}
     setGuestReq(null); guestReqRef.current=null;
     if(inHistRef.current){ updateCallHistory(inHistRef.current,{direction:"missed"}); inHistRef.current=null; refreshHist(); }
-    callStatus("Request denied. Your link is still open for the person you actually sent it to.","ok");
+    /* A denied room becomes a tombstone and is then deleted — this link is
+       closed, not still open. The host is offered a fresh link instead. */
+    endCall(true);
+    setLinkClosed({kind:"denied"});
+    callStatus("Request denied — and that link is now closed (a denied link is deleted, never kept open). Create a new link when you want a new call.","err");
   }
   async function askToJoin(){
     if(!invite) return;
@@ -4402,19 +4801,45 @@ function CallPanel(props){
     try{ secretBytes=b64ToBytes(invite.k); keyRef.current=await importRoomKey(secretBytes); }
     catch(e){ callStatus("That link's key didn't decode — copy the whole link, including everything after the #.","err"); return; }
     var res;
-    try{ res=await sigPost({action:"request-join", room:invite.roomId, name:(guestName||"").trim()||"Guest"}); }
-    catch(e){ callStatus("Couldn't reach the host's room — the link may have expired (links last 10 minutes), or the signaling backend isn't deployed on this copy of Clarity.","err"); return; }
+    try{
+      /* The guest name travels ONLY as an AES-256-GCM ciphertext sealed
+         with the link's fragment key (v2 contract: name is ciphertext).
+         The signaling service stores the opaque envelope; only the host,
+         who holds the same key, can read the name. */
+      ctrRef.current+=1;
+      var nameEnv=await sealPayload(keyRef.current, invite.roomId, "guest", ctrRef.current, "join", {name:(guestName||"").trim()||"Guest"});
+      res=await sigPost({action:"request-join", room:invite.roomId, name:nameEnv});
+    }
+    catch(e){
+      if(e && e.state==="locked"){ callStatus("That room is already full — private calls lock to two people, and an approved link never admits anyone else.","err"); return; }
+      callStatus("Couldn't reach the host's room — the link may have expired (links last 10 minutes for joining), or the signaling backend isn't deployed on this copy of Clarity.","err"); return;
+    }
     if(res.state && res.state!=="waiting" && res.state!=="approved"){
       callStatus(res.state==="locked" ? "That room is already full — private calls lock to two people." : "That link is no longer open ("+res.state+"). Ask for a fresh link.","err");
       return;
     }
     roomRef.current={roomId:invite.roomId, role:"guest", token:res.guestToken};
-    ctrRef.current=0; lastSeqRef.current=0;
+    lastSeqRef.current=0; sessionRef.current=null; admittedRef.current=false; setLinkClosed(null);
     setPhase("guestWaiting"); phaseRef.current="guestWaiting";
     startPolling();
     callStatus("Request sent — waiting for the host to approve you. Keep this page open.","ok");
   }
   async function answerOffer(desc){
+    var isRestart = !!(desc && desc.restart);
+    if(isRestart && pcRef.current){
+      /* Recovery answer on the EXISTING peer connection — mute, camera,
+         listen-only, chat and history all ride through untouched. */
+      var connR=pcRef.current;
+      try{
+        await connR.setRemoteDescription({type:"offer", sdp:desc.sdp});
+        flushIce();
+        var ansR=await connR.createAnswer(); ansR.sdp=tuneOpus(ansR.sdp);
+        await connR.setLocalDescription(ansR);
+        await sendMsg("answer", {type:"answer", sdp:connR.localDescription.sdp, epoch:(typeof desc.epoch==="number"?desc.epoch:restartRef.current.remoteEpoch)});
+        computeSafety();
+      }catch(e){ callStatus("The recovery offer didn't apply ("+e.message+").","err"); }
+      return;
+    }
     setPhase("connecting"); phaseRef.current="connecting";
     callStatus("Host approved you — connecting…","ok");
     if(!localStreamRef.current && (stateRef.current.prejoin.camOn || stateRef.current.prejoin.micOn)) await captureMedia();
@@ -4456,6 +4881,9 @@ function CallPanel(props){
     if(room && !silent){ try{ sigPost({action:"end", room:room.roomId, token:room.token}).catch(function(){}); }catch(e){} }
     if(room && silent){ try{ sigPost({action:"end", room:room.roomId, token:room.token}).catch(function(){}); }catch(e){} }
     roomRef.current=null; keyRef.current=null; guestReqRef.current=null;
+    sessionRef.current=null; admittedRef.current=false; pollGenRef.current+=1;
+    restartRef.current={epoch:0, remoteEpoch:0, inFlight:false, inFlightEpoch:0, progressBase:null, dcPingAt:0};
+    farReportRef.current={last:null, prev:null, lastAt:0, confirmed:null}; setFarBadge(null);
     if(dcRef.current){ try{ dcRef.current.close(); }catch(e){} dcRef.current=null; }
     if(pcRef.current){ try{ pcRef.current.close(); }catch(e){} pcRef.current=null; }
     if(loopRef.current){ loopRef.current.forEach(function(p){ try{ p.close(); }catch(e){} }); loopRef.current=null; }
@@ -4778,7 +5206,7 @@ function CallPanel(props){
     function tickCd(){
       var left=(new Date(linkInfo.expiresAt).getTime()-Date.now())/1000;
       setCountdown(left>0?left:0);
-      if(left<=0 && phaseRef.current==="hostWaiting"){
+      if(left<=0 && phaseRef.current==="hostWaiting" && !admittedRef.current && !sessionRef.current){
         if(voicemailEligible()){ triggerNoAnswer(); return; }
         endCall(true);
         callStatus("That link expired unused after 10 minutes. Create a fresh link when you're ready.","err");
@@ -4798,8 +5226,10 @@ function CallPanel(props){
   var capStr = q.capture ? (q.capture.w+"×"+q.capture.h+(q.capture.fps?" · "+q.capture.fps+" fps":"")) : "Unavailable";
   var outStr = q.out ? (dims(q.out)+(q.out.fps?" · "+q.out.fps+" fps":"")+(q.out.mbps!=null?" · "+q.out.mbps.toFixed(2)+" Mbps":"")) : "Unavailable";
   var inStr = q.inb ? (dims(q.inb)+(q.inb.fps?" · "+q.inb.fps+" fps":"")+(q.inb.mbps!=null?" · "+q.inb.mbps.toFixed(2)+" Mbps":"")) : "Unavailable";
-  var farStr = farDims ? (farDims.w+"×"+farDims.h) : "Unavailable";
-  var is4kConfirmed = farDims && ((farDims.w===3840&&farDims.h===2160)||(farDims.w===2160&&farDims.h===3840));
+  var farStr = farBadge && farBadge.state==="confirmed" ? ("They're receiving "+farBadge.label+" · "+farBadge.w+"×"+farBadge.h+(farBadge.src==="screen"?" · screen share":" · camera"))
+    : farBadge && farBadge.state==="waiting" ? "Waiting for video"
+    : "Unavailable";
+  var is4kConfirmed = farBadge && farBadge.state==="confirmed" && farBadge.rung==="4k";
   var receiving4k = q.inb && ((q.inb.w===3840&&q.inb.h===2160)||(q.inb.w===2160&&q.inb.h===3840));
   var waitName=(callContactRef.current && callContactRef.current.name) || (guestReq && guestReq.name) || "your guest";
   var stageMsg = phase==="hostWaiting" ? ("Waiting for "+waitName+"…") : phase==="guestWaiting" ? "Waiting for the host to let you in…" : phase==="connecting" ? "Connecting…" : (localOn ? "Preview only — nothing is being sent." : "Camera is off. Turn it on when you're ready.");
@@ -4809,9 +5239,9 @@ function CallPanel(props){
   var secState=null;
   if(reconnectFailed) secState={label:"Protection unavailable", cls:"err"};
   else if(phase==="hostWaiting"||phase==="guestWaiting"||phase==="connecting") secState={label:"Securing call…", cls:""};
-  else if(phase==="connected") secState= verified ? {label:"Verified", cls:"ok"} : {label:"Encrypted • identity unverified", cls:""};
+  else if(phase==="connected") secState= verified ? {label:"Encrypted · Identity verified", cls:"ok"} : {label:"Encrypted · identity not verified", cls:""};
   var ccNow=callContactRef.current;
-  var quickContact=guestReq ? (props.contacts||[]).find(function(x){ return (x.name||"").trim().toLowerCase()===(guestReq.name||"").trim().toLowerCase(); })||null : null;
+  var quickContact=guestReq ? knownCallerFor(guestReq) : null;
 
   return html`
   <div>
@@ -4865,6 +5295,24 @@ function CallPanel(props){
       </div>`}
     </section>`) : null}
 
+    ${(props.contacts||[]).length===0 && !matrixConfigured() && phase==="idle" && !invite ? html`
+    <section class="card" style="border-color:var(--accent)" aria-label="Start here">
+      <h2>Start here</h2>
+      <p>New to Clarity? A private call needs no account: start one and share the link, or join with a link someone sent you. Your conversations list stays exactly as it is once you have contacts.</p>
+      <button class="btn big" type="button" onClick=${newCall}>Start a video call</button>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" style="flex:1" onClick=${function(){ var el=document.getElementById("pasteLink"); if(el){ el.scrollIntoView({behavior:"smooth", block:"center"}); el.focus(); } }}>Join with a link</button>
+      </div>
+    </section>` : null}
+    ${linkClosed && phase==="idle" ? html`
+    <section class="card" style="border-color:var(--warn-line)" aria-label="Link closed">
+      <h2>That link is closed</h2>
+      <p>${linkClosed.kind==="denied" ? "The request was denied, or the link was deleted after a denial. A denied or deleted link is never still open." : "The link expired or was closed before a call started. Unused links last 10 minutes for joining."}</p>
+      <div class="btnrow">
+        <button class="btn" type="button" onClick=${function(){ setLinkClosed(null); newCall(); }}>Create new link</button>
+        <button class="btn secondary" type="button" onClick=${function(){ setLinkClosed(null); }}>Dismiss</button>
+      </div>
+    </section>` : null}
     <div class=${"callsgrid"+(inCall?" incall":"")}>
       <div class="actionscol">
         <section class="card">
@@ -4873,7 +5321,7 @@ function CallPanel(props){
           <button class="btn big" type="button" disabled=${phase!=="idle"} onClick=${newCall}>New video call</button>
           <div class="quickrow">
             <button class="btn secondary" type="button" disabled=${phase!=="idle"} onClick=${startVoiceCall}>Voice call</button>
-            <a class="btn secondary" href="#groupcall">Group call</a>
+            <button class="btn secondary" type="button" onClick=${function(){ setGroupNotice(!groupNotice); }}>Group call (external)</button>
             <button class="btn secondary" type="button" onClick=${function(){ var el=document.getElementById("pasteLink"); if(el){ el.scrollIntoView({behavior:"smooth", block:"center"}); el.focus(); } }}>Join with link</button>
           </div>
           <p style="font-size:13px">Voice call asks for your microphone only — never the camera — until you turn video on during the call.</p>
@@ -4890,8 +5338,8 @@ function CallPanel(props){
           </div>` : null}
           ${guestReq ? html`
           <div class="approvebox" role="alert">
-            <p><strong>${guestReq.name||"A guest"}</strong> is asking to join your call.</p>
-            <p style="color:var(--muted);margin:0">Only approve if this is the person you sent the link to. Your camera and microphone don't start sending until you approve.</p>
+            <p><strong>${guestReq.name||"A guest"}</strong> is asking to join your call. ${quickContact ? "" : html`<span class="badge warn">Unverified guest</span>`}</p>
+            <p style="color:var(--muted);margin:0">Only approve if this is the person you sent the link to. A typed name is not identity — even a name matching one of your contacts leaves this guest <strong>unverified</strong> until a safety-code check says otherwise. Your camera and microphone don't start sending until you approve.</p>
             <div class="btnrow">
               <button class="btn" type="button" onClick=${approveGuest}>Approve — start the call</button>
               <button class="btn secondary" type="button" onClick=${denyGuest}>Deny</button>
@@ -4916,8 +5364,13 @@ function CallPanel(props){
             <button class="btn secondary" type="button" onClick=${joinFromPaste}>Join</button>
           </div>
           <h3>More people?</h3>
-          <p>Private calls are for two. For a group, start a separate group room — it runs on Jitsi and is never mixed into a private call.</p>
-          <a class="btn secondary" href="#groupcall" style="width:100%">Start a group call</a>
+          <p>Private calls are for two. Group calls are a separate, external service and are never mixed into a private call.</p>
+          <button class="btn secondary" type="button" style="width:100%" onClick=${function(){ setGroupNotice(!groupNotice); }}>Group call (external)</button>
+          ${groupNotice ? html`
+          <div class="note" role="status">
+            <p><strong>Before you open a group call:</strong> group rooms run on <strong>Jitsi Meet, an external service</strong> — not on Clarity's private, end-to-end-encrypted one-to-one path. Jitsi's own encryption is optional inside the room and Clarity can't enable or verify it from here. A private call is never moved into a group room.</p>
+            <div class="btnrow"><a class="btn secondary" href="#groupcall">Continue to external group calls</a></div>
+          </div>` : null}
           ${clarityFeat("drop") ? html`<button class="btn secondary" type="button" style="width:100%;margin-top:10px" onClick=${function(){ var el=document.getElementById("claritydrop"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }}>Send or receive files (Clarity Drop — guests welcome)</button>` : null}
           <div class="note"><p><strong>Got the link inside Snapchat?</strong> Snapchat's built-in browser often blocks cameras. Tap the <strong>•••</strong> or share menu and choose <strong>Open in Browser</strong> — or copy the link and paste it into Chrome (Android) or Safari (iPhone) — then allow camera and microphone.</p></div>
           ${(props.contacts||[]).some(function(c){ return c.favorite; }) ? html`
@@ -4970,9 +5423,9 @@ function CallPanel(props){
               <video ref=${localVideoRef} autoplay playsinline muted style=${"width:100%;height:100%;object-fit:cover;background:#000;display:block"+(lowLight?";filter:brightness(1.18) contrast(1.06) saturate(1.05)":"")}></video>
               <span class="vlabel">You${lowLight?" · low-light preview":""}</span>
             </div>
-            ${is4kConfirmed ? html`<span class="badge4k">4K LIVE · confirmed by their device</span>` : null}
+            ${farBadge && farBadge.state==="confirmed" ? html`<span class="badge4k">They're receiving ${farBadge.label}${farBadge.src==="screen"?" · screen":""}</span>` : null}
             ${reconnecting && !reconnectFailed ? html`<div class="reconnectbanner" role="status">Reconnecting…</div>` : null}
-            ${reconnectFailed ? html`<div class="reconnectbanner" role="alert">Reconnecting didn't work after the bounded retries. Your chat, call history and mute/camera choices are unchanged.<div class="btnrow" style="justify-content:center"><button class="btn" type="button" style="min-height:40px;padding:6px 12px" onClick=${function(){ iceRestartRef.current.attempts=0; setReconnectFailed(false); setReconnecting(true); attemptIceRestart(pcRef.current); }}>Retry</button><button class="btn secondary" type="button" style="min-height:40px;padding:6px 12px" onClick=${function(){ pjChange("mode","audio"); pjChange("camOn",false); var st=localStreamRef.current; if(st){ st.getVideoTracks().forEach(function(t){ t.enabled=false; }); } setCamEnabled(false); setReconnectFailed(false); callStatus("Switched to audio only — video tracks are off, audio and chat continue on the same call.", "ok"); }}>Audio only</button></div></div>` : null}
+            ${reconnectFailed ? html`<div class="reconnectbanner" role="alert">Reconnecting didn't work after the bounded retries. Your chat, call history and mute/camera choices are unchanged.<div class="btnrow" style="justify-content:center"><button class="btn" type="button" style="min-height:40px;padding:6px 12px" onClick=${function(){ iceRestartRef.current.attempts=0; setReconnectFailed(false); setReconnecting(true); attemptIceRestart(pcRef.current); }}>Retry</button><button class="btn secondary" type="button" style="min-height:40px;padding:6px 12px" onClick=${audioOnlyRecover}>Audio only</button><button class="btn secondary" type="button" style="min-height:40px;padding:6px 12px" onClick=${userHangUp}>End call</button></div></div>` : null}
             ${adaptNotice ? html`<div class="adaptnotice" role="status">${adaptNotice}</div>` : null}
             ${captionsOn && captionText ? html`<div class="captionline">${captionText}<div style="font-size:11px;opacity:.85">Live captions • on this device — may contain mistakes</div></div>` : null}
 
@@ -4992,7 +5445,7 @@ function CallPanel(props){
               <button class="btn secondary" type="button" onClick=${loopback}>Test video</button>
             </div>
             <details style="margin-top:14px">
-              <summary>Advanced — picture quality, diagnostics &amp; device testing</summary>
+              <summary>Advanced — picture quality, diagnostics and device testing</summary>
               <p style="font-size:13px">Quality stays on <strong>Auto</strong> unless you change it here. Resolution, frame rate and codec details, call diagnostics (in More during a call) and device testing live under Advanced.</p>
               <label for="presetSel">Picture quality target</label>
               <select id="presetSel" value=${prejoin.preset} onChange=${function(e){ pjChange("preset", e.target.value); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>
@@ -5001,7 +5454,7 @@ function CallPanel(props){
             </details>
             <label style="margin-top:14px">How you'll join</label>
             <div class="seg" role="group" aria-label="Join mode">
-              <button type="button" aria-pressed=${prejoin.mode==="av"?"true":"false"} onClick=${function(){ pjChange("mode","av"); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>Video &amp; audio</button>
+              <button type="button" aria-pressed=${prejoin.mode==="av"?"true":"false"} onClick=${function(){ pjChange("mode","av"); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>Video and audio</button>
               <button type="button" aria-pressed=${prejoin.mode==="audio"?"true":"false"} onClick=${function(){ pjChange("mode","audio"); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>Audio only</button>
               <button type="button" aria-pressed=${prejoin.mode==="listen"?"true":"false"} onClick=${function(){ pjChange("mode","listen"); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>Listen only</button>
             </div>
@@ -5038,32 +5491,33 @@ function CallPanel(props){
             : html`<p style="font-size:13px">Available once a call connects — it's computed from both sides' negotiated encryption certificates.</p>`}
             <h3>Call quality ${testMode ? "— LOCAL TEST readings (not a call)" : ""}</h3>
             <div class="statsgrid">
-              <div class="stat"><div class="k">Camera capture</div><div class="v small">${capStr}</div></div>
-              <div class="stat"><div class="k">You are sending</div><div class="v small">${outStr}</div></div>
-              <div class="stat"><div class="k">You are receiving</div><div class="v small">${inStr}</div></div>
-              <div class="stat"><div class="k">They see you at</div><div class="v small">${farStr}</div></div>
-              <div class="stat"><div class="k">Codec</div><div class="v small">${q.codec||"Unavailable"}</div></div>
+              <div class="stat"><div class="k">Camera</div><div class="v small">${capStr}</div></div>
+              <div class="stat"><div class="k">Sending</div><div class="v small">${outStr}</div></div>
+              <div class="stat"><div class="k">Receiving</div><div class="v small">${inStr}</div></div>
+              <div class="stat"><div class="k">Their device receives</div><div class="v small">${farStr}</div></div>
+              <div class="stat"><div class="k">Codec — sending / receiving</div><div class="v small">${(q.outCodec||"—")+" / "+(q.inCodec||"—")}</div></div>
               <div class="stat"><div class="k">Packet loss</div><div class="v small">${q.lossPct!=null?q.lossPct+"%":"Unavailable"}</div></div>
               <div class="stat"><div class="k">Jitter</div><div class="v small">${q.jitterMs!=null?q.jitterMs+" ms":"Unavailable"}</div></div>
               <div class="stat"><div class="k">Latency (RTT)</div><div class="v small">${q.rttMs!=null?q.rttMs+" ms":"Unavailable"}</div></div>
               <div class="stat"><div class="k">Network headroom</div><div class="v small">${q.availMbps!=null?q.availMbps+" Mbps":"Unavailable"}</div></div>
               <div class="stat"><div class="k">Current limit</div><div class="v small">${q.limitation?q.limitation:"None reported"}</div></div>
               <div class="stat"><div class="k">Quality score</div><div class="v small">${q.score!=null?q.score+" / 100":"Unavailable"}</div></div>
-              <div class="stat"><div class="k">Relay</div><div class="v small">${q.relay||(turnInfo?(turnInfo.turn?"TURN available":"STUN only"):"Unavailable")}</div></div>
+              <div class="stat"><div class="k">Connection</div><div class="v small">${q.relay||"Unknown"}</div></div>
               <div class="stat"><div class="k">Freezes</div><div class="v small">${q.freezes!=null?q.freezes:"Unavailable"}</div></div>
               <div class="stat"><div class="k">TURN configured</div><div class="v small">${turnInfo?(turnInfo.turn?"Yes":"STUN only"):"Not checked yet"}</div></div>
             </div>
-            <p style="font-size:13px">“They see you at” is reported by the other device itself over the encrypted data channel every few seconds. The 4K badge appears only when their device confirms it decoded 3840×2160 (or 2160×3840) from you${receiving4k ? " — and you are currently receiving a 4K picture from them, decoded on this device." : "."} Missing readings show as Unavailable — Clarity never fills in a number it didn't measure. Messages that failed decryption and were dropped: <strong>${decryptFails}</strong>.</p>
+            <p style="font-size:13px">“Their device receives” comes from a small validated report the other device sends over this call's protected data channel every 3 seconds (its inbound dimensions plus its frames-decoded counter). A “They're receiving …” badge appears only after TWO consecutive fresh reports at that resolution with decoding advancing; it clears on a lower report, camera off, a source change, a disconnect, stalled decoding, or two missed reports. It is never derived from a preset, your preview or a local test${receiving4k ? " — and you are currently receiving a 4K picture from them, decoded on this device." : "."} Missing readings show as Waiting for video or Unavailable — Clarity never fills in a number it didn't measure. Messages that failed decryption and were dropped: <strong>${decryptFails}</strong>.</p>
             <div class="btnrow">
               <button class="btn secondary" type="button" onClick=${snapshot}>Take snapshot</button>
               <button class="btn secondary" type="button" onClick=${pip}>Picture-in-picture</button>
             </div>
+            ${captionsModuleUrl() ? html`
             <h3>Live captions — on this device</h3>
             <div class="tglrow">
-              <button class="tgl" type="button" aria-pressed=${captionsOn?"true":"false"} disabled=${!captionsModuleUrl()} onClick=${toggleCaptions}><span class="dot"></span>Live captions ${captionsModuleUrl()?"":"(unavailable — module not installed)"}</button>
+              <button class="tgl" type="button" aria-pressed=${captionsOn?"true":"false"} onClick=${toggleCaptions}><span class="dot"></span>Live captions</button>
             </div>
-            <p style="font-size:13px">${captionsModuleUrl() ? "Captions run locally in a worker on decoded remote audio (16 kHz mono, bounded buffer). No audio is uploaded and no transcript is saved; captions clear at hang-up. If captions hurt call quality (CPU step-down), they pause with an explanation." : "Captions need the on-device speech module (whisper.cpp WebAssembly, ~40 MB model). It is not installed on this deployment, so captions are unavailable. Nothing you say is uploaded either way. Configure a same-origin module path in Settings to enable them — joining a call is never blocked on the model."}</p>
-            ${captionsMsg ? html`<div class="status" role="status">${captionsMsg}</div>` : null}
+            <p style="font-size:13px">Captions run locally in a worker on decoded remote audio (16 kHz mono, bounded buffer). No audio is uploaded and no transcript is saved; captions clear at hang-up. If captions hurt call quality (CPU step-down), they pause with an explanation.</p>
+            ${captionsMsg ? html`<div class="status" role="status">${captionsMsg}</div>` : null}` : null}
             <h3>AI background</h3>
             <div class="tglrow">
               <button class="tgl" type="button" aria-pressed=${aiOn?"true":"false"} onClick=${onAiToggle}><span class="dot"></span>AI background blur (experimental)</button>
@@ -5099,7 +5553,7 @@ function CallPanel(props){
               <button type="button" aria-pressed=${qualityMode==="saver"?"true":"false"} onClick=${function(){ chooseQualityMode("saver"); }}>Data saver</button>
               <button type="button" aria-pressed=${qualityMode==="high"?"true":"false"} onClick=${function(){ chooseQualityMode("high"); }}>High quality</button>
             </div>
-            <p style="font-size:13px">Measured now (from this call's own statistics, never the target): you are sending ${q.out?(dims(q.out)+(q.out.mbps!=null?(" at "+q.out.mbps.toFixed(2)+" Mbps"):"")):"—"} · receiving ${q.inb?dims(q.inb):"—"} · loss ${q.lossPct!=null?(q.lossPct+"%"):"—"}. Auto protects audio first, steps video down gradually, and recovers when the connection is stable.</p>
+            <p style="font-size:13px">Measured now (from this call's own statistics, never the target): you are sending ${q.out?(dims(q.out)+(q.out.mbps!=null?(" at "+q.out.mbps.toFixed(2)+" Mbps"):"")):"—"} · receiving ${q.inb?dims(q.inb):"—"} · receiver-reported loss for your stream is used for step-downs; your own download loss is reported separately and never steps your sending down. Auto protects audio first, steps video down promptly under sustained stress, and steps up one rung only after stable recovery.</p>
 
             ${sharing ? html`
             <h3>Screen sharing</h3>
@@ -5141,7 +5595,7 @@ function CallPanel(props){
           </div>` : null}
 
           <details>
-            <summary>Advanced — devices &amp; sound</summary>
+            <summary>Advanced — devices and sound</summary>
             <div class="formgrid">
               <div><label for="presetSel2">Picture quality target</label>
                 <select id="presetSel2" value=${prejoin.preset} onChange=${function(e){ pjChange("preset", e.target.value); if(localOn) setTimeout(function(){ captureMedia(); },0); }}>
@@ -5649,7 +6103,7 @@ function SettingsSection(props){
       <label for="ppCode" style="margin-top:10px">One-time code</label>
       <input type="text" id="ppCode" inputMode="numeric" autocomplete="one-time-code" placeholder="Enter the code" value=${ppCode} onInput=${function(e){ setPpCode(e.target.value); }} />
       <div class="btnrow">
-        <button class="btn" type="button" onClick=${ppVerify}>Verify &amp; sign in</button>
+        <button class="btn" type="button" onClick=${ppVerify}>Verify and sign in</button>
         <button class="btn secondary" type="button" disabled=${ppCool>0} onClick=${ppSendCode}>${ppCool>0?("Resend in "+ppCool+"s"):"Resend code"}</button>
         <button class="btn secondary" type="button" onClick=${function(){ setPpStep(0); setPpCode(""); setPpMsg(""); }}>Change number</button>
       </div>`}
@@ -5723,7 +6177,7 @@ function SettingsSection(props){
     <div class="tglrow">
       <button class="tgl" type="button" aria-pressed=${silenceSt?"true":"false"} onClick=${toggleSilence}><span class="dot"></span>Silence unknown callers ${silenceSt?"— on":"— off"}</button>
     </div>
-    <p style="font-size:13px">When on, a guest join request whose name matches none of your contacts is denied automatically (and recorded as a missed call) instead of ringing. Requests from people in your contacts still ask you to approve.</p>
+    <p style="font-size:13px">When on, a caller who is not bound to one of your contacts by an <strong>authenticated ID</strong> — a linked Matrix identity, or a guest pairing whose safety code you verified — is denied automatically (and recorded as a missed call) instead of ringing. A typed display name is <strong>not</strong> identity: an unlinked guest whose name matches a saved contact exactly is still unverified and is silenced the same way. Verified callers still ask you to approve.</p>
     <div class="tglrow">
       <button class="tgl" type="button" aria-pressed=${relaySt?"true":"false"} onClick=${toggleRelay}><span class="dot"></span>Relay-only mode ${relaySt?"— on":"— off"}</button>
     </div>
@@ -5756,7 +6210,7 @@ function SettingsSection(props){
     <input type="text" id="capMod" placeholder="Not installed" value=${capMod} onInput=${function(e){ setCapMod(e.target.value); }} />
     <div class="btnrow"><button class="btn secondary" type="button" onClick=${saveCaptions}>Save captions module path</button></div>
     ${!capMod.trim() ? html`<p style="font-size:13px">Captions need the on-device speech module (whisper.cpp WebAssembly, ~40 MB model). It is not installed on this deployment, so captions are unavailable. Nothing you say is uploaded either way.</p>` : null}
-    <h3>Contacts data &amp; migration</h3>
+    <h3>Contacts data and migration</h3>
     <p>Your contacts were migrated from the original store (<span class="kbd">clarity-contacts-v1</span>) to the versioned store (<span class="kbd">clarity-contacts-v2</span>), which adds messaging link, mute and block fields. The v1 copy is kept untouched as your rollback copy — restoring it replaces the v2 list with the v1 data.</p>
     <div class="btnrow"><button class="btn secondary" type="button" onClick=${restoreV1}>Restore v1 data (rollback)</button></div>
     <h3>App address for call links</h3>
@@ -5812,7 +6266,7 @@ function SettingsSection(props){
   </section>
 
   <section class="card" id="help">
-    <h2>Help &amp; privacy</h2>
+    <h2>Help and privacy</h2>
     <h3>Opening a call link from Snapchat</h3>
     <ol>
       <li>Tap the link in Snapchat. If the camera won't start, you're in Snapchat's built-in browser — it often blocks cameras.</li>
@@ -5860,7 +6314,7 @@ function SettingsSection(props){
   </section>
 
   <section class="card" id="opensource">
-    <h2>How Clarity is built — C++, Python, Node.js &amp; Hugging Face</h2>
+    <h2>How Clarity is built — C++, Python, Node.js and Hugging Face</h2>
     <p>Clarity is deliberately multi-language: each part uses the language that is actually best at that job, instead of forcing everything through one stack.</p>
     <ul>
       <li><strong>C++ — the video engine itself.</strong> The WebRTC in Chrome and Firefox is <strong>libwebrtc, written in C++</strong> — that's what encodes your AV1/VP9 video and Opus audio in this page today, with hardware acceleration where the device offers it.</li>

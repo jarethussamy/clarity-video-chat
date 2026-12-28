@@ -51,8 +51,20 @@ const capture = async ({ audio, video }) => {
 }
 navigator.mediaDevices.getUserMedia = capture
 const route = window.fetch.bind(window)
-window.fetch = (path,opts) => {
-  if (path !== '/api/room') throw new Error('Unexpected URL')
-  window.apiBodies.push(opts.body)
-  return route(path,opts)
+window.apiRequests = []
+// The shipped app talks to the Netlify function paths; the local lab
+// server serves the real handlers there (see server/local.mjs). Anything
+// else — external STUN helpers, CDNs, trackers — is a lab failure, so the
+// synthetic peers can never leak onto the open internet.
+const ALLOWED = /^\/.netlify\/functions\/(signaling|turn|invites)$/
+window.fetch = (path, opts = {}) => {
+  const url = String(path)
+  if (!ALLOWED.test(url) && url !== '/api/room') throw new Error('Unexpected URL ' + url)
+  const headers = {}
+  try {
+    new Headers(opts.headers || {}).forEach((v, k) => { headers[k] = v })
+  } catch {}
+  window.apiRequests.push({ url, method: opts.method || 'GET', body: opts.body || '', headers })
+  if (opts.body) window.apiBodies.push(opts.body)
+  return route(path, opts)
 }
