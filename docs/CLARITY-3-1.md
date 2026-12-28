@@ -12,6 +12,19 @@ Repo checks on this branch: `npm ci` clean (76 packages),
 (index.html 447,146 bytes), `npm run lab:adaptation` OK,
 `build:vendor` / `build:icons` regenerate at production sizes.
 
+STARTUP DEFECT FOUND + FIXED 2026-12-28 (post-push): the 3.1 Drop
+filename sanitizer's regex contained raw control bytes (NUL + 0x1F)
+instead of the `\u0000-\u001f` escape text. Browsers replace NUL in
+page source with U+FFFD, making the character-class range invalid,
+so the entire main script failed to parse and the app hung on
+"Loading Clarity…". Node-side checks could not see this (Node reads
+the raw bytes as a valid range). Fixed by replacing the two raw
+bytes with the escape text in both the Space build and this branch;
+re-verified by parsing the extracted main script under browser
+semantics (NUL→U+FFFD substitution) plus the full repo suite.
+Lesson: single-file builds need a raw-control-byte scan — the file
+now contains zero raw control bytes outside tab/newline/CR.
+
 ## Per-feature status
 
 ### Video voicemail — partially working

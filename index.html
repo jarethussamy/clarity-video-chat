@@ -557,7 +557,7 @@ function fmtBytes(n){
   return (n/(1024*1024*1024)).toFixed(2)+" GB";
 }
 function sanitizeFilename(name){
-  var s=String(name||"file").replace(/[\\/:*?"<>| -]/g,"_").replace(/^\.+$/,"file").trim();
+  var s=String(name||"file").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"_").replace(/^\.+$/,"file").trim();
   if(!s) s="file";
   return s.slice(0,120);
 }
